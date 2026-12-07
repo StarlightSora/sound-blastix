@@ -16,15 +16,9 @@ Free and open-source forever (GPL3 code)
 
 Being a faithful recreation of SDVX
 
-## How To Edit
+## How To Edit & Contribute
 
-You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
-
-Go to the `rust` directory, then run `cargo build`.
-
-Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
-
-Whenever Rust code gets updated, you should run `cargo build` in the `rust` directory again to update the dynamic library file linked to Godot.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Building From Source
 
