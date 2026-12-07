@@ -30,11 +30,7 @@ impl KshKsonTranslator {
         (beat * (TICK_RES as f64)) as u32
     }
     pub fn f64_to_maybe_positive_f64(f: f64) -> Option<f64> {
-        if f > 0.0 {
-            Some(f)
-        } else {
-            None
-        }
+        if f > 0.0 { Some(f) } else { None }
     }
     pub fn interpret_as_ksh(handle: Gd<FileAccess>) -> Result<KsonChart, KshReadError> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
@@ -177,52 +173,57 @@ impl NotesPerLane {
         self
     }
     // FIXME: This seems to eat up the last note in a lane? Pls fix
+    // ^ Fixed, not tested yet
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
             let from_beat = cur.beat;
             let mut group = vec![cur];
-            while let Some(nex) = lane.get(0) {
-                if nex.beat == from_beat {
-                    group.push(lane.pop_front().expect("Peeked above"));
-                } else {
-                    // get longest note in group
-                    let mut longest_inst: Note =
-                        group.pop().expect("Starts with at least 1 element");
-                    let mut longest_len: f64 = longest_inst.hold.unwrap_or(0.0);
-                    while let Some(nt) = group.pop() {
-                        let hold_dur = nt.hold.unwrap_or(0.0);
-                        if hold_dur > longest_len {
-                            longest_inst = nt;
-                            longest_len = hold_dur;
-                        }
-                    }
-                    // scan for overlap
-                    let mut longest_end_beat = from_beat + longest_len;
-                    loop {
-                        if let Some(nex) = lane.pop_front() {
-                            if nex.beat > longest_end_beat {
-                                new_dq.push_back(longest_inst);
-                                // we push it back into the front of the source deque so it gets picked up again next iteration
-                                lane.push_front(nex);
-                                break;
-                            } else {
-                                let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
-                                if end_beat > longest_end_beat {
-                                    longest_inst.hold = Some(end_beat - from_beat);
-                                    longest_end_beat = end_beat;
-                                }
+            loop {
+                if let Some(nex) = lane.get(0) {
+                    if nex.beat == from_beat {
+                        group.push(lane.pop_front().expect("Peeked above"));
+                    } else {
+                        // get longest note in group
+                        let mut longest_inst: Note =
+                            group.pop().expect("Starts with at least 1 element");
+                        let mut longest_len: f64 = longest_inst.hold.unwrap_or(0.0);
+                        while let Some(nt) = group.pop() {
+                            let hold_dur = nt.hold.unwrap_or(0.0);
+                            if hold_dur > longest_len {
+                                longest_inst = nt;
+                                longest_len = hold_dur;
                             }
-                        } else {
-                            new_dq.push_back(longest_inst);
-                            break;
                         }
+                        // scan for overlap
+                        let mut longest_end_beat = from_beat + longest_len;
+                        loop {
+                            if let Some(nex) = lane.pop_front() {
+                                if nex.beat > longest_end_beat {
+                                    new_dq.push_back(longest_inst);
+                                    // we push it back into the front of the source deque so it gets picked up again next iteration
+                                    lane.push_front(nex);
+                                    break;
+                                } else {
+                                    let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
+                                    if end_beat > longest_end_beat {
+                                        longest_inst.hold = Some(end_beat - from_beat);
+                                        longest_end_beat = end_beat;
+                                    }
+                                }
+                            } else {
+                                new_dq.push_back(longest_inst);
+                                break;
+                            }
+                        }
+                        break;
                     }
+                } else {
+                    new_dq.push_back(group.pop().expect("Starts with at least 1 element"));
                     break;
                 }
             }
         }
-
         new_dq
     }
 }
