@@ -131,6 +131,15 @@ impl KshKsonTranslator {
             .fm
             .make_contiguous()
             .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        // Translate left/right laser
+        for lane_num in 0..1 {
+            let lane = match lane_num {
+                0 => "ll".to_string(),
+                1 => "lr".to_string(),
+                _ => unreachable!("For loop in this scope goes up to 1"),
+            };
+            // TODO
+        }
         // Laser remapping TODO
 
         let chart = SbcChart::new(
@@ -172,8 +181,7 @@ impl NotesPerLane {
         self.fm = Self::cleanup_bt_lane(self.fm);
         self
     }
-    // FIXME: This seems to eat up the last note in a lane? Pls fix
-    // ^ Fixed, not tested yet
+    fn cleanup_las(ll: VecDeque<Note>, lr: VecDeque<Note>) -> (VecDeque<Note>, VecDeque<Note>) {}
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
