@@ -1,0 +1,463 @@
+[gd_scene format=3 uid="uid://dv2hdl1ulagwq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wygtg"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_wygtg"]
+viewport_path = NodePath("Control/Lanes_Visual/BT_D/HitRect/SubViewport")
+
+[sub_resource type="Gradient" id="Gradient_11hna"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ycwrr"]
+gradient = SubResource("Gradient_11hna")
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+metadata/_snap_enabled = true
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_0urcj"]
+blend_mode = 3
+
+[sub_resource type="Gradient" id="Gradient_yaahr"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.6666667, 1, 1, 1, 0.6666667, 0.6666667, 1, 1, 1, 0.6666667, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mk4f4"]
+gradient = SubResource("Gradient_yaahr")
+fill_from = Vector2(0.5, 0.95000005)
+fill_to = Vector2(0.5, 0.45000002)
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_2ye1u"]
+viewport_path = NodePath("Control/Lanes_Visual/BT_A/HitRect/SubViewport")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_l3s1c"]
+viewport_path = NodePath("Control/Lanes_Visual/BT_B/HitRect/SubViewport")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_y0jo8"]
+viewport_path = NodePath("Control/Lanes_Visual/BT_C/HitRect/SubViewport")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_1hro8"]
+viewport_path = NodePath("Control/FX_M_Visual/HitRect/SubViewport")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sgp6g"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_right = 2
+border_color = Color(1, 1, 1, 0.49803922)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2ye1u"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_right = 2
+border_color = Color(1, 1, 1, 0.49803922)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o5qli"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_color = Color(1, 1, 1, 0.49803922)
+
+[node name="PlayField2D" type="Node2D" unique_id=1268617697]
+
+[node name="Control" type="Control" parent="." unique_id=436258841]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 800.0
+offset_bottom = 6000.0
+
+[node name="Lanes_Visual" type="BoxContainer" parent="Control" unique_id=1871481668]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="SL_L" type="Panel" parent="Control/Lanes_Visual" unique_id=339259405]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.75
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/SL_L" unique_id=543286600]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_wygtg")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/SL_L/HitRect" unique_id=1455065821]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/SL_L/HitRect/SubViewport" unique_id=1824184970]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/SL_L/HitRect/SubViewport" unique_id=151243665]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="BT_A" type="Panel" parent="Control/Lanes_Visual" unique_id=1535599254]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/BT_A" unique_id=2063479885]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_2ye1u")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/BT_A/HitRect" unique_id=35660607]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/BT_A/HitRect/SubViewport" unique_id=184884235]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/BT_A/HitRect/SubViewport" unique_id=1824000866]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="BT_B" type="Panel" parent="Control/Lanes_Visual" unique_id=1239902090]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/BT_B" unique_id=2109913249]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_l3s1c")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/BT_B/HitRect" unique_id=928354788]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/BT_B/HitRect/SubViewport" unique_id=460860384]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/BT_B/HitRect/SubViewport" unique_id=194318472]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="BT_C" type="Panel" parent="Control/Lanes_Visual" unique_id=1751706065]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/BT_C" unique_id=357219249]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_y0jo8")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/BT_C/HitRect" unique_id=1259949243]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/BT_C/HitRect/SubViewport" unique_id=906387993]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/BT_C/HitRect/SubViewport" unique_id=750154835]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="BT_D" type="Panel" parent="Control/Lanes_Visual" unique_id=1301165539]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/BT_D" unique_id=2140158432]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_wygtg")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/BT_D/HitRect" unique_id=1019367855]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/BT_D/HitRect/SubViewport" unique_id=1858336692]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/BT_D/HitRect/SubViewport" unique_id=1750181743]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="SL_R" type="Panel" parent="Control/Lanes_Visual" unique_id=2040022270]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.75
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wygtg")
+
+[node name="HitRect" type="TextureRect" parent="Control/Lanes_Visual/SL_R" unique_id=376222237]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -900.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_wygtg")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/Lanes_Visual/SL_R/HitRect" unique_id=1140902263]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/Lanes_Visual/SL_R/HitRect/SubViewport" unique_id=626795138]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/Lanes_Visual/SL_R/HitRect/SubViewport" unique_id=2140552259]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="FX_M_Visual" type="Control" parent="Control" unique_id=1897650348]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 109.0
+offset_right = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HitRect" type="TextureRect" parent="Control/FX_M_Visual" unique_id=2038251562]
+modulate = Color(1, 1, 1, 0.6666667)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -700.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = SubResource("ViewportTexture_1hro8")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="Control/FX_M_Visual/HitRect" unique_id=613904500]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(64, 64)
+
+[node name="HitGradient" type="TextureRect" parent="Control/FX_M_Visual/HitRect/SubViewport" unique_id=676999792]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ycwrr")
+
+[node name="SCrit" type="TextureRect" parent="Control/FX_M_Visual/HitRect/SubViewport" unique_id=1076397520]
+material = SubResource("CanvasItemMaterial_0urcj")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_mk4f4")
+
+[node name="JudgementLine" type="Control" parent="Control" unique_id=1472443546]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -300.0
+offset_bottom = -250.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ColorRect" type="ColorRect" parent="Control/JudgementLine" unique_id=890915533]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -2.0
+offset_bottom = 2.0
+grow_horizontal = 2
+color = Color(1, 1, 1, 0.49803922)
+
+[node name="Lanes" type="BoxContainer" parent="Control" unique_id=311829458]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="SL_L" type="Panel" parent="Control/Lanes" unique_id=821532212]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.75
+theme_override_styles/panel = SubResource("StyleBoxFlat_sgp6g")
+
+[node name="BT_A" type="Panel" parent="Control/Lanes" unique_id=1065020225]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_2ye1u")
+
+[node name="BT_B" type="Panel" parent="Control/Lanes" unique_id=1936915580]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_2ye1u")
+
+[node name="BT_C" type="Panel" parent="Control/Lanes" unique_id=1266503616]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_2ye1u")
+
+[node name="BT_D" type="Panel" parent="Control/Lanes" unique_id=523093947]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_2ye1u")
+
+[node name="SL_R" type="Panel" parent="Control/Lanes" unique_id=168189482]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.75
+theme_override_styles/panel = SubResource("StyleBoxFlat_o5qli")
+
+[node name="FX_M" type="Control" parent="Control" unique_id=835104904]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 109.0
+offset_right = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SL_L" type="Control" parent="Control" unique_id=1993512840]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SL_R" type="Control" parent="Control" unique_id=296668512]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

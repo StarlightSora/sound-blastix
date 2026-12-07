@@ -1,0 +1,40 @@
+extends Node3D
+
+var core: GameplayCore
+var visual: GameplayVisual
+
+
+func _ready() -> void:
+	core = $GameplayCore
+	visual = $GameplayVisual
+	visual.core = core
+
+	core.key_press.connect(
+		func(lane: StringName, state: GameplayCore.InputState) -> void:
+			visual.handle_input(lane, state)
+	)
+	core.note_judged.connect(
+		func(lane: StringName, state: GameplayCore.InputState, hit_data: NoteHitData) -> void:
+			visual.do_hit_feedback(lane, state, hit_data)
+	)
+	core.active_slam_direction_changed.connect(
+		func(direction: GameplayCore.SlamDirection) -> void:
+			visual.on_active_slam_direction_changed(direction)
+	)
+	core.chart_pth_loaded.connect(
+		func(chart_pth: String) -> void:
+			visual.on_chart_pth_loaded(chart_pth)
+	)
+
+	await get_tree().create_timer(2.0).timeout
+	# TODO: Move this to a damn method
+	core.is_playing = true
+	core.hardware_audio_offset_ms = AudioServer.get_output_latency() * 1000.0
+	core.mix_offset_ms = AudioServer.get_time_to_next_mix() * 1000.0
+	print(core.hardware_audio_offset_ms)
+	print(core.mix_offset_ms)
+	visual.chart_playback_started()
+
+
+func _process(delta: float) -> void:
+	visual.update_render(delta)

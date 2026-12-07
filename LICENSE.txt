@@ -1,0 +1,49 @@
+Copyright 2026-2026 StarlightSora (https://github.com/StarlightSora)
+
+
+Sound Blastix License
+
+
+0. PURPOSE
+
+
+This license file is intended to specify the licensing terms of every file in this project.
+
+
+1. DEFINITIONS
+
+
+The root directory of this project is represented as `&`.
+
+The file path delimiter is represented as `/`.
+
+The `*` symbol indicates it will match any number of characters in its place; that is, a clause mentioning `*.foo` files would match files `bar.foo` and `baz.foo`.
+
+All file extensions mentioned are case-insensitive; that is, both files `foo.BAR` and `foo.bar` would be matched by a clause mentioning `*.bar` files.
+
+If multiple clauses could apply to a file in Section 2,
+the FIRST matching clause takes precedence.
+
+
+2. SCOPE
+
+
+All files matching `*.ogg`, `*.mp3`, and `*.wav` directly or transitively under `&songs/test_pack/` are licensed under CC-BY-SA-4.0 (See `&licenses/LICENSE_CC_BY_SA_4.txt`).
+
+All OTHER files directly or transitively under `&songs/test_pack/` are licensed under MPL-2.0 (See `&licenses/MPL_2.txt`).
+
+All files matching `*.svg`, `*.kra`, `*.kra.gz`, `*.webp`, `*.ogg` directly or transitively under `&godot/` are licensed under CC-BY-SA-4.0.
+
+All OTHER files not matched by any previous clause are licensed under GPL-3.0-or-later (See `&licenses/LICENSE_GPL_3.txt`).
+
+
+3. PRESERVATION OF LICENSE FILES
+
+
+All files under `&licenses/` must be preserved for (re)distributions and derivatives,
+but certain files may be removed, should a (re)distribution or derivative no longer contain any associated files of a clause mentioned in this `LICENSE.txt` file.
+
+This `LICENSE.txt` file must be preserved for (re)distributions and derivatives,
+but it may be modified to remove clauses that are no longer relevant,
+should a (re)distribution or derivative no longer contain any associated files of a clause,
+or to correct the directory (or directories) mentioned in this file if some or all the file paths of associated files of a clause change.

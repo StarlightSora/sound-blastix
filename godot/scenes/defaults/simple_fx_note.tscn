@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bret216m3urji"]
+
+[ext_resource type="PackedScene" uid="uid://brj6mcx1314de" path="res://scenes/defaults/simple_note.tscn" id="1_nr18u"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7xpev"]
+bg_color = Color(1, 0.49803922, 0, 0.49803922)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.4, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 3
+
+[node name="SimpleFxNote" unique_id=540937224 instance=ExtResource("1_nr18u")]
+
+[node name="Panel" parent="." index="0" unique_id=1150714446]
+offset_top = -10.0
+offset_bottom = -20.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_7xpev")

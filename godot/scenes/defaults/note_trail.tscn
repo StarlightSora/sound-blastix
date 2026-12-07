@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c1c1tpog7h7w5"]
+
+[ext_resource type="Texture2D" uid="uid://7k810gkqnucc" path="res://scenes/defaults/long_note.webp" id="1_f02kj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l3s1c"]
+bg_color = Color(1, 1, 1, 0.33333334)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0.49803922)
+corner_radius_top_left = 15
+corner_radius_top_right = 5
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 5
+corner_detail = 3
+
+[node name="SimpleNoteTrail" type="Control" unique_id=540937224]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="Panel" type="Panel" parent="." unique_id=1150714446]
+clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_l3s1c")
+
+[node name="TextureRect" type="TextureRect" parent="Panel" unique_id=452409737]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_f02kj")
+expand_mode = 1
+stretch_mode = 1

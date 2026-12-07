@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ce3akmgvql4y7"]
+
+[ext_resource type="PackedScene" uid="uid://h3sttylkxtjd" path="res://scenes/defaults/slam_note_l.tscn" id="1_01ll4"]
+[ext_resource type="Texture2D" uid="uid://cnujgiytiihso" path="res://scenes/defaults/slam_r.webp" id="2_x33vk"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_l44ai"]
+texture = ExtResource("2_x33vk")
+axis_stretch_horizontal = 2
+
+[node name="SlamNoteR" unique_id=1515170654 instance=ExtResource("1_01ll4")]
+modulate = Color(1, 0.6666667, 1, 1)
+
+[node name="Panel" parent="." index="0" unique_id=55580974]
+theme_override_styles/panel = SubResource("StyleBoxTexture_l44ai")

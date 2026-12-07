@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://c6jmufj051v4j"]
+
+[ext_resource type="PackedScene" uid="uid://bt0ccqwytoquk" path="res://scenes/gameplay_classes/gameplay_visual.tscn" id="1_fkkgj"]
+[ext_resource type="Script" uid="uid://x6ywpv1d8c3h" path="res://scenes/defaults/gameplay_visual_default.gd" id="2_0wuof"]
+[ext_resource type="PackedScene" uid="uid://dv2hdl1ulagwq" path="res://scenes/play_field_2d.tscn" id="2_dqupi"]
+[ext_resource type="AudioStream" uid="uid://brhkqu7ebrua" path="res://scenes/defaults/laser_slam.ogg" id="5_je60w"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0wuof"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_wtmko"]
+sky_material = SubResource("ProceduralSkyMaterial_0wuof")
+
+[sub_resource type="Environment" id="Environment_je60w"]
+background_mode = 2
+sky = SubResource("Sky_wtmko")
+glow_enabled = true
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_dqupi"]
+viewport_path = NodePath("PlayFieldSubVP")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_y0jo8"]
+viewport_path = NodePath("PlayFieldSubVP")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtmko"]
+resource_local_to_scene = true
+transparency = 1
+albedo_texture = SubResource("ViewportTexture_dqupi")
+emission_texture = SubResource("ViewportTexture_y0jo8")
+
+[sub_resource type="QuadMesh" id="QuadMesh_je60w"]
+resource_local_to_scene = true
+lightmap_size_hint = Vector2i(6, 12)
+material = SubResource("StandardMaterial3D_wtmko")
+size = Vector2(0.8, 6)
+
+[node name="GameplayVisual" unique_id=516183327 instance=ExtResource("1_fkkgj")]
+script = ExtResource("2_0wuof")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." index="0" unique_id=1983089284]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." index="1" unique_id=554066490]
+environment = SubResource("Environment_je60w")
+
+[node name="MainCamera" type="Camera3D" parent="." index="2" unique_id=1097875508]
+transform = Transform3D(1, 0, 0, 0, 0.90258527, 0.43051112, 0, -0.43051112, 0.90258527, 0, 0.8492489, 3.3025997)
+
+[node name="PlayFieldTex" type="MeshInstance3D" parent="." index="3" unique_id=1221781624]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_je60w")
+
+[node name="3DNotes" type="Node3D" parent="PlayFieldTex" index="0" unique_id=1778859947]
+
+[node name="PlayFieldSubVP" type="SubViewport" parent="." index="4" unique_id=2125912482]
+disable_3d = true
+transparent_bg = true
+size = Vector2i(800, 6000)
+
+[node name="PlayField2D" parent="PlayFieldSubVP" index="0" unique_id=1268617697 instance=ExtResource("2_dqupi")]
+
+[node name="ChartMusic" type="AudioStreamPlayer" parent="." index="5" unique_id=42794181]
+
+[node name="SlamSfx" type="AudioStreamPlayer" parent="." index="6" unique_id=646433391]
+stream = ExtResource("5_je60w")
+volume_db = -10.0
+max_polyphony = 8

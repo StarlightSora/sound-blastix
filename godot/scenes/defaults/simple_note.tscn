@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://brj6mcx1314de"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l3s1c"]
+bg_color = Color(1, 1, 1, 0.49803922)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 15
+corner_radius_top_right = 5
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 5
+corner_detail = 3
+
+[node name="SimpleNote" type="Control" unique_id=540937224]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 30.0
+grow_horizontal = 2
+
+[node name="Panel" type="Panel" parent="." unique_id=1150714446]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_l3s1c")

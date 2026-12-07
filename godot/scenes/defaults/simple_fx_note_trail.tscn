@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://83q3hpprkhc7"]
+
+[ext_resource type="PackedScene" uid="uid://c1c1tpog7h7w5" path="res://scenes/defaults/note_trail.tscn" id="1_qoftr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jlj3u"]
+bg_color = Color(1, 1, 1, 0.3137255)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0.39215687)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 3
+
+[sub_resource type="Gradient" id="Gradient_jlj3u"]
+offsets = PackedFloat32Array(0, 0.667, 0.9495192, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.78431374, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wygtg"]
+gradient = SubResource("Gradient_jlj3u")
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+metadata/_snap_enabled = true
+
+[node name="SimpleFxNoteTrail" unique_id=540937224 instance=ExtResource("1_qoftr")]
+
+[node name="Panel" parent="." index="0" unique_id=1150714446]
+theme_override_styles/panel = SubResource("StyleBoxFlat_jlj3u")
+
+[node name="TextureRect" parent="Panel" index="0" unique_id=452409737]
+modulate = Color(1, 0.5, 0, 1)
+self_modulate = Color(1, 0.5, 0, 1)
+texture = SubResource("GradientTexture2D_wygtg")
+stretch_mode = 0

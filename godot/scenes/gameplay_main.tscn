@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://eeo52ar1xcsx"]
+
+[ext_resource type="Script" uid="uid://bfxjmqblyt65u" path="res://scenes/gameplay_main.gd" id="1_aumn5"]
+[ext_resource type="PackedScene" uid="uid://c6jmufj051v4j" path="res://scenes/defaults/gameplay_visual_default.tscn" id="2_aumn5"]
+[ext_resource type="PackedScene" uid="uid://bpvbgr4lolr7p" path="res://scenes/gameplay_classes/gameplay_core.tscn" id="2_g6ojk"]
+
+[node name="GameplayMain" type="Node3D" unique_id=1722973577]
+script = ExtResource("1_aumn5")
+
+[node name="GameplayVisual" parent="." unique_id=516183327 instance=ExtResource("2_aumn5")]
+
+[node name="GameplayCore" parent="." unique_id=930958322 instance=ExtResource("2_g6ojk")]

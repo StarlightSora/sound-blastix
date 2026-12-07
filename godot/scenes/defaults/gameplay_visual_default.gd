@@ -1,0 +1,346 @@
+extends GameplayVisual
+
+var playfield_2d: Node2D
+
+var chart_lookahead_ptr: int = 0  ## next note idx to render
+var chart_lookback_ptr: int = 0  ## next note idx to unrender
+var alive_notes: Dictionary[GdChartNote, Array] = {}
+
+var simple_note: PackedScene = load("uid://brj6mcx1314de")
+var note_trail: PackedScene = load("uid://c1c1tpog7h7w5")
+var simple_fx_note: PackedScene = load("uid://bret216m3urji")
+var fx_note_trail: PackedScene = load("uid://83q3hpprkhc7")
+var slam_note_l: PackedScene = load("uid://h3sttylkxtjd")
+var slam_note_r: PackedScene = load("uid://ce3akmgvql4y7")
+
+var lane_nodes: Dictionary[StringName, Control]
+var hit_feedback_nodes: Dictionary[StringName, Array]
+var current_camera: Camera3D
+var slam_sfx_player: AudioStreamPlayer
+
+const judgement_px: int = 5700
+const base_scroll_speed_px_per_sec: float = 3000.0 #1500.0
+const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
+const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
+
+
+func update_render(_delta: float) -> void:
+	while true:
+		var notes_list := core.current_chart.body.notes
+		if chart_lookahead_ptr < notes_list.size():
+			var next_note: GdChartNote = notes_list[chart_lookahead_ptr]
+			var ahead_time := (
+				GdChartHelper.get_play_position_s_from_current_beat(
+					next_note.beat,
+					core.current_chart.footer.var_bpm,
+					core.playback_speed,
+					core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
+				)
+				- core.play_position
+			)
+			if ahead_time <= get_lookahead_sec():
+				assert(next_note)
+				var note_inst: Variant = make_note(next_note)
+				alive_notes[next_note] = note_inst
+				chart_lookahead_ptr += 1
+			else:
+				break
+		else:
+			break
+	for note_data in alive_notes:
+		var note_inst_arr := alive_notes[note_data]
+		position_note(note_data, note_inst_arr)
+
+
+func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
+	pass
+
+
+func get_scroll_speed_px_per_sec() -> float:
+	return base_scroll_speed_px_per_sec
+
+
+func get_lookahead_sec() -> float:
+	return judgement_px as float / get_scroll_speed_px_per_sec()
+
+
+## (GdChartNote) -> Array<Control or Node3D>?
+func make_note(note_data: GdChartNote) -> Variant:
+	var new_parent: Control = lane_nodes[note_data.lane]  ## Nullable
+	if new_parent:
+		match note_data.lane:
+			&"a", &"b", &"c", &"d", &"fm":
+				var note_hold_beats := note_data.hold
+				if note_hold_beats <= 0.0:
+					var note_inst: Control
+					if note_data.lane == &"fm":
+						note_inst = simple_fx_note.instantiate()
+					else:
+						note_inst = simple_note.instantiate()
+					new_parent.add_child(note_inst)
+					return [note_inst]
+				else:
+					var note_inst: Control
+					if note_data.lane == &"fm":
+						note_inst = simple_fx_note.instantiate()
+					else:
+						note_inst = simple_note.instantiate()
+					new_parent.add_child(note_inst)
+					var note_length_sec = (
+						(
+							GdChartHelper
+							. get_play_position_s_from_current_beat(
+								note_data.beat + note_data.hold,
+								core.current_chart.footer.var_bpm,
+								core.playback_speed,
+								(
+									core.current_chart.header.beat_offset_ms
+									+ core.get_audio_offset_ms()
+								),
+							)
+						)
+						- (
+							GdChartHelper
+							. get_play_position_s_from_current_beat(
+								note_data.beat,
+								core.current_chart.footer.var_bpm,
+								core.playback_speed,
+								(
+									core.current_chart.header.beat_offset_ms
+									+ core.get_audio_offset_ms()
+								),
+							)
+						)
+					)
+					var trail_inst: Control
+					if note_data.lane == &"fm":
+						trail_inst = fx_note_trail.instantiate()
+					else:
+						trail_inst = note_trail.instantiate()
+					note_inst.add_child(trail_inst)
+					var len_y: float = get_scroll_speed_px_per_sec() * note_length_sec
+					trail_inst.set_deferred(&"size", Vector2(trail_inst.size.x, len_y))
+					trail_inst.set_deferred(&"position", Vector2(0.0, -len_y))
+					return [note_inst]
+			&"ll", &"lr":
+				var note_inst: Control
+				if note_data.lane == &"ll":
+					note_inst = slam_note_l.instantiate()
+				else:
+					note_inst = slam_note_r.instantiate()
+				new_parent.add_child(note_inst)
+				return [note_inst]
+			_:
+				push_error("Unsupported lane id: ", note_data.lane)
+				return null
+	else:
+		return null
+
+
+## (GdChartNote, Array<Control or Node3D>) -> void
+func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> void:
+	var delta_time := (
+		GdChartHelper.get_play_position_s_from_current_beat(
+			note_data.beat,
+			core.current_chart.footer.var_bpm,
+			core.playback_speed,
+			core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
+		)
+		- core.play_position
+	)
+	for note_inst in note_inst_arr:
+		if note_inst is Control:
+			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
+		elif note_inst is Node3D:
+			pass
+		else:
+			push_error("Unsupported node type encountered: ", note_inst.get_class())
+
+
+func do_hit_feedback(
+	lane: StringName, _state: GameplayCore.InputState, hit_data: NoteHitData
+) -> void:
+	var feedback_arr: Array[Variant] = hit_feedback_nodes.get(lane)
+	if feedback_arr:
+		var feedback_obj: TextureRect = feedback_arr[0]
+		if not hit_data:
+			feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.000)
+			return
+		if feedback_arr[1]:
+			feedback_arr[1].kill()
+		feedback_arr[1] = (
+			create_tween()
+			. set_trans(Tween.TRANS_EXPO)
+			. set_ease(Tween.EASE_IN_OUT)
+			. bind_node(feedback_obj)
+		)
+		var hit_grade: StringName
+		if hit_data.held_started == 2:
+			hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_data.was_let_go_offset_ms)
+		else:
+			hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_data.was_hit_offset_ms)
+		match hit_grade:
+			&"A":
+				feedback_arr[2].visible = true
+				feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
+				)
+			&"B":
+				feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(1.000, 1.000, 0.700, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 1.000, 0.700, 0.000), 0.5
+				)
+			&"C":
+				feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(1.000, 0.700, 1.000, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 0.700, 1.000, 0.000), 0.5
+				)
+			&"D":
+				feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(0.700, 1.000, 1.000, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(0.700, 1.000, 1.000, 0.000), 0.5
+				)
+			&"E":
+				feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
+				)
+			&"F":
+				feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
+				)
+			_:
+				feedback_arr[1].tween_property(
+					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
+				)
+				push_error("Unknown hit_grade ", str(hit_grade))
+		match lane:
+			&"ll", &"lr":
+				match hit_grade:
+					&"A", &"B", &"C", &"D":
+						slam_sfx_player.play()
+			_:
+				pass
+	else:
+		push_error("No lane id exists: ", lane)
+
+
+var _cam_tween: Tween = null
+
+
+func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> void:
+	if _cam_tween:
+		_cam_tween.kill()
+	_cam_tween = create_tween().bind_node(current_camera).set_trans(Tween.TRANS_CIRC).set_ease(
+		Tween.EASE_OUT
+	)
+	# This might not suffice if the camera has to move in other ways in the future.
+	# Better to update the camera every _process by that point and use a damped spring library instead of tweens.
+	match direction:
+		GameplayCore.SlamDirection.NONE:
+			_cam_tween.tween_property(
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 0.0), 0.25
+			)
+		GameplayCore.SlamDirection.LEFT:
+			_cam_tween.tween_property(
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -10.0), 0.25
+			)
+		GameplayCore.SlamDirection.RIGHT:
+			_cam_tween.tween_property(
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 10.0), 0.25
+			)
+
+
+func chart_playback_started() -> void:
+	$ChartMusic.play()  # TODO: How the heck are we going to load songs in a relative path to the config file?
+
+
+func chart_playback_stopped() -> void:
+	$ChartMusic.stop()
+
+
+func on_chart_pth_loaded(chart_pth: String) -> void:
+	var audio_filename := core.current_chart.header.audio_path
+	var audio_pth := chart_pth.get_base_dir().path_join(audio_filename)
+	var splitted = audio_filename.split(".")
+	splitted.reverse()
+	var file_format := splitted.get(0).to_lower()
+	var audio_stream: AudioStream
+	match file_format:
+		"ogg":
+			audio_stream = AudioStreamOggVorbis.load_from_file(audio_pth)
+		"mp3":
+			audio_stream = AudioStreamMP3.load_from_file(audio_pth)
+		"wav":
+			audio_stream = AudioStreamWAV.load_from_file(audio_pth)
+		_:
+			push_error("Unrecognized audio file format: " + file_format)
+	$ChartMusic.stream = audio_stream
+
+
+func _ready() -> void:
+	playfield_2d = $PlayFieldSubVP/PlayField2D
+	current_camera = $MainCamera
+	slam_sfx_player = $SlamSfx
+	lane_nodes = {
+		&"a": $PlayFieldSubVP/PlayField2D/Control/Lanes/BT_A,
+		&"b": $PlayFieldSubVP/PlayField2D/Control/Lanes/BT_B,
+		&"c": $PlayFieldSubVP/PlayField2D/Control/Lanes/BT_C,
+		&"d": $PlayFieldSubVP/PlayField2D/Control/Lanes/BT_D,
+		&"fm": $PlayFieldSubVP/PlayField2D/Control/FX_M,
+		&"ll": $PlayFieldSubVP/PlayField2D/Control/SL_L,
+		&"lr": $PlayFieldSubVP/PlayField2D/Control/SL_R,
+	}
+	hit_feedback_nodes = {
+		&"a":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_A/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_A/HitRect/SubViewport/SCrit,
+		],
+		&"b":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_B/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_B/HitRect/SubViewport/SCrit,
+		],
+		&"c":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_C/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_C/HitRect/SubViewport/SCrit,
+		],
+		&"d":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_D/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_D/HitRect/SubViewport/SCrit,
+		],
+		&"ll":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_L/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_L/HitRect/SubViewport/SCrit,
+		],
+		&"lr":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_R/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_R/HitRect/SubViewport/SCrit,
+		],
+		&"fm":
+		[
+			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect,
+			null,
+			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect/SubViewport/SCrit,
+		]
+	}
+	for entry in hit_feedback_nodes.keys():
+		do_hit_feedback(entry, GameplayCore.InputState.NONE, null)

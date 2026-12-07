@@ -1,0 +1,116 @@
+[header]
+chart_version = "0.0.2"
+start_offset_ms = 0.0
+beat_offset_ms = 0.0
+duration_s = 120.0
+jacket_path = ""
+audio_path = "calibration.ogg"
+
+[body]
+[[body.notes]]
+beat = 0.0
+hold = 1.0
+lane = "a"
+[[body.notes]]
+beat = 1.0
+hold = 1.0
+lane = "b"
+[[body.notes]]
+beat = 1.0
+hold = 0.0
+lane = "fm"
+[[body.notes]]
+beat = 2.0
+hold = 1.0
+lane = "c"
+[[body.notes]]
+beat = 3.0
+hold = 1.0
+lane = "d"
+[[body.notes]]
+beat = 4.0
+hold = 0.0
+lane = "ll"
+[[body.notes]]
+beat = 4.0
+hold = 3.0
+lane = "a"
+[[body.notes]]
+beat = 4.0
+hold = 4.0
+lane = "fm"
+[[body.notes]]
+beat = 5.0
+hold = 2.0
+lane = "b"
+[[body.notes]]
+beat = 6.0
+hold = 0.0
+lane = "lr"
+[[body.notes]]
+beat = 6.0
+hold = 1.0
+lane = "c"
+[[body.notes]]
+beat = 7.0
+lane = "d"
+[[body.notes]]
+beat = 8.0
+lane = "a"
+[[body.notes]]
+beat = 8.0
+lane = "c"
+[[body.notes]]
+beat = 9.0
+lane = "b"
+[[body.notes]]
+beat = 9.0
+lane = "d"
+[[body.notes]]
+beat = 10.0
+lane = "a"
+[[body.notes]]
+beat = 10.0
+lane = "c"
+[[body.notes]]
+beat = 11.0
+lane = "b"
+[[body.notes]]
+beat = 11.0
+lane = "d"
+[[body.notes]]
+beat = 12.0
+lane = "a"
+[[body.notes]]
+beat = 12.0
+lane = "b"
+[[body.notes]]
+beat = 13.0
+lane = "c"
+[[body.notes]]
+beat = 13.0
+lane = "d"
+[[body.notes]]
+beat = 14.0
+lane = "a"
+[[body.notes]]
+beat = 14.0
+lane = "b"
+[[body.notes]]
+beat = 15.0
+lane = "c"
+[[body.notes]]
+beat = 15.0
+lane = "d"
+
+[footer]
+vfx_ids = []
+[[footer.var_bpm]]
+beat = 0.0
+bpm = 120.0
+time_sig_up = 4
+time_sig_low = 4
+
+[[footer.var_sv]]
+beat = 0.0
+mult = 1.0

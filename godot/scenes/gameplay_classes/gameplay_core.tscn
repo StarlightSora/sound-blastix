@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bpvbgr4lolr7p"]
+
+[ext_resource type="Script" uid="uid://3584yq22adei" path="res://scenes/gameplay_classes/gameplay_core.gd" id="1_tago4"]
+
+[node name="GameplayCore" type="Node" unique_id=930958322]
+script = ExtResource("1_tago4")

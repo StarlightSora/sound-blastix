@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://h3sttylkxtjd"]
+
+[ext_resource type="Texture2D" uid="uid://b1bm4w2fnbkna" path="res://scenes/defaults/slam_l.webp" id="1_o3vn3"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_stixp"]
+texture = ExtResource("1_o3vn3")
+axis_stretch_horizontal = 2
+
+[node name="SlamNoteL" type="Control" unique_id=1515170654]
+modulate = Color(0.6666667, 1, 1, 1)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 50.0
+grow_horizontal = 2
+
+[node name="Panel" type="Panel" parent="." unique_id=55580974]
+modulate = Color(1, 1, 1, 0.49803922)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -25.0
+offset_bottom = -25.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_stixp")
