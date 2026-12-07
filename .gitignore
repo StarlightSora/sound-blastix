@@ -53,7 +53,7 @@ gdrs/rustc-ice-*.txt
 *.kate-swp
 
 # Exported projects.
-export/
+export/*
 
 # Ignore all songs EXCEPT ones in `test_pack`, so contributors do not accidentally push copyrighted material!
 /songs/*

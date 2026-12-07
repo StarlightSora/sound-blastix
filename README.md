@@ -10,9 +10,38 @@ Fully customizable UI skins, with a minimalistic default skin
 
 Judgement system can be tuned as desired, with SDVX-like defaults (score data store offsets, so numerical scores can change depending on how the Judgement system is configured)
 
-Free and open-source
+Free and open-source forever (GPL3 code)
 
-## Architecture
+## Project Non-Goals
+
+Being a faithful recreation of SDVX
+
+## How To Edit
+
+You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
+
+Go to the `rust` directory, then run `cargo build`.
+
+Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
+
+Whenever Rust code gets updated, you should run `cargo build` in the `rust` directory again to update the dynamic library file linked to Godot.
+
+## Building From Source
+
+NOTE: The project is still too new to be reasonably playable as exported, but the procedure is provided anyway for reference.
+
+You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
+
+Go to the `rust` directory, then run `cargo build` (or `cargo build --release` if you intend to export as a release build; AKA with "Export With Debug" off).
+
+Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
+
+Navigate to `Project` > `Export...` then select the export preset desired (this project is intended to target Windows and Linux for now).
+Make sure you have the export template for the corresponding target.
+
+Then press `Export Project...` and save. 
+
+## Project Architecture
 
 `godot`
 
@@ -29,6 +58,7 @@ Free and open-source
 - hit_data: Note hit information
 - chart_helpers: Helper functions for chart handling, mainly to translate between beats and seconds
 - game_path: Helper to resolve game executable path and fetching charts
+- ksh_kson_translation: One-way translation layer from `.ksh`/`.kson` charts
 
 `songs`
 
@@ -37,7 +67,7 @@ Free and open-source
 - Directories can recurse as much as desired
 - Audio files are recommended to be under the same directory as the associated chart file, although not strictly necessary
 
-## Features Needed
+## Roadmap
 
 NOTE: The scope is not fully defined at the moment, so this list will likely grow as the project gets developed further.
 
