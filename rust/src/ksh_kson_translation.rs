@@ -282,9 +282,11 @@ impl NotesPerLane {
                     let mut new_lane = None;
                     if let (Some(behind), Some(forward)) = (maybe_behind, maybe_forward) {
                         if behind.lane == forward.lane {
-                            // assimilate to its surroundings
-                            if behind.lane != "lx" {
-                                new_lane = Some(behind.lane.clone());
+                            // go against to its surroundings
+                            match behind.lane.as_str() {
+                                "ll" => new_lane = Some("lr".to_string()),
+                                "lr" => new_lane = Some("ll".to_string()),
+                                _ => (), // lx and other garbage
                             }
                         } else {
                             // prefer assimilating to the one that is closer
