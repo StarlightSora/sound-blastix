@@ -1,4 +1,6 @@
-use crate::file_io::{Body, Chart as SbcChart, Footer, Header, Note, NotesPerLane, VarBpm, VarSv};
+use crate::file_io::{
+    AsArrayWithBeats, Body, Chart as SbcChart, Footer, Header, Note, NotesPerLane, VarBpm, VarSv,
+};
 use godot::{classes::FileAccess, prelude::*};
 use kson::Chart as KsonChart;
 use kson::{Ksh, KshReadError};
@@ -76,17 +78,17 @@ impl KshKsonTranslator {
             // TODO: 3rd and 4th args are WIP, SBC doesn't really concern with the signature anyways so not critical
             var_bpm_arr.push(VarBpm::new(Self::ticks_to_beats(entry.0), entry.1, 4, 4));
         }
-        var_bpm_arr.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        var_bpm_arr.sort_asc();
         for entry in input.beat.scroll_speed.iter() {
             var_sv_arr.push(VarSv::new(Self::ticks_to_beats(entry.y), entry.v));
         }
-        var_sv_arr.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        var_sv_arr.sort_asc();
 
         let mut footer = Footer::new(var_bpm_arr, var_sv_arr, Vec::new());
         let res = footer.ensure_valid();
         if res {
             // TODO: incorporate this within Err(...)
-            eprintln!("Footer was invalid, so it was automatically corrected");
+            godot_warn!("Footer was invalid, so it was automatically corrected");
         }
 
         let mut notes_per_lane = NotesPerLane::default();
@@ -138,10 +140,7 @@ impl KshKsonTranslator {
                 ));
             }
         }
-        notes_per_lane
-            .fm
-            .make_contiguous()
-            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        notes_per_lane.fm.sort_asc();
         // Translate left/right laser
         for lane_num in 0..=1 {
             for ksh_las_blob in input
@@ -178,19 +177,13 @@ impl KshKsonTranslator {
                 }
             }
         }
-        notes_per_lane
-            .ll
-            .make_contiguous()
-            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
-        notes_per_lane
-            .lr
-            .make_contiguous()
-            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        notes_per_lane.ll.sort_asc();
+        notes_per_lane.lr.sort_asc();
         // Slam cleanup TODO
 
         let chart = SbcChart::new(
             header,
-            Body::new(notes_per_lane.cleanup_lanes(None).into()),
+            Body::new(notes_per_lane.cleanup_lanes().into()),
             footer,
         );
 
@@ -218,16 +211,138 @@ impl KshKsonTranslator {
 }
 
 impl NotesPerLane {
-    pub fn cleanup_lanes(mut self, _max_iterations: Option<u32>) -> Self {
-        let _max_iterations = _max_iterations.unwrap_or(16); // TODO
+    pub fn cleanup_lanes(mut self) -> Self {
         self.a = Self::cleanup_bt_lane(self.a);
         self.b = Self::cleanup_bt_lane(self.b);
         self.c = Self::cleanup_bt_lane(self.c);
         self.d = Self::cleanup_bt_lane(self.d);
         self.fm = Self::cleanup_bt_lane(self.fm);
+
+        // merge ll with lr so they can be parsed at once
+        self.ll.append(&mut self.lr);
+        self.ll.sort_asc();
+        let las_merged = Self::cleanup_las_lane(self.ll);
+
+        // seperate them again
+        let tmp: NotesPerLane = las_merged.into();
+        self.ll = tmp.ll;
+        self.lr = tmp.lr;
+
         self
     }
-
+    fn cleanup_las_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
+        let mut new_dq = VecDeque::new();
+        while let Some(cur) = lane.pop_front() {
+            let cur_beat = cur.beat;
+            let mut group = vec![cur];
+            loop {
+                if let Some(nex) = lane.get(0) {
+                    if nex.beat == cur_beat {
+                        group.push(lane.pop_front().expect("Peeked above"));
+                    } else {
+                        let last_in_group = group.pop().expect("Starts with at least 1 element");
+                        let mut is_identical_directions = true;
+                        for note in group.iter() {
+                            if last_in_group.lane != note.lane {
+                                is_identical_directions = false;
+                                break;
+                            }
+                        }
+                        if is_identical_directions {
+                            // simply just push the first in group and discard the rest
+                            new_dq.push_back(last_in_group);
+                        } else {
+                            // we will give it an invalid identifier and do a second pass to correct them later
+                            // this is a bit messy, but whatever
+                            let mut last_in_group = last_in_group;
+                            last_in_group.lane = "lx".to_string();
+                            new_dq.push_back(last_in_group);
+                        }
+                        break;
+                    }
+                } else {
+                    new_dq.push_back(group.pop().expect("Starts with at least 1 element"));
+                    break;
+                }
+            }
+        }
+        let max_length = new_dq.iter().len();
+        let mut needs_next_pass = false;
+        const MAX_REFINEMENT_PASSES: usize = 16;
+        for _ in 0..MAX_REFINEMENT_PASSES {
+            needs_next_pass = false;
+            for dq_ptr in 0..max_length {
+                let entry = new_dq.get(dq_ptr).expect(
+                    "new_dq's length doesn't change in this loop and is bounded to 0..max_length",
+                );
+                if entry.lane == "lx" {
+                    needs_next_pass = true;
+                    let maybe_behind = new_dq.get(dq_ptr - 1);
+                    let maybe_forward = new_dq.get(dq_ptr + 1);
+                    let mut new_lane = None;
+                    if let (Some(behind), Some(forward)) = (maybe_behind, maybe_forward) {
+                        if behind.lane == forward.lane {
+                            // assimilate to its surroundings
+                            if behind.lane != "lx" {
+                                new_lane = Some(behind.lane.clone());
+                            }
+                        } else {
+                            // prefer assimilating to the one that is closer
+                            if behind.lane != "lx" && forward.lane != "lx" {
+                                let diff_behind = entry.beat - behind.beat;
+                                let diff_forward = forward.beat - entry.beat;
+                                if diff_forward < diff_behind {
+                                    new_lane = Some(forward.lane.clone());
+                                } else {
+                                    new_lane = Some(behind.lane.clone());
+                                }
+                            } else if behind.lane != "lx" {
+                                new_lane = Some(behind.lane.clone());
+                            } else if forward.lane != "lx" {
+                                new_lane = Some(forward.lane.clone());
+                            }
+                        }
+                    } else if let Some(behind) = maybe_behind {
+                        if behind.lane != "lx" {
+                            new_lane = Some(behind.lane.clone());
+                        }
+                    } else if let Some(forward) = maybe_forward {
+                        if forward.lane != "lx" {
+                            new_lane = Some(forward.lane.clone());
+                        }
+                    } else {
+                        // we are somehow in a vacuum with literally no other slam notes, so we will just assume left
+                        new_lane = Some("ll".to_string());
+                    }
+                    if let Some(new_lane) = new_lane {
+                        new_dq
+                            .get_mut(dq_ptr)
+                            .expect("get() on this was called earlier")
+                            .lane = new_lane;
+                    }
+                }
+            }
+            if !needs_next_pass {
+                break;
+            }
+        }
+        // refinement pass limit is reached, but upstream code still demands further refinements
+        // so just brute force it one last time stupidly
+        if needs_next_pass {
+            godot_warn!("MAX_REFINEMENT_PASSES reached while running cleanup_las_lane");
+            let mut is_ll = false;
+            for entry in new_dq.iter_mut() {
+                if entry.lane == "lx" {
+                    entry.lane = match is_ll {
+                        true => "ll".to_string(),
+                        false => "lr".to_string(),
+                    };
+                    is_ll = !is_ll;
+                }
+            }
+        }
+        new_dq
+    }
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {

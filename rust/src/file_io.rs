@@ -504,9 +504,7 @@ impl From<NotesPerLane> for VecDeque<Note> {
         vecdq.append(&mut value.fm);
         vecdq.append(&mut value.ll);
         vecdq.append(&mut value.lr);
-        vecdq
-            .make_contiguous()
-            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        vecdq.sort_asc();
         vecdq
     }
 }
@@ -730,5 +728,25 @@ impl From<&GdChartVfxId> for VfxId {
 impl VfxId {
     pub fn new(key: String) -> Self {
         Self { key }
+    }
+}
+
+pub trait AsArrayWithBeats {
+    fn sort_asc(&mut self) -> ();
+}
+impl AsArrayWithBeats for VecDeque<Note> {
+    fn sort_asc(&mut self) -> () {
+        self.make_contiguous()
+            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+    }
+}
+impl AsArrayWithBeats for Vec<VarSv> {
+    fn sort_asc(&mut self) -> () {
+        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
+    }
+}
+impl AsArrayWithBeats for Vec<VarBpm> {
+    fn sort_asc(&mut self) -> () {
+        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
     }
 }
