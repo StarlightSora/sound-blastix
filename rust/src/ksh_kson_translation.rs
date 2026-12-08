@@ -77,7 +77,6 @@ impl KshKsonTranslator {
             var_bpm_arr.push(VarBpm::new(Self::ticks_to_beats(entry.0), entry.1, 4, 4));
         }
         var_bpm_arr.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
-        godot_print!("{:?}", var_bpm_arr);
         for entry in input.beat.scroll_speed.iter() {
             var_sv_arr.push(VarSv::new(Self::ticks_to_beats(entry.y), entry.v));
         }

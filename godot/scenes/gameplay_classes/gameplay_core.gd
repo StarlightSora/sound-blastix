@@ -261,7 +261,7 @@ func set_play_position_s(t: float) -> void:
 	play_position = t
 	play_beat = GdChartHelper.get_current_beat_from_play_position_s(
 		play_position, current_chart.footer.var_bpm, playback_speed, get_audio_offset_ms()
-	) # FIXME: Seems to be broken?
+	)
 
 
 func inc_play_position_s(dt: float) -> void:

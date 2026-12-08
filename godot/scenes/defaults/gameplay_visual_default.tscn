@@ -67,3 +67,18 @@ size = Vector2i(800, 6000)
 stream = ExtResource("5_je60w")
 volume_db = -10.0
 max_polyphony = 8
+
+[node name="DbgInfo" type="Control" parent="." index="7" unique_id=1833908085]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Time" type="Label" parent="DbgInfo" index="0" unique_id=886806206]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 171.0
+offset_bottom = 51.0
+text = "Time: 0.0
+Beat: 0.0"

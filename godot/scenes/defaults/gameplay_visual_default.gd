@@ -16,6 +16,7 @@ var lane_nodes: Dictionary[StringName, Control]
 var hit_feedback_nodes: Dictionary[StringName, Array]
 var current_camera: Camera3D
 var slam_sfx_player: AudioStreamPlayer
+@onready var dbg_time: Label = $DbgInfo/Time
 
 const judgement_px: int = 5700
 const bottom_of_playfield_px: int = 6000
@@ -25,6 +26,8 @@ const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
 
 func update_render(_delta: float) -> void:
+	dbg_time.text = "Time: " + str(floorf(core.play_position * 1000) / 1000) \
+		+ "\nBeat: " + str(floorf(core.play_beat*100) / 100)
 	while true:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():

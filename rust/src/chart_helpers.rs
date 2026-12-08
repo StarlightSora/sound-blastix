@@ -52,11 +52,11 @@ impl GdChartHelper {
                         let bpm_as_dt = GdChartHelper::bpm_to_delta_s(bpm);
                         let (delta_beats, delta_time) = {
                             let delta_beats_base = next_elem.bind().beat - accum_beat;
-                            let delta_time_base = delta_beats_base / bpm_as_dt;
+                            let delta_time_base = delta_beats_base * bpm_as_dt;
                             if play_position_s >= delta_time_base {
                                 (delta_beats_base, delta_time_base)
                             } else {
-                                (bpm_as_dt * play_position_s, play_position_s)
+                                (play_position_s / bpm_as_dt, play_position_s)
                             }
                         };
                         accum_beat += delta_beats;
