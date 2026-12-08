@@ -58,3 +58,5 @@ export/*
 # Ignore all songs EXCEPT ones in `test_pack`, so contributors do not accidentally push copyrighted material!
 /songs/*
 !/songs/test_pack/
+
+godot/dump.json

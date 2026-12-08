@@ -3,6 +3,7 @@ use godot::{classes::FileAccess, prelude::*};
 use kson::Chart as KsonChart;
 use kson::{Ksh, KshReadError};
 use std::collections::VecDeque;
+use std::fmt::Debug;
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
@@ -53,6 +54,14 @@ impl KshKsonTranslator {
         }
     }
     pub fn translate_kson_chart_to_sbc_chart(input: KsonChart) -> Result<SbcChart, ()> {
+        // DEBUG CODE // TEMPORARY!!
+        // {
+        //     let mut fh = FileAccess::open("res://dump.json", godot::classes::file_access::ModeFlags::WRITE)
+        //         .expect("Debug code, don't really care");
+        //     let json = serde_json::to_string_pretty(&input).expect("Debug, don't care");
+        //     fh.store_string(&json);
+        // }
+
         let header = Header::new(
             "0.0.2".to_string(),
             0.0,
@@ -132,15 +141,50 @@ impl KshKsonTranslator {
             .make_contiguous()
             .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
         // Translate left/right laser
-        for lane_num in 0..1 {
-            let lane = match lane_num {
-                0 => "ll".to_string(),
-                1 => "lr".to_string(),
-                _ => unreachable!("For loop in this scope goes up to 1"),
-            };
-            // TODO
+        for lane_num in 0..=1 {
+            for ksh_las_blob in input
+                .note
+                .laser
+                .get(lane_num)
+                .expect("laser array should be a length of 2")
+                .iter()
+            {
+                let get_abs_beat =
+                    |local_tick: u32| -> f64 { Self::ticks_to_beats(ksh_las_blob.0 + local_tick) };
+                for ksh_las_node in ksh_las_blob.1.iter() {
+                    let ry = ksh_las_node.ry;
+                    let v = ksh_las_node.v;
+                    // vf present -> does an immediate change -> interpreted as a slam
+                    if let Some(vf) = ksh_las_node.vf {
+                        let diff = vf - v;
+                        if diff > 0.0 {
+                            // left to right
+                            notes_per_lane.lr.push_back(Note::new_simple(
+                                "lr".to_string(),
+                                get_abs_beat(ry),
+                                None,
+                            ));
+                        } else if diff < 0.0 {
+                            // right to left
+                            notes_per_lane.ll.push_back(Note::new_simple(
+                                "ll".to_string(),
+                                get_abs_beat(ry),
+                                None,
+                            ));
+                        }
+                    }
+                }
+            }
         }
-        // Laser remapping TODO
+        notes_per_lane
+            .ll
+            .make_contiguous()
+            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        notes_per_lane
+            .lr
+            .make_contiguous()
+            .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+        // Slam cleanup TODO
 
         let chart = SbcChart::new(
             header,
@@ -181,7 +225,7 @@ impl NotesPerLane {
         self.fm = Self::cleanup_bt_lane(self.fm);
         self
     }
-    fn cleanup_las(ll: VecDeque<Note>, lr: VecDeque<Note>) -> (VecDeque<Note>, VecDeque<Note>) {}
+
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {

@@ -19,6 +19,8 @@ That said, you still need `rustup` so you can run `cargo build`.
 
 **C# code is not accepted.** For game code, only GDScript and Rust are accepted.
 
+PRs largely written by artificial intelligence are not accepted.
+
 For code formatting, we use `cargo fmt` for Rust,
 and [`gdtoolkit`](https://github.com/Scony/godot-gdscript-toolkit) for GDScript.
 (TODO: subject to change; probably should migrate to [`gdscript-formatter`](https://github.com/GDQuest/GDScript-formatter))

@@ -72,7 +72,7 @@ Charts
 - [x] Support to translate KSH/KSON chart specification into this game's specification \[PARTIAL\]
   - [x] BT-A, B, C, D
   - [x] FX-L, R
-  - [ ] Lasers
+  - [ ] Lasers \[IN PROGRESS\]
   - [x] SV and variable BPM \[UNTESTED\]
   - [ ] Special effects
     - [ ] Camera

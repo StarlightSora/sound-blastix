@@ -86,7 +86,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 					else:
 						note_inst = simple_note.instantiate()
 					new_parent.add_child(note_inst)
-					var note_length_sec = (
+					var note_length_sec := (
 						(
 							GdChartHelper
 							. get_play_position_s_from_current_beat(
@@ -148,7 +148,7 @@ func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> voi
 		)
 		- core.play_position
 	)
-	for note_inst in note_inst_arr:
+	for note_inst: Node in note_inst_arr:
 		if note_inst is Control:
 			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
 		elif note_inst is Node3D:
@@ -250,11 +250,11 @@ func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> 
 			)
 		GameplayCore.SlamDirection.LEFT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -10.0), 0.25
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -5.0), 0.25
 			)
 		GameplayCore.SlamDirection.RIGHT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 10.0), 0.25
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 5.0), 0.25
 			)
 
 
@@ -269,7 +269,7 @@ func chart_playback_stopped() -> void:
 func on_chart_pth_loaded(chart_pth: String) -> void:
 	var audio_filename := core.current_chart.header.audio_path
 	var audio_pth := chart_pth.get_base_dir().path_join(audio_filename)
-	var splitted = audio_filename.split(".")
+	var splitted := audio_filename.split(".")
 	splitted.reverse()
 	var file_format := splitted.get(0).to_lower()
 	var audio_stream: AudioStream
@@ -342,5 +342,5 @@ func _ready() -> void:
 			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect/SubViewport/SCrit,
 		]
 	}
-	for entry in hit_feedback_nodes.keys():
+	for entry: StringName in hit_feedback_nodes.keys():
 		do_hit_feedback(entry, GameplayCore.InputState.NONE, null)
