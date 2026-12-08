@@ -28,9 +28,24 @@ const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
 
+var scores_history: Array[StringName] = []
+var chain_num: int = 0
+# FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
+func calculate_score_ratio_avg() -> float:
+	var max_score := scores_history.size()*101.0
+	var cur_score := 0.0
+	for entry in scores_history:
+		match entry:
+			&"A": cur_score += 101.0
+			&"B": cur_score += 100.0
+			&"C": cur_score += 66.0
+			&"D": cur_score += 33.0
+	return cur_score/max_score
+
+
 func update_render(_delta: float) -> void:
-	dbg_time.text = "Time: " + str(floorf(core.play_position * 1000) / 1000) \
-		+ "\nBeat: " + str(floorf(core.play_beat*100) / 100)
+	dbg_time.text = "Time: %.3f" % core.play_position \
+		+ "\nBeat: %.2f" % core.play_beat
 	while true:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():
@@ -261,6 +276,12 @@ func do_hit_feedback(
 						slam_sfx_player.play()
 			_:
 				pass
+		# FIXME: AD-HOC
+		scores_history.push_back(hit_grade)
+		match hit_grade:
+			&"A", &"B", &"C", &"D": chain_num += 1
+			_: chain_num = 0
+		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain" % [calculate_score_ratio_avg() * 100.0, chain_num]
 	else:
 		push_error("No lane id exists: ", lane)
 

@@ -66,9 +66,11 @@ max_polyphony = 8
 
 [node name="DbgInfo" type="Control" parent="." index="7" unique_id=1833908085]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Time" type="Label" parent="DbgInfo" index="0" unique_id=886806206]
 layout_mode = 0
@@ -78,3 +80,17 @@ offset_right = 171.0
 offset_bottom = 51.0
 text = "Time: 0.0
 Beat: 0.0"
+
+[node name="LastHit" type="Label" parent="DbgInfo" index="1" unique_id=1120017669]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -116.0
+offset_top = 1.0
+offset_right = -5.0
+offset_bottom = 51.0
+grow_horizontal = 0
+text = "101.00%
+Chain 0"
+horizontal_alignment = 2
