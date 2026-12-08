@@ -3,7 +3,6 @@ extends GameplayVisual
 var playfield_2d: Node2D
 
 var chart_lookahead_ptr: int = 0  ## next note idx to render
-var chart_lookback_ptr: int = 0  ## next note idx to unrender
 var alive_notes: Dictionary[GdChartNote, Array] = {}
 
 var simple_note: PackedScene = load("uid://brj6mcx1314de")
@@ -19,7 +18,8 @@ var current_camera: Camera3D
 var slam_sfx_player: AudioStreamPlayer
 
 const judgement_px: int = 5700
-const base_scroll_speed_px_per_sec: float = 3000.0 #1500.0
+const bottom_of_playfield_px: int = 6000
+const base_scroll_speed_px_per_sec: float = 4500.0 #1500.0
 const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
@@ -48,8 +48,20 @@ func update_render(_delta: float) -> void:
 		else:
 			break
 	for note_data in alive_notes:
+		var ahead_time := (
+			GdChartHelper.get_play_position_s_from_current_beat(
+				note_data.beat + note_data.hold,
+				core.current_chart.footer.var_bpm,
+				core.playback_speed,
+				core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
+			)
+			- core.play_position
+		)
 		var note_inst_arr := alive_notes[note_data]
-		position_note(note_data, note_inst_arr)
+		if ahead_time < get_bottom_playfield_sec():
+			remove_note(note_data, note_inst_arr)
+		else:
+			position_note(note_data, note_inst_arr)
 
 
 func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
@@ -63,6 +75,16 @@ func get_scroll_speed_px_per_sec() -> float:
 func get_lookahead_sec() -> float:
 	return judgement_px as float / get_scroll_speed_px_per_sec()
 
+func get_bottom_playfield_sec() -> float:
+	return (judgement_px - bottom_of_playfield_px) as float / get_scroll_speed_px_per_sec()
+
+
+func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
+	var maybe := alive_notes.erase(note_data)
+	if not maybe:
+		push_warning("remove_note tried to remove an entry in alive_notes that did not exist")
+	for node: Node in note_arr:
+		node.queue_free()
 
 ## (GdChartNote) -> Array<Control or Node3D>?
 func make_note(note_data: GdChartNote) -> Variant:

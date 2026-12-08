@@ -339,7 +339,9 @@ func _process(delta: float) -> void:
 							)
 							* 1000.0
 						)
-						if diff_time_ms > 0.0:
+						if diff_time_ms > timing_for_miss_ms:
+							try_judge(lane, InputState.NONE)
+						elif diff_time_ms > 0.0:
 							if lane == &"ll" and current_slam_direction == SlamDirection.LEFT:
 								try_judge(lane, InputState.DOWN)
 							elif lane == &"lr" and current_slam_direction == SlamDirection.RIGHT:
