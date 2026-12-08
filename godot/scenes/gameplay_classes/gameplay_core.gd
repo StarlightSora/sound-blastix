@@ -261,7 +261,7 @@ func set_play_position_s(t: float) -> void:
 	play_position = t
 	play_beat = GdChartHelper.get_current_beat_from_play_position_s(
 		play_position, current_chart.footer.var_bpm, playback_speed, get_audio_offset_ms()
-	)
+	) # FIXME: Seems to be broken?
 
 
 func inc_play_position_s(dt: float) -> void:
@@ -271,7 +271,7 @@ func inc_play_position_s(dt: float) -> void:
 func _ready() -> void:
 	key_press.connect(on_key_press)
 	#load_chart.call_deferred(GamePathHelper.get_charts_pth()[0]) # FIXME: Needs to be dynamically loaded eventually
-	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/foreign/EXH.sbc")) 
+	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")) 
 
 
 var _last_dt: float = 0.0

@@ -22,6 +22,7 @@ impl GdChartHelper {
         1.0 / (bpm / 60.0)
     }
     #[func]
+    // FIXME: Doesn't seem to work?
     pub fn get_current_beat_from_play_position_s(
         mut play_position_s: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,
@@ -104,7 +105,7 @@ impl GdChartHelper {
                         let bpm_as_dt = GdChartHelper::bpm_to_delta_s(bpm);
                         let (delta_beats, delta_time) = {
                             let delta_beats_base = next_elem.bind().beat - cur_elem.bind().beat;
-                            let delta_time_base = delta_beats_base / bpm_as_dt;
+                            let delta_time_base = delta_beats_base * bpm_as_dt;
                             if current_beat >= delta_beats_base {
                                 (delta_beats_base, delta_time_base)
                             } else {
