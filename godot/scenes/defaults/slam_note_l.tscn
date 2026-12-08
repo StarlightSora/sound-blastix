@@ -15,7 +15,7 @@ offset_bottom = 50.0
 grow_horizontal = 2
 
 [node name="Panel" type="Panel" parent="." unique_id=55580974]
-modulate = Color(1, 1, 1, 0.49803922)
+modulate = Color(1, 1, 1, 0.2509804)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

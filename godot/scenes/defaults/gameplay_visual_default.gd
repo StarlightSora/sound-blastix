@@ -11,8 +11,11 @@ var simple_fx_note: PackedScene = load("uid://bret216m3urji")
 var fx_note_trail: PackedScene = load("uid://83q3hpprkhc7")
 var slam_note_l: PackedScene = load("uid://h3sttylkxtjd")
 var slam_note_r: PackedScene = load("uid://ce3akmgvql4y7")
+var slam_indi_l: PackedScene = load("uid://cka5lyusn6xqs")
+var slam_indi_r: PackedScene = load("uid://lwaoc1h0semo")
 
 var lane_nodes: Dictionary[StringName, Control]
+var indi_nodes: Dictionary[StringName, Control]
 var hit_feedback_nodes: Dictionary[StringName, Array]
 var current_camera: Camera3D
 var slam_sfx_player: AudioStreamPlayer
@@ -149,12 +152,17 @@ func make_note(note_data: GdChartNote) -> Variant:
 					return [note_inst]
 			&"ll", &"lr":
 				var note_inst: Control
+				var indi_inst: Control
+				var indi_parent := indi_nodes[note_data.lane]
 				if note_data.lane == &"ll":
 					note_inst = slam_note_l.instantiate()
+					indi_inst = slam_indi_l.instantiate()
 				else:
 					note_inst = slam_note_r.instantiate()
+					indi_inst = slam_indi_r.instantiate()
 				new_parent.add_child(note_inst)
-				return [note_inst]
+				indi_parent.add_child(indi_inst)
+				return [note_inst, indi_inst]
 			_:
 				push_error("Unsupported lane id: ", note_data.lane)
 				return null
@@ -322,6 +330,10 @@ func _ready() -> void:
 		&"fm": $PlayFieldSubVP/PlayField2D/Control/FX_M,
 		&"ll": $PlayFieldSubVP/PlayField2D/Control/SL_L,
 		&"lr": $PlayFieldSubVP/PlayField2D/Control/SL_R,
+	}
+	indi_nodes = {
+		&"ll": $PlayFieldSubVP/PlayField2D/Control/Lanes/SL_L,
+		&"lr": $PlayFieldSubVP/PlayField2D/Control/Lanes/SL_R,
 	}
 	hit_feedback_nodes = {
 		&"a":

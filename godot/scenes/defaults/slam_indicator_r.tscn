@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://lwaoc1h0semo"]
+
+[ext_resource type="PackedScene" uid="uid://cka5lyusn6xqs" path="res://scenes/defaults/slam_indicator_l.tscn" id="1_lq8ky"]
+[ext_resource type="Texture2D" uid="uid://dmaeujouf23re" path="res://scenes/defaults/slam_indicator_r.webp" id="2_t1e4t"]
+
+[node name="SlamIndicatorR" unique_id=1037494773 instance=ExtResource("1_lq8ky")]
+modulate = Color(1, 0.6666667, 1, 1)
+
+[node name="TextureRect" parent="." index="0" unique_id=1019143234]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -100.0
+offset_right = 0.0
+grow_horizontal = 0
+texture = ExtResource("2_t1e4t")

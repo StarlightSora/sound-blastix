@@ -66,6 +66,7 @@ offset_right = 800.0
 offset_bottom = 6000.0
 
 [node name="Lanes_Visual" type="BoxContainer" parent="Control" unique_id=1871481668]
+z_index = -4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -329,6 +330,7 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_mk4f4")
 
 [node name="FX_M_Visual" type="Control" parent="Control" unique_id=1897650348]
+z_index = -5
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -376,6 +378,7 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_mk4f4")
 
 [node name="JudgementLine" type="Control" parent="Control" unique_id=1472443546]
+z_index = 10
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -396,6 +399,7 @@ grow_horizontal = 2
 color = Color(1, 1, 1, 0.49803922)
 
 [node name="Lanes" type="BoxContainer" parent="Control" unique_id=311829458]
+z_index = 5
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -437,6 +441,7 @@ size_flags_stretch_ratio = 0.75
 theme_override_styles/panel = SubResource("StyleBoxFlat_o5qli")
 
 [node name="FX_M" type="Control" parent="Control" unique_id=835104904]
+z_index = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -446,18 +451,24 @@ offset_right = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SL_L" type="Control" parent="Control" unique_id=1993512840]
+[node name="SL_L" type="Control" parent="Control" unique_id=959653431]
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 109.0
+offset_right = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SL_R" type="Control" parent="Control" unique_id=296668512]
+[node name="SL_R" type="Control" parent="Control" unique_id=195561207]
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 109.0
+offset_right = -110.0
 grow_horizontal = 2
 grow_vertical = 2
