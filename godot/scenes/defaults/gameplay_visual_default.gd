@@ -47,7 +47,7 @@ func update_render(_delta: float) -> void:
 				break
 		else:
 			break
-	for note_data in alive_notes:
+	for note_data: GdChartNote in alive_notes.keys():
 		var ahead_time := (
 			GdChartHelper.get_play_position_s_from_current_beat(
 				note_data.beat + note_data.hold,
