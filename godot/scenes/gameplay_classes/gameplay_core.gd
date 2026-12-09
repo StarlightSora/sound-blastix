@@ -110,10 +110,17 @@ func calculate_vis_diff_time_ms(hit_beat: float) -> float:
 			)
 		) * 1000.0
 
-func calculate_hit_diff_time_ms(hit_beat: float) -> float:
+func calculate_hit_diff_time_ms_down(hit_beat: float) -> float:
 	return GdChartHelper.undilate_offset_time(
 		calculate_vis_diff_time_ms(hit_beat)\
-			+ timing_offset_inst.get_input_offset_ms(playback_speed),
+			+ timing_offset_inst.get_input_offset_ms_down(playback_speed),
+		playback_speed,
+	)
+
+func calculate_hit_diff_time_ms_up(hit_beat: float) -> float:
+	return GdChartHelper.undilate_offset_time(
+		calculate_vis_diff_time_ms(hit_beat)\
+			+ timing_offset_inst.get_input_offset_ms_up(playback_speed),
 		playback_speed,
 	)
 
@@ -130,7 +137,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	if state == InputState.DOWN:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 0:
-				var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
+				var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 				if diff_time_ms < timing_for_bad_ms:
 					return
 				next_hit.was_hit_offset_ms = diff_time_ms
@@ -140,7 +147,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 				note_judged.emit(lane, state, next_hit)
 				print(lane, ": ", str(round(diff_time_ms)), "dms (hold start)")
 		else:
-			var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
+			var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 			if diff_time_ms < timing_for_bad_ms:
 				return
 			next_hit.was_hit_offset_ms = diff_time_ms
@@ -151,7 +158,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	elif state == InputState.UP:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 1:
-				var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat + next_hit.note_data.hold)
+				var diff_time_ms: float = calculate_hit_diff_time_ms_up(next_hit.note_data.beat + next_hit.note_data.hold)
 				next_hit.was_let_go_offset_ms = diff_time_ms
 				next_hit.interacted_as = 2
 				next_hit.held_started = 2
@@ -245,10 +252,11 @@ func inc_play_position_s(dt: float) -> void:
 
 func _ready() -> void:
 	timing_offset_inst = TimingOffsets.blank()
-	timing_offset_inst.global_input_offset_ms = -17.0
+	timing_offset_inst.global_input_offset_ms_down = -17.0
+	timing_offset_inst.global_input_offset_ms_up = -38.0
 	key_press.connect(on_key_press)
 	#load_chart.call_deferred(GamePathHelper.get_charts_pth()[0]) # FIXME: Needs to be dynamically loaded eventually
-	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/MXM.sbc")) 
+	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")) 
 
 
 var _last_dt: float = 0.0
@@ -263,17 +271,17 @@ func _process(delta: float) -> void:
 			var next_hit: NoteHitData = hit_history_data[lane][hit_history_ptrs[lane]]
 			if next_hit.note_data.hold > 0.0:
 				if next_hit.held_started == 0:
-					var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
+					var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 					if diff_time_ms > timing_for_miss_ms:
 						try_judge(lane, InputState.NONE)
 				else:
-					var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat + next_hit.note_data.hold)
+					var diff_time_ms: float = calculate_hit_diff_time_ms_up(next_hit.note_data.beat + next_hit.note_data.hold)
 					if diff_time_ms > timing_for_miss_ms:
 						try_judge(lane, InputState.NONE)
 			else:
 				match lane:
 					&"ll", &"lr":
-						var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
+						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 						if diff_time_ms > timing_for_miss_ms:
 							try_judge(lane, InputState.NONE)
 						elif diff_time_ms > 0.0:
@@ -282,7 +290,7 @@ func _process(delta: float) -> void:
 							elif lane == &"lr" and current_slam_direction == SlamDirection.RIGHT:
 								try_judge(lane, InputState.DOWN)
 					_:
-						var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
+						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 						if diff_time_ms > timing_for_miss_ms:
 							try_judge(lane, InputState.NONE)
 	_last_dt = delta

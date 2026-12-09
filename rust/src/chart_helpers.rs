@@ -9,7 +9,9 @@ pub struct TimingOffsets {
     #[export]
     pub global_timing_offset_ms: f64, // by player
     #[export]
-    pub global_input_offset_ms: f64, // by player
+    pub global_input_offset_ms_down: f64, // by player
+    #[export]
+    pub global_input_offset_ms_up: f64, // by player
 
     // per-song (local)
     #[export]
@@ -33,7 +35,8 @@ impl TimingOffsets {
         Gd::from_init_fn(|base| Self {
             base,
             global_timing_offset_ms: 0.0,
-            global_input_offset_ms: 0.0,
+            global_input_offset_ms_down: 0.0,
+            global_input_offset_ms_up: 0.0,
             local_timing_offset_ms: 0.0,
             local_input_offset_ms: 0.0,
             local_song_beat_offset_ms: 0.0,
@@ -47,8 +50,12 @@ impl TimingOffsets {
             + playback_speed * (self.local_song_beat_offset_ms + self.local_timing_offset_ms)
     }
     #[func]
-    pub fn get_input_offset_ms(&self, _playback_speed: f64) -> f64 {
-        self.global_input_offset_ms + self.local_input_offset_ms
+    pub fn get_input_offset_ms_down(&self, _playback_speed: f64) -> f64 {
+        self.global_input_offset_ms_down + self.local_input_offset_ms
+    }
+    #[func]
+    pub fn get_input_offset_ms_up(&self, _playback_speed: f64) -> f64 {
+        self.global_input_offset_ms_up + self.local_input_offset_ms
     }
 }
 
