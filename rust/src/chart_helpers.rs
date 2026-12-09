@@ -7,11 +7,15 @@ pub struct TimingOffsets {
     base: Base<Resource>,
     // global
     #[export]
-    pub global_timing_offset_ms: f64, // by chart
+    pub global_timing_offset_ms: f64, // by player
+    #[export]
+    pub global_input_offset_ms: f64, // by player
 
     // per-song (local)
     #[export]
     pub local_timing_offset_ms: f64, // by player
+    #[export]
+    pub local_input_offset_ms: f64, // by player
     #[export]
     pub local_song_beat_offset_ms: f64, // by chart
 
@@ -29,7 +33,9 @@ impl TimingOffsets {
         Gd::from_init_fn(|base| Self {
             base,
             global_timing_offset_ms: 0.0,
+            global_input_offset_ms: 0.0,
             local_timing_offset_ms: 0.0,
+            local_input_offset_ms: 0.0,
             local_song_beat_offset_ms: 0.0,
             hardware_offset_ms: 0.0,
             mix_offset_ms: 0.0,
@@ -39,6 +45,10 @@ impl TimingOffsets {
     pub fn get_audio_offset_ms(&self, playback_speed: f64) -> f64 {
         self.global_timing_offset_ms - self.hardware_offset_ms - self.mix_offset_ms
             + playback_speed * (self.local_song_beat_offset_ms + self.local_timing_offset_ms)
+    }
+    #[func]
+    pub fn get_input_offset_ms(&self, _playback_speed: f64) -> f64 {
+        self.global_input_offset_ms + self.local_input_offset_ms
     }
 }
 
@@ -66,6 +76,9 @@ impl GdChartHelper {
     pub fn undilate_offset_time(offset: f64, playback_speed: f64) -> f64 {
         offset / playback_speed
     }
+    // TODO:
+    // For SV, we need a third unit dedicated for the play field
+    // which is basically bound to both BPM and SV
     #[func]
     pub fn get_current_beat_from_play_position_s(
         mut play_position_s: f64,

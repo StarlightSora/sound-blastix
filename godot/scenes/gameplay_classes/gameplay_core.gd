@@ -19,22 +19,22 @@ enum SlamDirection {
 
 # TODO: Where do we keep this?
 static var judgement_timings_ms: Array[Array] = [
-	[25.0, &"A"],  # S-CRIT 101%
-	[50.0, &"B"],  # CRIT 100%
-	[125.0, &"C"],  # NEAR 66%
-	[200.0, &"D"],  # FAR 33%
-	[350.0, &"E"],  # ERROR (BAD) 0%
+	[34.0, &"A"],  # S-CRIT 101%
+	[64.0, &"B"],  # CRIT 100%
+	[117.0, &"C"],  # NEAR 66%
+	[201.0, &"D"],  # FAR 33%
+	[351.0, &"E"],  # ERROR (BAD) 0%
 	[INF, &"F"],  # ERROR (MISS) 0%
 ]
-static var timing_for_bad_ms: float = -350.0
-static var timing_for_miss_ms: float = 200.0
+static var timing_for_bad_ms: float = -351.0
+static var timing_for_miss_ms: float = 201.0
 
 @export var current_chart: GdChartData = null  ## Nullable
 @export var current_ch_pth: String = "" ## Can be an empty string
 
 @export var is_playing: bool = false
 @export var playback_speed: float = 1.0
-@export var timing_offset_inst: TimingOffsets = TimingOffsets.blank()
+@export var timing_offset_inst: TimingOffsets
 
 @export var play_position: float = 0.0  ## Can be negative
 @export var play_beat: float = 0.0  ## READ-ONLY
@@ -111,7 +111,11 @@ func calculate_vis_diff_time_ms(hit_beat: float) -> float:
 		) * 1000.0
 
 func calculate_hit_diff_time_ms(hit_beat: float) -> float:
-	return GdChartHelper.undilate_offset_time(calculate_vis_diff_time_ms(hit_beat), playback_speed)
+	return GdChartHelper.undilate_offset_time(
+		calculate_vis_diff_time_ms(hit_beat)\
+			+ timing_offset_inst.get_input_offset_ms(playback_speed),
+		playback_speed,
+	)
 
 
 func try_judge(lane: StringName, state: InputState) -> void:
@@ -240,9 +244,11 @@ func inc_play_position_s(dt: float) -> void:
 
 
 func _ready() -> void:
+	timing_offset_inst = TimingOffsets.blank()
+	timing_offset_inst.global_input_offset_ms = -17.0
 	key_press.connect(on_key_press)
 	#load_chart.call_deferred(GamePathHelper.get_charts_pth()[0]) # FIXME: Needs to be dynamically loaded eventually
-	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")) 
+	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/MXM.sbc")) 
 
 
 var _last_dt: float = 0.0

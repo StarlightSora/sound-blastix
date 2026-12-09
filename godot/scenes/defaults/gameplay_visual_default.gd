@@ -23,24 +23,40 @@ var slam_sfx_player: AudioStreamPlayer
 
 const judgement_px: int = 5700
 const bottom_of_playfield_px: int = 6000
-const base_scroll_speed_px_per_sec: float = 4500.0 #1500.0
+const base_scroll_speed_px_per_sec: float = 4000.0 #1500.0
 const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
 
-var scores_history: Array[StringName] = []
+var scores_history: Array[float] = []
 var chain_num: int = 0
 # FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
-func calculate_score_ratio_avg() -> float:
+func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
 	for entry in scores_history:
-		match entry:
+		match GameplayCore.diff_ms_to_hit_grade(entry):
 			&"A": cur_score += 101.0
 			&"B": cur_score += 100.0
 			&"C": cur_score += 66.0
 			&"D": cur_score += 33.0
-	return cur_score/max_score
+	var accuracy_avg := cur_score/max_score
+	
+	var timing_asc := scores_history.duplicate()
+	timing_asc.sort()
+	var acu_av := 0.0
+	var start_idx := floorf(timing_asc.size() * 0.15)
+	var end_idx := ceilf(timing_asc.size() * 0.85)
+	for i in range(start_idx, end_idx):
+		acu_av += timing_asc[i]
+	var hit_diff_avg := acu_av / (end_idx - start_idx)
+	
+	var acu_sd := 0.0
+	for i in range(start_idx, end_idx):
+		acu_sd += (timing_asc[i] - hit_diff_avg)*(timing_asc[i] - hit_diff_avg)
+	var hit_diff_stdev := sqrt(acu_sd / (end_idx - start_idx))
+	
+	return [accuracy_avg, hit_diff_avg, hit_diff_stdev]
 
 
 func update_render(_delta: float) -> void:
@@ -74,7 +90,7 @@ func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
 
 
 func get_scroll_speed_px_per_sec() -> float:
-	return base_scroll_speed_px_per_sec
+	return base_scroll_speed_px_per_sec / core.playback_speed
 
 
 func get_lookahead_sec() -> float:
@@ -193,10 +209,12 @@ func do_hit_feedback(
 			. bind_node(feedback_obj)
 		)
 		var hit_grade: StringName
+		var hit_diff_ms: float
 		if hit_data.held_started == 2:
-			hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_data.was_let_go_offset_ms)
+			hit_diff_ms = hit_data.was_let_go_offset_ms
 		else:
-			hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_data.was_hit_offset_ms)
+			hit_diff_ms = hit_data.was_hit_offset_ms
+		hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_diff_ms)
 		match hit_grade:
 			&"A":
 				feedback_arr[2].visible = true
@@ -247,11 +265,18 @@ func do_hit_feedback(
 			_:
 				pass
 		# FIXME: AD-HOC
-		scores_history.push_back(hit_grade)
+		scores_history.push_back(hit_diff_ms)
 		match hit_grade:
 			&"A", &"B", &"C", &"D": chain_num += 1
 			_: chain_num = 0
-		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain" % [calculate_score_ratio_avg() * 100.0, chain_num]
+		var score_data := calculate_score_data()
+		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
+			score_data[0] * 100.0,
+			chain_num,
+			'+' if score_data[1] >= 0.0 else '-',
+			absf(round(score_data[1])),
+			absf(round(score_data[2])),
+		]
 	else:
 		push_error("No lane id exists: ", lane)
 
@@ -283,6 +308,7 @@ func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> 
 
 
 func chart_playback_started() -> void:
+	$ChartMusic.pitch_scale = core.playback_speed
 	$ChartMusic.play()  # TODO: How the heck are we going to load songs in a relative path to the config file?
 
 

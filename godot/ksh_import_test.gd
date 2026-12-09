@@ -13,9 +13,9 @@ func _run() -> void:
 	#var charts := GamePathHelper.get_charts_pth()
 	#print(charts)
 	
-	var fa := FileAccess.open(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.ksh"), FileAccess.READ)
+	var fa := FileAccess.open(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/MXM.ksh"), FileAccess.READ)
 	var chart := KshKsonTranslator.interpret_file_to_gdchart(fa)
 	#print(chart.body.notes)
 	#print(chart.header.audio_path)
-	print(chart.to_cfg_path(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")))
+	print(chart.to_cfg_path(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/MXM.sbc")))
 	

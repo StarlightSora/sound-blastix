@@ -89,8 +89,10 @@ anchor_right = 1.0
 offset_left = -116.0
 offset_top = 1.0
 offset_right = -5.0
-offset_bottom = 51.0
+offset_bottom = 113.0
 grow_horizontal = 0
 text = "101.00%
-Chain 0"
+Chain 0
+Avg +42ms
+Stdev 42ms"
 horizontal_alignment = 2
