@@ -34,9 +34,7 @@ static var timing_for_miss_ms: float = 200.0
 
 @export var is_playing: bool = false
 @export var playback_speed: float = 1.0
-@export var timing_offset_ms: float = 0.0
-@export var hardware_audio_offset_ms: float = 0.0
-@export var mix_offset_ms: float = 0.0
+@export var timing_offset_inst: TimingOffsets = TimingOffsets.blank()
 
 @export var play_position: float = 0.0  ## Can be negative
 @export var play_beat: float = 0.0  ## READ-ONLY
@@ -73,14 +71,11 @@ static func diff_ms_to_hit_grade(diff_ms: float) -> StringName:
 	return judgement_timings_ms[judgement_timings_ms.size() - 1][1]
 
 
-func get_audio_offset_ms() -> float:
-	return timing_offset_ms - hardware_audio_offset_ms - mix_offset_ms
-
-
 ## TODO
 func load_chart(chart_pth: String) -> void:
 	current_ch_pth = chart_pth
 	current_chart = GdChartData.from_cfg_path(chart_pth)
+	timing_offset_inst.local_song_beat_offset_ms = current_chart.header.beat_offset_ms
 	for key in hit_history_ptrs:
 		hit_history_ptrs[key] = 0
 	for note in current_chart.body.notes:
@@ -101,6 +96,24 @@ func clear_chart() -> void:
 	current_chart = null
 
 
+func calculate_vis_diff_time_ms(hit_beat: float) -> float:
+	return (
+			play_position
+			- (
+				GdChartHelper
+				. get_play_position_s_from_current_beat(
+					hit_beat,
+					current_chart.footer.var_bpm,
+					playback_speed,
+					timing_offset_inst,
+				)
+			)
+		) * 1000.0
+
+func calculate_hit_diff_time_ms(hit_beat: float) -> float:
+	return GdChartHelper.undilate_offset_time(calculate_vis_diff_time_ms(hit_beat), playback_speed)
+
+
 func try_judge(lane: StringName, state: InputState) -> void:
 	if not hit_history_ptrs.has(lane):
 		push_error("Invalid or unsupported lane: ", lane)
@@ -113,21 +126,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	if state == InputState.DOWN:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 0:
-				var diff_time_ms: float = (
-					(
-						play_position
-						- (
-							GdChartHelper
-							. get_play_position_s_from_current_beat(
-								next_hit.note_data.beat,
-								current_chart.footer.var_bpm,
-								playback_speed,
-								get_audio_offset_ms(),
-							)
-						)
-					)
-					* 1000.0
-				)
+				var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
 				if diff_time_ms < timing_for_bad_ms:
 					return
 				next_hit.was_hit_offset_ms = diff_time_ms
@@ -137,21 +136,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 				note_judged.emit(lane, state, next_hit)
 				print(lane, ": ", str(round(diff_time_ms)), "dms (hold start)")
 		else:
-			var diff_time_ms: float = (
-				(
-					play_position
-					- (
-						GdChartHelper
-						. get_play_position_s_from_current_beat(
-							next_hit.note_data.beat,
-							current_chart.footer.var_bpm,
-							playback_speed,
-							get_audio_offset_ms(),
-						)
-					)
-				)
-				* 1000.0
-			)
+			var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
 			if diff_time_ms < timing_for_bad_ms:
 				return
 			next_hit.was_hit_offset_ms = diff_time_ms
@@ -162,21 +147,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	elif state == InputState.UP:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 1:
-				var diff_time_ms: float = (
-					(
-						play_position
-						- (
-							GdChartHelper
-							. get_play_position_s_from_current_beat(
-								next_hit.note_data.beat + next_hit.note_data.hold,
-								current_chart.footer.var_bpm,
-								playback_speed,
-								get_audio_offset_ms(),
-							)
-						)
-					)
-					* 1000.0
-				)
+				var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat + next_hit.note_data.hold)
 				next_hit.was_let_go_offset_ms = diff_time_ms
 				next_hit.interacted_as = 2
 				next_hit.held_started = 2
@@ -260,7 +231,7 @@ func on_key_press(lane: StringName, state: InputState) -> void:
 func set_play_position_s(t: float) -> void:
 	play_position = t
 	play_beat = GdChartHelper.get_current_beat_from_play_position_s(
-		play_position, current_chart.footer.var_bpm, playback_speed, get_audio_offset_ms()
+		play_position, current_chart.footer.var_bpm, playback_speed, timing_offset_inst
 	)
 
 
@@ -286,59 +257,17 @@ func _process(delta: float) -> void:
 			var next_hit: NoteHitData = hit_history_data[lane][hit_history_ptrs[lane]]
 			if next_hit.note_data.hold > 0.0:
 				if next_hit.held_started == 0:
-					var diff_time_ms: float = (
-						(
-							play_position
-							- (
-								GdChartHelper
-								. get_play_position_s_from_current_beat(
-									next_hit.note_data.beat,
-									current_chart.footer.var_bpm,
-									playback_speed,
-									get_audio_offset_ms(),
-								)
-							)
-						)
-						* 1000.0
-					)
+					var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
 					if diff_time_ms > timing_for_miss_ms:
 						try_judge(lane, InputState.NONE)
 				else:
-					var diff_time_ms: float = (
-						(
-							play_position
-							- (
-								GdChartHelper
-								. get_play_position_s_from_current_beat(
-									next_hit.note_data.beat + next_hit.note_data.hold,
-									current_chart.footer.var_bpm,
-									playback_speed,
-									get_audio_offset_ms(),
-								)
-							)
-						)
-						* 1000.0
-					)
+					var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat + next_hit.note_data.hold)
 					if diff_time_ms > timing_for_miss_ms:
 						try_judge(lane, InputState.NONE)
 			else:
 				match lane:
 					&"ll", &"lr":
-						var diff_time_ms: float = (
-							(
-								play_position
-								- (
-									GdChartHelper
-									. get_play_position_s_from_current_beat(
-										next_hit.note_data.beat,
-										current_chart.footer.var_bpm,
-										playback_speed,
-										get_audio_offset_ms(),
-									)
-								)
-							)
-							* 1000.0
-						)
+						var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
 						if diff_time_ms > timing_for_miss_ms:
 							try_judge(lane, InputState.NONE)
 						elif diff_time_ms > 0.0:
@@ -347,21 +276,7 @@ func _process(delta: float) -> void:
 							elif lane == &"lr" and current_slam_direction == SlamDirection.RIGHT:
 								try_judge(lane, InputState.DOWN)
 					_:
-						var diff_time_ms: float = (
-							(
-								play_position
-								- (
-									GdChartHelper
-									. get_play_position_s_from_current_beat(
-										next_hit.note_data.beat,
-										current_chart.footer.var_bpm,
-										playback_speed,
-										get_audio_offset_ms(),
-									)
-								)
-							)
-							* 1000.0
-						)
+						var diff_time_ms: float = calculate_hit_diff_time_ms(next_hit.note_data.beat)
 						if diff_time_ms > timing_for_miss_ms:
 							try_judge(lane, InputState.NONE)
 	_last_dt = delta

@@ -32,7 +32,7 @@ var scores_history: Array[StringName] = []
 var chain_num: int = 0
 # FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
 func calculate_score_ratio_avg() -> float:
-	var max_score := scores_history.size()*101.0
+	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
 	for entry in scores_history:
 		match entry:
@@ -50,15 +50,7 @@ func update_render(_delta: float) -> void:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():
 			var next_note: GdChartNote = notes_list[chart_lookahead_ptr]
-			var ahead_time := (
-				GdChartHelper.get_play_position_s_from_current_beat(
-					next_note.beat,
-					core.current_chart.footer.var_bpm,
-					core.playback_speed,
-					core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
-				)
-				- core.play_position
-			)
+			var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(next_note.beat))
 			if ahead_time <= get_lookahead_sec():
 				assert(next_note)
 				var note_inst: Variant = make_note(next_note)
@@ -69,15 +61,7 @@ func update_render(_delta: float) -> void:
 		else:
 			break
 	for note_data: GdChartNote in alive_notes.keys():
-		var ahead_time := (
-			GdChartHelper.get_play_position_s_from_current_beat(
-				note_data.beat + note_data.hold,
-				core.current_chart.footer.var_bpm,
-				core.playback_speed,
-				core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
-			)
-			- core.play_position
-		)
+		var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(note_data.beat + note_data.hold))
 		var note_inst_arr := alive_notes[note_data]
 		if ahead_time < get_bottom_playfield_sec():
 			remove_note(note_data, note_inst_arr)
@@ -136,10 +120,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 								note_data.beat + note_data.hold,
 								core.current_chart.footer.var_bpm,
 								core.playback_speed,
-								(
-									core.current_chart.header.beat_offset_ms
-									+ core.get_audio_offset_ms()
-								),
+								core.timing_offset_inst,
 							)
 						)
 						- (
@@ -148,10 +129,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 								note_data.beat,
 								core.current_chart.footer.var_bpm,
 								core.playback_speed,
-								(
-									core.current_chart.header.beat_offset_ms
-									+ core.get_audio_offset_ms()
-								),
+								core.timing_offset_inst,
 							)
 						)
 					)
@@ -187,15 +165,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 
 ## (GdChartNote, Array<Control or Node3D>) -> void
 func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> void:
-	var delta_time := (
-		GdChartHelper.get_play_position_s_from_current_beat(
-			note_data.beat,
-			core.current_chart.footer.var_bpm,
-			core.playback_speed,
-			core.current_chart.header.beat_offset_ms + core.get_audio_offset_ms()
-		)
-		- core.play_position
-	)
+	var delta_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(note_data.beat))
 	for note_inst: Node in note_inst_arr:
 		if note_inst is Control:
 			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()

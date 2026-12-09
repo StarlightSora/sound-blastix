@@ -29,10 +29,8 @@ func _ready() -> void:
 	await get_tree().create_timer(2.0).timeout
 	# TODO: Move this to a damn method
 	core.is_playing = true
-	core.hardware_audio_offset_ms = AudioServer.get_output_latency() * 1000.0
-	core.mix_offset_ms = AudioServer.get_time_to_next_mix() * 1000.0
-	print(core.hardware_audio_offset_ms)
-	print(core.mix_offset_ms)
+	core.timing_offset_inst.hardware_offset_ms = AudioServer.get_output_latency() * 1000.0
+	core.timing_offset_inst.mix_offset_ms = AudioServer.get_time_to_next_mix() * 1000.0
 	visual.chart_playback_started()
 
 
