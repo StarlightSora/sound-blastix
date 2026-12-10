@@ -1,4 +1,4 @@
-use crate::file_io::GdChartVarBpm;
+use crate::file_io::{GdChartVarBpm, GdChartVarSv};
 use godot::prelude::*;
 
 #[derive(GodotClass, Debug)]
@@ -83,6 +83,41 @@ impl GdChartHelper {
     pub fn undilate_offset_time(offset: f64, playback_speed: f64) -> f64 {
         offset / playback_speed
     }
+    #[func]
+    pub fn get_scroll_position_from_current_beat(
+        mut current_beat: f64,
+        var_bpm: Array<Gd<GdChartVarBpm>>,
+        var_sv: Array<Gd<GdChartVarSv>>,
+        playback_speed: f64,
+        timing_offset_inst: Gd<TimingOffsets>,
+    ) -> f64 {
+        let mut merged: Vec<VarPoint> = Vec::new();
+        let mut cur_bpm_ident;
+        let mut cur_sv_ident;
+        for bpm_point in var_bpm.iter_shared() {
+            merged.push(VarPoint::Bpm(bpm_point));
+        }
+        for sv_point in var_sv.iter_shared() {
+            merged.push(VarPoint::Sv(sv_point));
+        }
+        merged.sort_unstable_by(|a, b| {
+            let va = match a {
+                VarPoint::Sv(a) => a.bind().beat,
+                VarPoint::Bpm(a) => a.bind().beat,
+            };
+            let vb = match b {
+                VarPoint::Sv(b) => b.bind().beat,
+                VarPoint::Bpm(b) => b.bind().beat,
+            };
+            va.total_cmp(&vb)
+        });
+        let mut accum_pp = 0.0;
+        let mut peekable = merged.iter().peekable();
+        if current_beat < 0.0 {
+        } else {
+        }
+        unimplemented!()
+    }
     // TODO:
     // For SV, we need a third unit dedicated for the play field
     // which is basically bound to both BPM and SV
@@ -93,10 +128,11 @@ impl GdChartHelper {
         playback_speed: f64,
         timing_offset_inst: Gd<TimingOffsets>,
     ) -> f64 {
-        let beat_offset_ms = timing_offset_inst
-            .bind()
-            .get_audio_offset_ms(playback_speed);
-        let beat_offset_sec = Self::ms_to_s(beat_offset_ms);
+        let beat_offset_sec = Self::ms_to_s(
+            timing_offset_inst
+                .bind()
+                .get_audio_offset_ms(playback_speed),
+        );
         play_position_s -= beat_offset_sec;
         let mut accum_beat = 0.0;
         let mut peekable = var_bpm.iter_shared().peekable();
@@ -150,10 +186,11 @@ impl GdChartHelper {
         playback_speed: f64,
         timing_offset_inst: Gd<TimingOffsets>,
     ) -> f64 {
-        let beat_offset_ms = timing_offset_inst
-            .bind()
-            .get_audio_offset_ms(playback_speed);
-        let beat_offset_sec = Self::ms_to_s(beat_offset_ms);
+        let beat_offset_sec = Self::ms_to_s(
+            timing_offset_inst
+                .bind()
+                .get_audio_offset_ms(playback_speed),
+        );
         let mut accum_pp = 0.0;
         let mut peekable = var_bpm.iter_shared().peekable();
         if current_beat < 0.0 {
@@ -199,4 +236,9 @@ impl GdChartHelper {
             accum_pp + beat_offset_sec
         }
     }
+}
+
+enum VarPoint {
+    Sv(Gd<GdChartVarSv>),
+    Bpm(Gd<GdChartVarBpm>),
 }
