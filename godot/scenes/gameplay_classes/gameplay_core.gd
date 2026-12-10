@@ -274,7 +274,7 @@ func _ready() -> void:
 	timing_offset_inst.global_input_offset_ms_down = -17.0
 	timing_offset_inst.global_input_offset_ms_up = -38.0
 	key_press.connect(on_key_press)
-	#load_chart.call_deferred(GamePathHelper.get_charts_pth()[0]) # FIXME: Needs to be dynamically loaded eventually
+	# FIXME: Needs to be dynamically loaded eventually
 	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")) 
 
 

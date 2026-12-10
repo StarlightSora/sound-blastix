@@ -86,6 +86,35 @@ impl GdChartHelper {
         offset / playback_speed
     }
     #[func]
+    pub fn get_current_bpm_from_current_beat(
+        cur_beat: f64,
+        var_bpm: Array<Gd<GdChartVarBpm>>,
+    ) -> f64 {
+        for entry in var_bpm.iter_shared() {
+            if cur_beat <= entry.bind().beat {
+                return entry.bind().bpm;
+            }
+        }
+        var_bpm
+            .back()
+            .expect("var_bpm should be at least a length of 1")
+            .bind()
+            .bpm
+    }
+    #[func]
+    pub fn get_current_sv_from_current_beat(cur_beat: f64, var_sv: Array<Gd<GdChartVarSv>>) -> f64 {
+        for entry in var_sv.iter_shared() {
+            if cur_beat <= entry.bind().beat {
+                return entry.bind().mult;
+            }
+        }
+        var_sv
+            .back()
+            .expect("var_sv should be at least a length of 1")
+            .bind()
+            .mult
+    }
+    #[func]
     pub fn get_scroll_position_from_current_beat(
         mut current_beat: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,

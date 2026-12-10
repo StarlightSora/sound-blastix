@@ -302,11 +302,11 @@ func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> 
 			)
 		GameplayCore.SlamDirection.LEFT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -5.0), 0.25
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -3.0), 0.25
 			)
 		GameplayCore.SlamDirection.RIGHT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 5.0), 0.25
+				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 3.0), 0.25
 			)
 
 

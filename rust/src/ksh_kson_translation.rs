@@ -22,6 +22,25 @@ pub enum TranslatorError {
     Kson(serde_json::Error),
 }
 
+#[derive(Debug, Clone)]
+pub enum TranslatorWarning {
+    UnknownAudioFileExt,
+    NoAudioFileExt,
+    AudioDurationCalcFailure,
+    FooterAutoCorrected,
+}
+
+#[derive(Debug, Clone)]
+pub struct SbcChartWithWarnings {
+    chart: SbcChart,
+    warnings: Vec<TranslatorWarning>,
+}
+impl SbcChartWithWarnings {
+    pub fn deconstruct(self) -> (SbcChart, Vec<TranslatorWarning>) {
+        (self.chart, self.warnings)
+    }
+}
+
 const TICK_RES: u32 = 240;
 
 #[godot_api]
@@ -35,15 +54,15 @@ impl KshKsonTranslator {
     pub fn f64_to_maybe_positive_f64(f: f64) -> Option<f64> {
         if f > 0.0 { Some(f) } else { None }
     }
-    pub fn interpret_as_ksh(handle: Gd<FileAccess>) -> Result<KsonChart, KshReadError> {
+    pub fn interpret_as_ksh(handle: &Gd<FileAccess>) -> Result<KsonChart, KshReadError> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         KsonChart::from_ksh(&data)
     }
-    pub fn interpret_as_kson(handle: Gd<FileAccess>) -> Result<KsonChart, serde_json::Error> {
+    pub fn interpret_as_kson(handle: &Gd<FileAccess>) -> Result<KsonChart, serde_json::Error> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         serde_json::from_str(&data)
     }
-    pub fn interpret_as_either(handle: Gd<FileAccess>) -> Result<KsonChart, TranslatorError> {
+    pub fn interpret_as_either(handle: &Gd<FileAccess>) -> Result<KsonChart, TranslatorError> {
         let pth = handle.get_path_absolute();
         if pth.ends_with(".ksh") {
             Self::interpret_as_ksh(handle).map_err(|e| TranslatorError::Ksh(e))
@@ -55,19 +74,56 @@ impl KshKsonTranslator {
             Err(TranslatorError::UnknownType)
         }
     }
-    pub fn translate_kson_chart_to_sbc_chart(input: KsonChart) -> Result<SbcChart, ()> {
+    pub fn translate_kson_chart_to_sbc_chart(
+        input: KsonChart,
+        handle: Option<Gd<FileAccess>>,
+    ) -> Result<SbcChart, SbcChartWithWarnings> {
         // {
         //     let mut fh = FileAccess::open("res://dump.json", godot::classes::file_access::ModeFlags::WRITE)
         //         .expect("Debug code, don't really care");
         //     let json = serde_json::to_string_pretty(&input).expect("Debug, don't care");
         //     fh.store_string(&json);
         // }
+        let mut warnings_generated = Vec::new();
+        let audio_length = handle
+            .map(|handle| {
+                let pth = handle
+                    .get_path_absolute()
+                    .get_base_dir()
+                    .path_join(&input.audio.bgm.filename);
+                let file_ext = input.audio.bgm.filename.split('.').last();
+                match file_ext {
+                    Some(file_ext) => match file_ext.to_lowercase().as_str() {
+                        "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
+                            .map(|stream| stream.get_length()),
+                        "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
+                            .map(|stream| stream.get_length()),
+                        "wav" => godot::classes::AudioStreamWav::load_from_file(&pth)
+                            .map(|stream| stream.get_length()),
+                        _ => {
+                            godot_warn!("Unrecognized audio file extension");
+                            warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
+                            None
+                        }
+                    },
+                    None => {
+                        godot_warn!("Audio file had no file extension");
+                        warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
+                        None
+                    }
+                }
+            })
+            .flatten();
 
         let header = Header::new(
             "0.0.2".to_string(),
             0.0,
             input.audio.bgm.offset as f64,
-            120.0, // TODO: Where do we get the duration from??
+            audio_length.unwrap_or_else(|| {
+                godot_warn!("Audio duration could not be calculated, assuming 120.0");
+                warnings_generated.push(TranslatorWarning::AudioDurationCalcFailure);
+                120.0
+            }),
             input.meta.jacket_filename,
             input.audio.bgm.filename,
         );
@@ -86,8 +142,8 @@ impl KshKsonTranslator {
         let mut footer = Footer::new(var_bpm_arr, var_sv_arr, Vec::new());
         let res = footer.ensure_valid();
         if res {
-            // TODO: incorporate this within Err(...)
             godot_warn!("Footer was invalid, so it was automatically corrected");
+            warnings_generated.push(TranslatorWarning::FooterAutoCorrected);
         }
 
         let mut notes_per_lane = NotesPerLane::default();
@@ -178,27 +234,31 @@ impl KshKsonTranslator {
         }
         notes_per_lane.ll.sort_asc();
         notes_per_lane.lr.sort_asc();
-        // Slam cleanup TODO
 
         let chart = SbcChart::new(
             header,
             Body::new(notes_per_lane.cleanup_lanes().into()),
             footer,
         );
-
-        Ok(chart)
+        if warnings_generated.is_empty() {
+            Ok(chart)
+        } else {
+            Err(SbcChartWithWarnings {
+                chart,
+                warnings: warnings_generated,
+            })
+        }
     }
 
     #[func]
     pub fn interpret_file_to_gdchart(
         handle: Gd<FileAccess>,
     ) -> Option<Gd<crate::file_io::GdChartData>> {
-        match Self::interpret_as_either(handle) {
+        match Self::interpret_as_either(&handle) {
             Ok(kson_chart) => Some(
-                Self::translate_kson_chart_to_sbc_chart(kson_chart)
-                    .expect(
-                        "There is no failure condition set upstream yet, so this should not return Err",
-                    )
+                Self::translate_kson_chart_to_sbc_chart(kson_chart, Some(handle))
+                    // yes, we don't do anything about the warnings at the moment
+                    .map_or_else(|d| d.deconstruct().0, |f| f)
                     .into(),
             ),
             Err(err) => {
