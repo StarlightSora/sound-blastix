@@ -38,6 +38,7 @@ static var timing_for_miss_ms: float = 201.0
 
 @export var play_position: float = 0.0  ## Can be negative
 @export var play_beat: float = 0.0  ## READ-ONLY
+@export var play_scroll: float = 0.0  ## READ-ONLY
 
 var current_slam_direction: SlamDirection = SlamDirection.NONE
 
@@ -104,6 +105,21 @@ func calculate_vis_diff_time_ms(hit_beat: float) -> float:
 				. get_play_position_s_from_current_beat(
 					hit_beat,
 					current_chart.footer.var_bpm,
+					playback_speed,
+					timing_offset_inst,
+				)
+			)
+		) * 1000.0
+
+func calculate_vis_diff_time_ms_with_sv(hit_beat: float) -> float:
+	return (
+			play_scroll
+			- (
+				GdChartHelper
+				. get_scroll_position_from_current_beat(
+					hit_beat,
+					current_chart.footer.var_bpm,
+					current_chart.footer.var_sv,
 					playback_speed,
 					timing_offset_inst,
 				)
@@ -243,6 +259,9 @@ func set_play_position_s(t: float) -> void:
 	play_position = t
 	play_beat = GdChartHelper.get_current_beat_from_play_position_s(
 		play_position, current_chart.footer.var_bpm, playback_speed, timing_offset_inst
+	)
+	play_scroll = GdChartHelper.get_scroll_position_from_current_beat(
+		play_beat, current_chart.footer.var_bpm, current_chart.footer.var_sv, playback_speed, timing_offset_inst
 	)
 
 

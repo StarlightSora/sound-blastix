@@ -73,7 +73,7 @@ Charts
   - [x] BT-A, B, C, D
   - [x] FX-L, R
   - [x] Lasers
-  - [x] SV (UNTESTED) and variable BPM (works)
+  - [x] SV and variable BPM 
   - [ ] Special effects
     - [ ] Camera
     - [ ] Audio
@@ -84,12 +84,12 @@ Gameplay
 
 - [x] Prepare assets for chart rendering
   - [ ] Gameplay skin should be customizable with being able to accept user-provided skins
-- [x] Render chart in real-time \[CORE FUNCTIONALITY DONE\]
+- [x] Render chart in real-time
   - [x] Tap notes support
   - [x] Long notes support
   - [x] Slam notes support
-  - [ ] Render chart with SV support \[BACKEND READY, FRONTEND NOT READY\]
-  - [ ] Render chart with playback speed support
+  - [x] Render chart with SV support
+  - [x] Render chart with playback speed support
 - [x] Accept user input \[CORE FUNCTIONALITY DONE\]
   - [x] Tap notes
   - [x] Long notes

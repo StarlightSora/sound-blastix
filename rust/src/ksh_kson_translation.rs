@@ -56,7 +56,6 @@ impl KshKsonTranslator {
         }
     }
     pub fn translate_kson_chart_to_sbc_chart(input: KsonChart) -> Result<SbcChart, ()> {
-        // DEBUG CODE // TEMPORARY!!
         // {
         //     let mut fh = FileAccess::open("res://dump.json", godot::classes::file_access::ModeFlags::WRITE)
         //         .expect("Debug code, don't really care");
