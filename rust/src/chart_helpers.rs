@@ -1,4 +1,6 @@
-use crate::file_io::GdChartVarBpm;
+use std::collections::VecDeque;
+
+use crate::file_io::{GdChartVarBpm, GdChartVarSv};
 use godot::prelude::*;
 
 #[derive(GodotClass, Debug)]
@@ -83,9 +85,103 @@ impl GdChartHelper {
     pub fn undilate_offset_time(offset: f64, playback_speed: f64) -> f64 {
         offset / playback_speed
     }
-    // TODO:
-    // For SV, we need a third unit dedicated for the play field
-    // which is basically bound to both BPM and SV
+    #[func]
+    pub fn get_scroll_position_from_current_beat(
+        mut current_beat: f64,
+        var_bpm: Array<Gd<GdChartVarBpm>>,
+        var_sv: Array<Gd<GdChartVarSv>>,
+        playback_speed: f64,
+        timing_offset_inst: Gd<TimingOffsets>,
+    ) -> f64 {
+        let mut merged: VecDeque<VarPoint> = VecDeque::new();
+        let mut cur_bpm_ident = None;
+        let mut cur_sv_ident = None;
+        for bpm_point in var_bpm.iter_shared() {
+            if cur_bpm_ident.is_some() {
+                merged.push_back(VarPoint::Bpm(bpm_point));
+            } else {
+                cur_bpm_ident = Some(bpm_point);
+            }
+        }
+        for sv_point in var_sv.iter_shared() {
+            if cur_sv_ident.is_some() {
+                merged.push_back(VarPoint::Sv(sv_point));
+            } else {
+                cur_sv_ident = Some(sv_point);
+            }
+        }
+        merged.make_contiguous().sort_unstable_by(|a, b| {
+            let va = match a {
+                VarPoint::Sv(a) => a.bind().beat,
+                VarPoint::Bpm(a) => a.bind().beat,
+            };
+            let vb = match b {
+                VarPoint::Sv(b) => b.bind().beat,
+                VarPoint::Bpm(b) => b.bind().beat,
+            };
+            va.total_cmp(&vb)
+        });
+        let mut accum_chart_pos = 0.0;
+        let beat_offset_sec = Self::ms_to_s(
+            timing_offset_inst
+                .bind()
+                .get_audio_offset_ms(playback_speed),
+        );
+        if current_beat < 0.0 {
+            if let Some(first) = cur_bpm_ident {
+                let bpm = first.bind().bpm;
+                let mut delta_sec = current_beat * GdChartHelper::bpm_to_delta_s(bpm);
+                if let Some(first) = cur_sv_ident {
+                    delta_sec *= first.bind().mult;
+                }
+                delta_sec + beat_offset_sec
+            } else {
+                0.0
+            }
+        } else {
+            loop {
+                if current_beat <= 0.0 {
+                    break;
+                }
+                if let (Some(some_bpm_ident), Some(some_sv_ident)) =
+                    (cur_bpm_ident.as_ref(), cur_sv_ident.as_ref())
+                {
+                    if let Some(next_entry) = merged.pop_front() {
+                        let bpm = some_bpm_ident.bind().bpm;
+                        let bpm_as_dt = GdChartHelper::bpm_to_delta_s(bpm);
+                        let (delta_beats, delta_time) = {
+                            let delta_beats_base = next_entry.beat()
+                                - some_bpm_ident.bind().beat.max(some_sv_ident.bind().beat);
+                            let delta_time_base = delta_beats_base * bpm_as_dt;
+                            if current_beat >= delta_beats_base {
+                                (delta_beats_base, delta_time_base)
+                            } else {
+                                (current_beat, current_beat * bpm_as_dt)
+                            }
+                        };
+                        accum_chart_pos += delta_time * some_sv_ident.bind().mult;
+                        current_beat -= delta_beats;
+                        match next_entry {
+                            VarPoint::Sv(sv) => cur_sv_ident = Some(sv),
+                            VarPoint::Bpm(bpm) => cur_bpm_ident = Some(bpm),
+                        }
+                    } else {
+                        let bpm = some_bpm_ident.bind().bpm;
+                        let delta_sec = current_beat * GdChartHelper::bpm_to_delta_s(bpm);
+                        accum_chart_pos += delta_sec * some_sv_ident.bind().mult;
+                        //current_beat -= current_beat;
+                        break;
+                    }
+                } else {
+                    godot_warn!(
+                        "var_bpm and/or var_sv array was empty, so cannot perform calculation"
+                    );
+                    break;
+                }
+            }
+            accum_chart_pos
+        }
+    }
     #[func]
     pub fn get_current_beat_from_play_position_s(
         mut play_position_s: f64,
@@ -93,10 +189,11 @@ impl GdChartHelper {
         playback_speed: f64,
         timing_offset_inst: Gd<TimingOffsets>,
     ) -> f64 {
-        let beat_offset_ms = timing_offset_inst
-            .bind()
-            .get_audio_offset_ms(playback_speed);
-        let beat_offset_sec = Self::ms_to_s(beat_offset_ms);
+        let beat_offset_sec = Self::ms_to_s(
+            timing_offset_inst
+                .bind()
+                .get_audio_offset_ms(playback_speed),
+        );
         play_position_s -= beat_offset_sec;
         let mut accum_beat = 0.0;
         let mut peekable = var_bpm.iter_shared().peekable();
@@ -150,10 +247,11 @@ impl GdChartHelper {
         playback_speed: f64,
         timing_offset_inst: Gd<TimingOffsets>,
     ) -> f64 {
-        let beat_offset_ms = timing_offset_inst
-            .bind()
-            .get_audio_offset_ms(playback_speed);
-        let beat_offset_sec = Self::ms_to_s(beat_offset_ms);
+        let beat_offset_sec = Self::ms_to_s(
+            timing_offset_inst
+                .bind()
+                .get_audio_offset_ms(playback_speed),
+        );
         let mut accum_pp = 0.0;
         let mut peekable = var_bpm.iter_shared().peekable();
         if current_beat < 0.0 {
@@ -197,6 +295,19 @@ impl GdChartHelper {
             }
 
             accum_pp + beat_offset_sec
+        }
+    }
+}
+
+enum VarPoint {
+    Sv(Gd<GdChartVarSv>),
+    Bpm(Gd<GdChartVarBpm>),
+}
+impl VarPoint {
+    fn beat(&self) -> f64 {
+        match self {
+            Self::Sv(x) => x.bind().beat,
+            Self::Bpm(x) => x.bind().beat,
         }
     }
 }

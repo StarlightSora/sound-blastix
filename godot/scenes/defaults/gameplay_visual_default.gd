@@ -61,12 +61,13 @@ func calculate_score_data() -> Array[float]:
 
 func update_render(_delta: float) -> void:
 	dbg_time.text = "Time: %.3f" % core.play_position \
-		+ "\nBeat: %.2f" % core.play_beat
+		+ "\nBeat: %.2f" % core.play_beat \
+		+ "\nScroll: %.3f" % core.play_scroll
 	while true:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():
 			var next_note: GdChartNote = notes_list[chart_lookahead_ptr]
-			var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(next_note.beat))
+			var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(next_note.beat))
 			if ahead_time <= get_lookahead_sec():
 				assert(next_note)
 				var note_inst: Variant = make_note(next_note)
@@ -77,7 +78,7 @@ func update_render(_delta: float) -> void:
 		else:
 			break
 	for note_data: GdChartNote in alive_notes.keys():
-		var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(note_data.beat + note_data.hold))
+		var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(note_data.beat + note_data.hold))
 		var note_inst_arr := alive_notes[note_data]
 		if ahead_time < get_bottom_playfield_sec():
 			remove_note(note_data, note_inst_arr)
@@ -129,21 +130,23 @@ func make_note(note_data: GdChartNote) -> Variant:
 					else:
 						note_inst = simple_note.instantiate()
 					new_parent.add_child(note_inst)
-					var note_length_sec := (
+					var note_length_sec_with_sv := (
 						(
 							GdChartHelper
-							. get_play_position_s_from_current_beat(
+							. get_scroll_position_from_current_beat(
 								note_data.beat + note_data.hold,
 								core.current_chart.footer.var_bpm,
+								core.current_chart.footer.var_sv,
 								core.playback_speed,
 								core.timing_offset_inst,
 							)
 						)
 						- (
 							GdChartHelper
-							. get_play_position_s_from_current_beat(
+							. get_scroll_position_from_current_beat(
 								note_data.beat,
 								core.current_chart.footer.var_bpm,
+								core.current_chart.footer.var_sv,
 								core.playback_speed,
 								core.timing_offset_inst,
 							)
@@ -155,7 +158,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 					else:
 						trail_inst = note_trail.instantiate()
 					note_inst.add_child(trail_inst)
-					var len_y: float = get_scroll_speed_px_per_sec() * note_length_sec
+					var len_y: float = get_scroll_speed_px_per_sec() * note_length_sec_with_sv
 					trail_inst.set_deferred(&"size", Vector2(trail_inst.size.x, len_y))
 					trail_inst.set_deferred(&"position", Vector2(0.0, -len_y))
 					return [note_inst]
@@ -181,7 +184,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 
 ## (GdChartNote, Array<Control or Node3D>) -> void
 func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> void:
-	var delta_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms(note_data.beat))
+	var delta_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(note_data.beat))
 	for note_inst: Node in note_inst_arr:
 		if note_inst is Control:
 			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
