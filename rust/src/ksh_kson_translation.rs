@@ -331,7 +331,6 @@ impl NotesPerLane {
         let max_length = new_dq.iter().len();
         let mut needs_next_pass = false;
         const MAX_REFINEMENT_PASSES: usize = 16;
-        // FIXME: crashes somewhere here with certain charts (tested with freaky_freak_kamome/EXH.ksh)
         for _ in 0..MAX_REFINEMENT_PASSES {
             needs_next_pass = false;
             for dq_ptr in 0..max_length {
