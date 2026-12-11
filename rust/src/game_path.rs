@@ -1,8 +1,25 @@
+use std::{
+    collections::{HashMap, HashSet},
+    io::{Read, Write},
+};
+
 use godot::{
     classes::{DirAccess, Os, ProjectSettings},
     global,
     prelude::*,
 };
+
+use crate::ksh_kson_translation::KshKsonTranslator;
+
+const SONG_DIR: &'static str = "songs";
+const MIGRATE_DIR: &'static str = "migrate";
+const SONGS_LOOK_FOR_EXT: [&'static str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
+const MIGRATE_LOOK_FOR_EXT: [&'static str; 5] = [".ksh", ".kson", ".ogg", ".mp3", ".wav"];
+
+enum DirAccessFailure {
+    MkdirFailure,
+    CdFailure,
+}
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
@@ -34,44 +51,255 @@ impl GamePathHelper {
         }
     }
     #[func]
-    pub fn get_charts_pth() -> Array<GString> {
-        if let Some(mut da) = Self::get_dir_access_of_game_directory() {
-            let mut err = da.change_dir("songs");
-            if err != global::Error::OK {
-                err = da.make_dir("songs");
-                if err != global::Error::OK {
-                    godot_error!("Failed to make songs directory");
-                    return Array::new();
+    pub fn migrate_ksh_kson_folder(
+        da: Option<Gd<DirAccess>>,
+        target_da: Option<Gd<DirAccess>>,
+    ) -> Option<Gd<DirAccess>> {
+        da.map_or_else(
+            || {
+                if let Some(mut da) = Self::get_dir_access_of_game_directory() {
+                    match Self::to_dir(&mut da, &MIGRATE_DIR) {
+                        Ok(()) => (),
+                        Err(_) => return None,
+                    }
+                    let mut found_charts_pth: Array<GString> = Array::new();
+                    Self::recurse_dir(
+                        da.clone(),
+                        &mut found_charts_pth,
+                        MIGRATE_LOOK_FOR_EXT.iter(),
+                    );
+                    Some((found_charts_pth, da))
+                } else {
+                    None
                 }
-                err = da.change_dir("songs");
-                if err != global::Error::OK {
-                    godot_error!("Failed to change directory to songs");
-                    return Array::new();
-                }
-            }
-            let mut found_charts_pth: Array<GString> = Array::new();
-            Self::recurse_song_dir(da, &mut found_charts_pth);
-            found_charts_pth
-        } else {
-            Array::new()
-        }
+            },
+            |da| {
+                let mut found_charts_pth: Array<GString> = Array::new();
+                Self::recurse_dir(
+                    da.clone(),
+                    &mut found_charts_pth,
+                    MIGRATE_LOOK_FOR_EXT.iter(),
+                );
+                Some((found_charts_pth, da))
+            },
+        )
+        .map(|(files_list_from, from_da)| {
+            target_da
+                .map_or_else(
+                    || {
+                        if let Some(mut da) = Self::get_dir_access_of_game_directory() {
+                            match Self::to_dir(&mut da, &SONG_DIR) {
+                                Ok(()) => (),
+                                Err(_) => return None,
+                            }
+                            match Self::to_dir(&mut da, &MIGRATE_DIR) {
+                                Ok(()) => (),
+                                Err(_) => return None,
+                            }
+                            Some(da)
+                        } else {
+                            None
+                        }
+                    },
+                    |f| Some(f),
+                )
+                .map(|mut target_da| {
+                    let mut made_dirs = HashSet::new();
+                    let mut files_list_rel: HashMap<GString, GString> = HashMap::new();
+                    for entry in files_list_from.iter_shared() {
+                        let mut rel_pth = entry.trim_prefix(&from_da.get_current_dir_ex().done());
+                        let file_ext = rel_pth.split(".").to_vec();
+                        let file_ext = file_ext.last();
+                        match file_ext {
+                            Some(file_ext) => {
+                                match file_ext.to_string().as_str() {
+                                    "kson" | "ksh" => {
+                                        // what the heck is this????
+                                        let mut pck_arr = PackedStringArray::new();
+                                        pck_arr.push(&rel_pth.trim_suffix(file_ext));
+                                        pck_arr.push(&"sbc".to_gstring());
+                                        rel_pth = "".to_gstring().join(&pck_arr);
+                                        // godot_print!("{}", &rel_pth);
+                                    }
+                                    _ => (),
+                                }
+                                files_list_rel.insert(rel_pth, entry);
+                            }
+                            None => {
+                                godot_warn!("File extension cannot be parsed: {}", &rel_pth);
+                            }
+                        }
+                    }
+                    for (to_rel_pth, _) in files_list_rel.iter() {
+                        let to_abs_pth = target_da.get_current_dir().path_join(to_rel_pth);
+                        let base_dir = to_abs_pth.get_base_dir();
+                        if !made_dirs.contains(&base_dir) {
+                            match target_da.make_dir_recursive(&base_dir) {
+                                global::Error::OK => {
+                                    made_dirs.insert(base_dir);
+                                }
+                                something_else => {
+                                    godot_warn!("make_dir_recursive failed: {:?}", something_else);
+                                }
+                            }
+                        }
+                    }
+                    for (to_rel_pth, from_abs_pth) in files_list_rel.iter() {
+                        let to_abs_pth = target_da.get_current_dir().path_join(to_rel_pth);
+                        match GFile::open(
+                            &to_abs_pth,
+                            godot::classes::file_access::ModeFlags::WRITE,
+                        ) {
+                            Ok(mut fa_to) => {
+                                match GFile::open(
+                                    from_abs_pth,
+                                    godot::classes::file_access::ModeFlags::READ,
+                                ) {
+                                    Ok(mut fa_from) => {
+                                        godot_print!("Migrating: {} -> {}", &from_abs_pth, &to_abs_pth);
+                                        match from_abs_pth.split(".").to_vec().last() {
+                                            Some(ext) => match ext.to_string().as_str() {
+                                                "ksh" | "kson" => {
+                                                    // translate
+                                                    let fa_from_inner = fa_from.into_inner();
+                                                    match KshKsonTranslator::interpret_as_either(&fa_from_inner) {
+                                                        Ok(kson_chart) => {
+                                                            let chart = KshKsonTranslator::translate_kson_chart_to_sbc_chart(kson_chart, Some(&fa_from_inner)).map_err(|op| {
+                                                                godot_warn!("KsonChart -> SbcChart translation had warnings generated");
+                                                                op.deconstruct().0
+                                                            }).map_or_else(|e| e, |f| f);
+                                                            match toml::to_string(&chart) {
+                                                                Ok(tomlfied) => {
+                                                                    match fa_to.write_gstring(&tomlfied) {
+                                                                        Ok(()) => (),
+                                                                        Err(err) => {
+                                                                            godot_warn!("Write to TOML failed: {:?}", err);
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Err(err) => {
+                                                                    godot_warn!("TOML serialization failed: {:?}", err);
+                                                                }
+                                                            }
+                                                        }
+                                                        Err(err) => {
+                                                            godot_warn!("KsonChart read failed: {:?}", err);
+                                                        }
+                                                    }
+                                                }
+                                                _ => {
+                                                    // byte copy
+                                                    let mut buf = Vec::new();
+                                                    match fa_from.read_to_end(&mut buf) {
+                                                        Ok(_) => match fa_to.write(&buf) {
+                                                            Ok(_) => (),
+                                                            Err(_) => {
+                                                                godot_warn!(
+                                                                    "Byte write failure: {}",
+                                                                    &to_abs_pth
+                                                                );
+                                                            }
+                                                        },
+                                                        Err(_) => {
+                                                            godot_warn!(
+                                                                "Byte read failure: {}",
+                                                                &from_abs_pth
+                                                            );
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            None => {
+                                                godot_warn!(
+                                                    "Cannot parse file extension from file: {}",
+                                                    &from_abs_pth
+                                                );
+                                            }
+                                        }
+                                    }
+                                    Err(err) => {
+                                        godot_warn!(
+                                            "FileAccess failed to get handle: {}, {}",
+                                            &from_abs_pth,
+                                            err
+                                        );
+                                    }
+                                }
+                            }
+                            Err(err) => {
+                                godot_warn!(
+                                    "FileAccess failed to get handle: {}, {}",
+                                    &to_abs_pth,
+                                    err
+                                );
+                            }
+                        }
+                    }
+                    target_da
+                })
+        })
+        .flatten()
     }
-    fn recurse_song_dir(from: Gd<DirAccess>, list: &mut Array<GString>) -> () {
+    #[func]
+    pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> Array<GString> {
+        da.map_or_else(
+            || {
+                if let Some(mut da) = Self::get_dir_access_of_game_directory() {
+                    match Self::to_dir(&mut da, &SONG_DIR) {
+                        Ok(()) => (),
+                        Err(_) => return Array::new(),
+                    }
+                    let mut found_charts_pth: Array<GString> = Array::new();
+                    Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
+                    found_charts_pth
+                } else {
+                    Array::new()
+                }
+            },
+            |da| {
+                let mut found_charts_pth: Array<GString> = Array::new();
+                Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
+                found_charts_pth
+            },
+        )
+    }
+    fn to_dir(da: &mut Gd<DirAccess>, dir_name: &str) -> Result<(), DirAccessFailure> {
+        let err = da.change_dir(dir_name);
+        if err != global::Error::OK {
+            let err = da.make_dir(dir_name);
+            if err != global::Error::OK {
+                godot_error!("Failed to make directory");
+                return Err(DirAccessFailure::MkdirFailure);
+            }
+            let err = da.change_dir(dir_name);
+            if err != global::Error::OK {
+                godot_error!("Failed to change directory");
+                return Err(DirAccessFailure::CdFailure);
+            }
+        }
+        Ok(())
+    }
+    fn recurse_dir(
+        from: Gd<DirAccess>,
+        list: &mut Array<GString>,
+        look_for_ext: std::slice::Iter<&str>,
+    ) -> () {
         let ps = ProjectSettings::singleton();
         let dirs = from.get_directories();
         let fils = from.get_files();
         let globalized_dir_pth = ps.globalize_path(&from.get_current_dir());
         for fil in fils.to_vec().iter() {
-            // as in "Sound Blastex Chart" (TOML)
-            if fil.ends_with(".sbc") {
-                let globalized_file_pth = globalized_dir_pth.path_join(fil);
-                list.push(&globalized_file_pth);
+            for ext in look_for_ext.clone() {
+                if fil.to_lower().ends_with(*ext) {
+                    let globalized_file_pth = globalized_dir_pth.path_join(fil);
+                    list.push(&globalized_file_pth);
+                }
             }
         }
         for dir in dirs.to_vec().iter() {
             let new_pth = globalized_dir_pth.path_join(dir);
             if let Some(da) = DirAccess::open(&new_pth) {
-                Self::recurse_song_dir(da, list);
+                Self::recurse_dir(da, list, look_for_ext.clone());
             } else {
                 godot_error!("Directory could not be resolved: {}", &new_pth);
             }

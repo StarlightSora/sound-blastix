@@ -76,11 +76,14 @@ impl KshKsonTranslator {
     }
     pub fn translate_kson_chart_to_sbc_chart(
         input: KsonChart,
-        handle: Option<Gd<FileAccess>>,
+        handle: Option<&Gd<FileAccess>>,
     ) -> Result<SbcChart, SbcChartWithWarnings> {
         // {
-        //     let mut fh = FileAccess::open("res://dump.json", godot::classes::file_access::ModeFlags::WRITE)
-        //         .expect("Debug code, don't really care");
+        //     let mut fh = FileAccess::open(
+        //         "res://dump.json",
+        //         godot::classes::file_access::ModeFlags::WRITE,
+        //     )
+        //     .expect("Debug code, don't really care");
         //     let json = serde_json::to_string_pretty(&input).expect("Debug, don't care");
         //     fh.store_string(&json);
         // }
@@ -256,7 +259,7 @@ impl KshKsonTranslator {
     ) -> Option<Gd<crate::file_io::GdChartData>> {
         match Self::interpret_as_either(&handle) {
             Ok(kson_chart) => Some(
-                Self::translate_kson_chart_to_sbc_chart(kson_chart, Some(handle))
+                Self::translate_kson_chart_to_sbc_chart(kson_chart, Some(&handle))
                     // yes, we don't do anything about the warnings at the moment
                     .map_or_else(|d| d.deconstruct().0, |f| f)
                     .into(),
@@ -328,6 +331,7 @@ impl NotesPerLane {
         let max_length = new_dq.iter().len();
         let mut needs_next_pass = false;
         const MAX_REFINEMENT_PASSES: usize = 16;
+        // FIXME: crashes somewhere here with certain charts (tested with freaky_freak_kamome/EXH.ksh)
         for _ in 0..MAX_REFINEMENT_PASSES {
             needs_next_pass = false;
             for dq_ptr in 0..max_length {
@@ -336,7 +340,13 @@ impl NotesPerLane {
                 );
                 if entry.lane == "lx" {
                     needs_next_pass = true;
-                    let maybe_behind = new_dq.get(dq_ptr - 1);
+                    let maybe_behind = {
+                        if dq_ptr == 0 {
+                            None
+                        } else {
+                            new_dq.get(dq_ptr - 1)
+                        }
+                    };
                     let maybe_forward = new_dq.get(dq_ptr + 1);
                     let mut new_lane = None;
                     if let (Some(behind), Some(forward)) = (maybe_behind, maybe_forward) {
