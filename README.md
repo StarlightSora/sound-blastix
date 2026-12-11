@@ -24,11 +24,11 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 NOTE: The project is still too new to be reasonably playable as exported, but the procedure is provided anyway for reference.
 
-You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
+You will need [`rustup`](https://rustup.rs/) and [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) (.NET build not required).
 
 Go to the `rust` directory, then run `cargo build` (or `cargo build --release` if you intend to export as a release build; AKA with "Export With Debug" off).
 
-Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
+Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.8.
 
 Navigate to `Project` > `Export...` then select the export preset desired (this project is intended to target Windows and Linux for now).
 Make sure you have the export template for the corresponding target.
