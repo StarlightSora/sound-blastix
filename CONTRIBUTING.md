@@ -1,10 +1,10 @@
 ## Editing
 
-You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
+You will need [`rustup`](https://rustup.rs/) and [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) (.NET build not required).
 
 Go to the `rust` directory, then run `cargo build`.
 
-Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
+Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.8.
 
 Whenever Rust code gets updated, you should run `cargo build` in the `rust` directory again to update the dynamic library file linked to Godot.
 
