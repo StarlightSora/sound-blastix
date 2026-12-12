@@ -19,7 +19,7 @@ func _on_startbutton_pressed() -> void:
 func _on_refreshbutton_pressed() -> void:
 	LevelList_GUI.clear()
 	var LevelDir:= DirAccess.open(GamePathHelper.get_abs_game_directory().path_join("songs"))
-	var LevelPathList := GamePathHelper.get_charts_pth(LevelDir)
-	var LevelList_Meta := {}
-	for Level in LevelPathList:
-		
+	var LevelList := GamePathHelper.get_charts_pth(LevelDir)
+	var LevelList_Meta := {} # for future metadata
+	for Level in LevelList:
+		LevelList_GUI.add_item(Level)
