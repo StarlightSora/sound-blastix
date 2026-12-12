@@ -189,7 +189,6 @@ impl From<Header> for Gd<GdChartHeader> {
                         HashMap::new()
                     })
                     .drain()
-                    .into_iter()
                 {
                     let _ = dict.insert(&k.to_gstring(), &v.to_gstring());
                 }
@@ -368,7 +367,7 @@ impl From<VfxId> for Gd<GdChartVfxId> {
 
 // Toml <-> Rust Boundary //
 
-#[derive(Deserialize, Serialize, Debug, Clone)]
+#[derive(Deserialize, Serialize, Debug, Clone, Default)]
 pub struct Chart {
     pub header: Header,
     pub body: Body,
@@ -413,15 +412,6 @@ impl Chart {
             header,
             body,
             footer,
-        }
-    }
-}
-impl Default for Chart {
-    fn default() -> Self {
-        Self {
-            header: Header::default(),
-            body: Body::default(),
-            footer: Footer::default(),
         }
     }
 }
@@ -497,34 +487,48 @@ impl From<&GdChartHeader> for Header {
         }
     }
 }
+
+pub struct HeaderAudioSection {
+    pub audio_path: String,
+    pub audio_artist: Option<String>,
+    pub audio_title_original: String,
+    pub audio_title_locale: String,
+    pub audio_title_translated: Option<HashMap<String, String>>,
+}
+pub struct HeaderOffsetsSection {
+    pub start_offset_ms: f64,
+    pub beat_offset_ms: f64,
+    pub duration_s: f64,
+}
+pub struct HeaderJacketSection {
+    pub jacket_path: String,
+    pub jacket_artist: Option<String>,
+}
+pub struct HeaderMetaSection {
+    pub chart_version: String,
+    pub effect_author: Option<String>,
+}
+
 impl Header {
     pub fn new(
-        chart_version: String,
-        start_offset_ms: f64,
-        beat_offset_ms: f64,
-        duration_s: f64,
-        jacket_path: String,
-        audio_path: String,
-        audio_artist: Option<String>,
-        audio_title_original: String,
-        audio_title_locale: String,
-        audio_title_translated: Option<HashMap<String, String>>,
-        effect_author: Option<String>,
-        jacket_artist: Option<String>,
+        meta_section: HeaderMetaSection,
+        offsets_section: HeaderOffsetsSection,
+        audio_section: HeaderAudioSection,
+        jacket_section: HeaderJacketSection,
     ) -> Self {
         Self {
-            chart_version,
-            start_offset_ms,
-            beat_offset_ms,
-            duration_s,
-            jacket_path,
-            audio_path,
-            audio_artist,
-            audio_title_original,
-            audio_title_locale,
-            audio_title_translated,
-            effect_author,
-            jacket_artist,
+            chart_version: meta_section.chart_version,
+            effect_author: meta_section.effect_author,
+            start_offset_ms: offsets_section.start_offset_ms,
+            beat_offset_ms: offsets_section.beat_offset_ms,
+            duration_s: offsets_section.duration_s,
+            audio_path: audio_section.audio_path,
+            audio_artist: audio_section.audio_artist,
+            audio_title_original: audio_section.audio_title_original,
+            audio_title_locale: audio_section.audio_title_locale,
+            audio_title_translated: audio_section.audio_title_translated,
+            jacket_path: jacket_section.jacket_path,
+            jacket_artist: jacket_section.jacket_artist,
         }
     }
 }
@@ -547,7 +551,7 @@ impl Default for Header {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 // we store this as VecDeques instead of Vec so we can treat the lanes like a queue at will
 /// Intermediate data type to handle lanes with better convenience
 pub struct NotesPerLane {
@@ -559,59 +563,42 @@ pub struct NotesPerLane {
     pub ll: VecDeque<Note>,
     pub lr: VecDeque<Note>,
 }
-impl Default for NotesPerLane {
-    fn default() -> Self {
-        Self {
-            a: VecDeque::new(),
-            b: VecDeque::new(),
-            c: VecDeque::new(),
-            d: VecDeque::new(),
-            fm: VecDeque::new(),
-            ll: VecDeque::new(),
-            lr: VecDeque::new(),
-        }
-    }
-}
 impl From<VecDeque<Note>> for NotesPerLane {
     fn from(mut value: VecDeque<Note>) -> Self {
         let mut npl = Self::default();
-        loop {
-            if let Some(entry) = value.pop_front() {
-                match entry.lane.as_str() {
-                    "a" => {
-                        npl.a.push_back(entry);
-                    }
-                    "b" => {
-                        npl.b.push_back(entry);
-                    }
-                    "c" => {
-                        npl.c.push_back(entry);
-                    }
-                    "d" => {
-                        npl.d.push_back(entry);
-                    }
-                    "fm" => {
-                        npl.a.push_back(entry);
-                    }
-                    "ll" => {
-                        npl.ll.push_back(entry);
-                    }
-                    "lr" => {
-                        npl.lr.push_back(entry);
-                    }
-                    invalid => {
-                        eprintln!("Invalid lane: {}, this will be ignored!", invalid)
-                    }
+        while let Some(entry) = value.pop_front() {
+            match entry.lane.as_str() {
+                "a" => {
+                    npl.a.push_back(entry);
                 }
-            } else {
-                break;
+                "b" => {
+                    npl.b.push_back(entry);
+                }
+                "c" => {
+                    npl.c.push_back(entry);
+                }
+                "d" => {
+                    npl.d.push_back(entry);
+                }
+                "fm" => {
+                    npl.a.push_back(entry);
+                }
+                "ll" => {
+                    npl.ll.push_back(entry);
+                }
+                "lr" => {
+                    npl.lr.push_back(entry);
+                }
+                invalid => {
+                    eprintln!("Invalid lane: {}, this will be ignored!", invalid)
+                }
             }
         }
         npl
     }
 }
 
-#[derive(Deserialize, Serialize, Debug, Clone)]
+#[derive(Deserialize, Serialize, Debug, Clone, Default)]
 pub struct Body {
     /// This should always be sorted in ascending order, according to `beat` of each note!
     pub notes: VecDeque<Note>,
@@ -641,13 +628,6 @@ impl From<NotesPerLane> for VecDeque<Note> {
 impl Body {
     pub fn new(notes: VecDeque<Note>) -> Self {
         Self { notes }
-    }
-}
-impl Default for Body {
-    fn default() -> Self {
-        Self {
-            notes: VecDeque::new(),
-        }
     }
 }
 
@@ -702,7 +682,7 @@ impl Note {
         match self.lane.as_str() {
             "a" | "b" | "c" | "d" | "fm" | "ll" | "lr" => {
                 if let Some(h) = self.hold {
-                    if h < 0.0 { false } else { true }
+                    h >= 0.0
                 } else {
                     true
                 }
@@ -712,7 +692,7 @@ impl Note {
     }
 }
 
-#[derive(Deserialize, Serialize, Debug, Clone)]
+#[derive(Deserialize, Serialize, Debug, Clone, Default)]
 pub struct Footer {
     /// Must have at least one entry at beat 0.0
     pub var_bpm: Vec<VarBpm>,
@@ -764,15 +744,6 @@ impl Footer {
             true
         } else {
             false
-        }
-    }
-}
-impl Default for Footer {
-    fn default() -> Self {
-        Self {
-            var_bpm: Vec::new(),
-            var_sv: Vec::new(),
-            vfx_ids: Vec::new(),
         }
     }
 }

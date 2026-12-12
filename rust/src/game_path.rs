@@ -84,7 +84,7 @@ impl GamePathHelper {
                 Some((found_charts_pth, da))
             },
         )
-        .map(|(files_list_from, from_da)| {
+        .and_then(|(files_list_from, from_da)| {
             target_da
                 .map_or_else(
                     || {
@@ -240,7 +240,6 @@ impl GamePathHelper {
                     target_da
                 })
         })
-        .flatten()
     }
     #[func]
     pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> Array<GString> {

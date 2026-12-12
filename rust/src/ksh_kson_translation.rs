@@ -88,35 +88,33 @@ impl KshKsonTranslator {
         //     fh.store_string(&json);
         // }
         let mut warnings_generated = Vec::new();
-        let audio_length = handle
-            .map(|handle| {
-                let pth = handle
-                    .get_path_absolute()
-                    .get_base_dir()
-                    .path_join(&input.audio.bgm.filename);
-                let file_ext = input.audio.bgm.filename.split('.').next_back();
-                match file_ext {
-                    Some(file_ext) => match file_ext.to_lowercase().as_str() {
-                        "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        "wav" => godot::classes::AudioStreamWav::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        _ => {
-                            godot_warn!("Unrecognized audio file extension");
-                            warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
-                            None
-                        }
-                    },
-                    None => {
-                        godot_warn!("Audio file had no file extension");
+        let audio_length = handle.and_then(|handle| {
+            let pth = handle
+                .get_path_absolute()
+                .get_base_dir()
+                .path_join(&input.audio.bgm.filename);
+            let file_ext = input.audio.bgm.filename.split('.').next_back();
+            match file_ext {
+                Some(file_ext) => match file_ext.to_lowercase().as_str() {
+                    "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    "wav" => godot::classes::AudioStreamWav::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    _ => {
+                        godot_warn!("Unrecognized audio file extension");
                         warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
                         None
                     }
+                },
+                None => {
+                    godot_warn!("Audio file had no file extension");
+                    warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
+                    None
                 }
-            })
-            .flatten();
+            }
+        });
 
         // Hiragana covers 0x3040..=0x309F, and Katakana covers 0x30A0..=0x30FF.
         // We ignore Kanji for simplicity (it overlaps with Chinese).
@@ -132,22 +130,30 @@ impl KshKsonTranslator {
         }
 
         let header = Header::new(
-            crate::file_io::CURRENT_CHART_VERSION.to_string(),
-            0.0,
-            input.audio.bgm.offset as f64,
-            audio_length.unwrap_or_else(|| {
-                godot_warn!("Audio duration could not be calculated, assuming 120.0");
-                warnings_generated.push(TranslatorWarning::AudioDurationCalcFailure);
-                120.0
-            }),
-            input.meta.jacket_filename,
-            input.audio.bgm.filename,
-            Some(input.meta.artist),
-            input.meta.title,
-            best_guess_locale,
-            None, // kson crate does NOT support this field
-            Some(input.meta.chart_author),
-            Some(input.meta.jacket_author),
+            crate::file_io::HeaderMetaSection {
+                chart_version: crate::file_io::CURRENT_CHART_VERSION.to_string(),
+                effect_author: Some(input.meta.chart_author),
+            },
+            crate::file_io::HeaderOffsetsSection {
+                start_offset_ms: 0.0,
+                beat_offset_ms: input.audio.bgm.offset.into(),
+                duration_s: audio_length.unwrap_or_else(|| {
+                    godot_warn!("Audio duration could not be calculated, assuming 120.0");
+                    warnings_generated.push(TranslatorWarning::AudioDurationCalcFailure);
+                    120.0
+                }),
+            },
+            crate::file_io::HeaderAudioSection {
+                audio_path: input.audio.bgm.filename,
+                audio_artist: Some(input.meta.artist),
+                audio_title_original: input.meta.title,
+                audio_title_locale: best_guess_locale,
+                audio_title_translated: None, // kson crate does NOT expose title_translit
+            },
+            crate::file_io::HeaderJacketSection {
+                jacket_path: input.meta.jacket_filename,
+                jacket_artist: Some(input.meta.jacket_author),
+            },
         );
         let mut var_bpm_arr = Vec::new();
         let mut var_sv_arr = Vec::new();
