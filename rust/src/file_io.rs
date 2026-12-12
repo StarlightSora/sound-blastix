@@ -113,7 +113,7 @@ impl GdChartData {
         match toml::to_string(&rustified) {
             Ok(tomlfied) => match GFile::open(&file_path, ModeFlags::WRITE) {
                 Ok(mut file) => match file.write_gstring(&tomlfied) {
-                    Ok(_) => true,
+                    Ok(()) => true,
                     Err(err) => {
                         godot_error!(
                             "Failed to write to file: {}, error: {}",
@@ -417,7 +417,7 @@ impl Chart {
 pub struct Header {
     /// Valid values: [0-9]\*\\\.[0-9]\*\\\.[0-9]\*
     ///
-    /// Does NOT abide to SemVer. It works as the following:
+    /// Does NOT abide to `SemVer`. It works as the following:
     ///
     /// If new OPTIONAL parameters are added that won't break deserialization of older chart files,
     /// then the PATCH version is incremented.
@@ -432,12 +432,12 @@ pub struct Header {
     ///
     /// Current latest version is 0.1.0
     pub chart_version: String, // update const CURRENT_CHART_VERSION whenever it changes
-    /// Delay before music in audio_path starts playing
+    /// Delay before music in `audio_path` starts playing
     pub start_offset_ms: f64,
     /// Delay before the beat at position 0.0 reaches the judgement line;
     /// Positive value means notes appear later, negative means notes appear sooner
     pub beat_offset_ms: f64,
-    /// How long the track lasts, from start_offset_ms
+    /// How long the track lasts, from `start_offset_ms`
     pub duration_s: f64,
     /// Path to chart icon relative to the folder this chart config file is located
     pub jacket_path: String,
@@ -578,7 +578,7 @@ impl From<VecDeque<Note>> for NotesPerLane {
                     npl.d.push_back(entry);
                 }
                 "fm" => {
-                    npl.a.push_back(entry);
+                    npl.fm.push_back(entry);
                 }
                 "ll" => {
                     npl.ll.push_back(entry);
@@ -587,7 +587,7 @@ impl From<VecDeque<Note>> for NotesPerLane {
                     npl.lr.push_back(entry);
                 }
                 invalid => {
-                    eprintln!("Invalid lane: {}, this will be ignored!", invalid)
+                    godot_warn!("Invalid lane: {}, this will be ignored!", invalid);
                 }
             }
         }
@@ -731,6 +731,7 @@ impl Footer {
     }
     /// Returns true if footer was mutated as it was invalid beforehand
     pub fn ensure_valid(&mut self) -> bool {
+        #[expect(clippy::if_not_else, reason = "makes more sense semantically")]
         if !self.is_valid() {
             if self.var_bpm.is_empty() {
                 self.var_bpm.push(VarBpm::new(0.0, 120.0, 4, 4));
@@ -821,11 +822,11 @@ impl AsArrayWithBeats for VecDeque<Note> {
 }
 impl AsArrayWithBeats for Vec<VarSv> {
     fn sort_asc(&mut self) {
-        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
+        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
     }
 }
 impl AsArrayWithBeats for Vec<VarBpm> {
     fn sort_asc(&mut self) {
-        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
+        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
     }
 }

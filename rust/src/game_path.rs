@@ -51,6 +51,10 @@ impl GamePathHelper {
         }
     }
     #[func]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "inevitable because godot-facing functions cannot return Result; so the ? operator cannot be used"
+    )]
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,

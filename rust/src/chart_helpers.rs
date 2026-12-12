@@ -33,6 +33,7 @@ pub struct TimingOffsets {
 #[godot_api]
 impl TimingOffsets {
     #[func]
+    #[must_use]
     pub fn blank() -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
             base,
@@ -47,15 +48,18 @@ impl TimingOffsets {
         })
     }
     #[func]
+    #[must_use]
     pub fn get_audio_offset_ms(&self, playback_speed: f64) -> f64 {
         self.global_timing_offset_ms - self.hardware_offset_ms - self.mix_offset_ms
             + playback_speed * (self.local_song_beat_offset_ms + self.local_timing_offset_ms)
     }
     #[func]
+    #[must_use]
     pub fn get_input_offset_ms_down(&self, _playback_speed: f64) -> f64 {
         self.global_input_offset_ms_down + self.local_input_offset_ms
     }
     #[func]
+    #[must_use]
     pub fn get_input_offset_ms_up(&self, _playback_speed: f64) -> f64 {
         self.global_input_offset_ms_up + self.local_input_offset_ms
     }
@@ -70,22 +74,29 @@ pub struct GdChartHelper {
 #[godot_api]
 impl GdChartHelper {
     #[func]
+    #[must_use]
     pub fn ms_to_s(ms: f64) -> f64 {
         ms / 1000.0
     }
     #[func]
+    #[must_use]
     pub fn s_to_ms(s: f64) -> f64 {
         s * 1000.0
     }
     #[func]
+    #[must_use]
     pub fn bpm_to_delta_s(bpm: f64) -> f64 {
         1.0 / (bpm / 60.0)
     }
     #[func]
+    #[must_use]
     pub fn undilate_offset_time(offset: f64, playback_speed: f64) -> f64 {
         offset / playback_speed
     }
     #[func]
+    #[must_use]
+    /// # Panics
+    /// If `var_bpm`'s length is less than 1.
     pub fn get_current_bpm_from_current_beat(
         cur_beat: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,
@@ -102,6 +113,9 @@ impl GdChartHelper {
             .bpm
     }
     #[func]
+    #[must_use]
+    /// # Panics
+    /// If `var_sv`'s length is less than 1.
     pub fn get_current_sv_from_current_beat(cur_beat: f64, var_sv: Array<Gd<GdChartVarSv>>) -> f64 {
         for entry in var_sv.iter_shared() {
             if cur_beat <= entry.bind().beat {
@@ -115,6 +129,7 @@ impl GdChartHelper {
             .mult
     }
     #[func]
+    #[must_use]
     pub fn get_scroll_position_from_current_beat(
         mut current_beat: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,
@@ -212,6 +227,7 @@ impl GdChartHelper {
         }
     }
     #[func]
+    #[must_use]
     pub fn get_current_beat_from_play_position_s(
         mut play_position_s: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,
@@ -269,6 +285,7 @@ impl GdChartHelper {
         }
     }
     #[func]
+    #[must_use]
     pub fn get_play_position_s_from_current_beat(
         mut current_beat: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,
@@ -332,6 +349,7 @@ enum VarPoint {
     Bpm(Gd<GdChartVarBpm>),
 }
 impl VarPoint {
+    #[must_use]
     fn beat(&self) -> f64 {
         match self {
             Self::Sv(x) => x.bind().beat,

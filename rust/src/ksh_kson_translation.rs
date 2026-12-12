@@ -45,23 +45,45 @@ const TICK_RES: u32 = 240;
 
 #[godot_api]
 impl KshKsonTranslator {
+    #[must_use]
     pub fn ticks_to_beats(tick: u32) -> f64 {
-        (tick as f64) / (TICK_RES as f64)
+        f64::from(tick) / f64::from(TICK_RES)
     }
+    #[must_use]
+    #[expect(clippy::cast_sign_loss, reason = "bounds checking done manually")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "bounds checking done manually"
+    )]
     pub fn beats_to_ticks(beat: f64) -> u32 {
-        (beat * (TICK_RES as f64)) as u32
+        if beat < f64::from(u32::MIN) {
+            godot_warn!("beat was smaller than u32::MIN: {}", beat);
+            0
+        } else if beat > f64::from(u32::MAX) {
+            godot_warn!("beat was bigger than u32::MAX: {}", beat);
+            u32::MAX
+        } else {
+            (beat * f64::from(TICK_RES)) as u32
+        }
     }
+    #[must_use]
     pub fn f64_to_maybe_positive_f64(f: f64) -> Option<f64> {
         if f > 0.0 { Some(f) } else { None }
     }
+    /// # Errors
+    /// If file didn't follow KSH specifications.
     pub fn interpret_as_ksh(handle: &Gd<FileAccess>) -> Result<KsonChart, KshReadError> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         KsonChart::from_ksh(&data)
     }
+    /// # Errors
+    /// If file didn't follow KSON specifications.
     pub fn interpret_as_kson(handle: &Gd<FileAccess>) -> Result<KsonChart, serde_json::Error> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         serde_json::from_str(&data)
     }
+    /// # Errors
+    /// If file didn't follow KSH/KSON specifications.
     pub fn interpret_as_either(handle: &Gd<FileAccess>) -> Result<KsonChart, TranslatorError> {
         let pth = handle.get_path_absolute();
         if pth.ends_with(".ksh") {
@@ -74,6 +96,16 @@ impl KshKsonTranslator {
             Err(TranslatorError::UnknownType)
         }
     }
+    /// # Errors
+    /// If the translation process generates warnings.
+    ///
+    /// You can still deconstruct the resulting `SbcChartWithWarnings` for a usable chart.
+    /// # Panics
+    /// If `input` was malformed.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the logic here is tightly coupled to this function and no other method really needs them"
+    )]
     pub fn translate_kson_chart_to_sbc_chart(
         input: KsonChart,
         handle: Option<&Gd<FileAccess>>,
@@ -94,8 +126,8 @@ impl KshKsonTranslator {
                 .get_base_dir()
                 .path_join(&input.audio.bgm.filename);
             let file_ext = input.audio.bgm.filename.split('.').next_back();
-            match file_ext {
-                Some(file_ext) => match file_ext.to_lowercase().as_str() {
+            if let Some(file_ext) = file_ext {
+                match file_ext.to_lowercase().as_str() {
                     "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
                         .map(|stream| stream.get_length()),
                     "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
@@ -107,12 +139,11 @@ impl KshKsonTranslator {
                         warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
                         None
                     }
-                },
-                None => {
-                    godot_warn!("Audio file had no file extension");
-                    warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
-                    None
                 }
+            } else {
+                godot_warn!("Audio file had no file extension");
+                warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
+                None
             }
         });
 
@@ -278,6 +309,7 @@ impl KshKsonTranslator {
     }
 
     #[func]
+    #[must_use]
     pub fn interpret_file_to_gdchart(
         handle: Gd<FileAccess>,
     ) -> Option<Gd<crate::file_io::GdChartData>> {
@@ -297,6 +329,7 @@ impl KshKsonTranslator {
 }
 
 impl NotesPerLane {
+    #[must_use]
     pub fn cleanup_lanes(mut self) -> Self {
         self.a = Self::cleanup_bt_lane(self.a);
         self.b = Self::cleanup_bt_lane(self.b);
@@ -316,6 +349,15 @@ impl NotesPerLane {
 
         self
     }
+    #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the logic here is tightly coupled to this function and no other method really needs them"
+    )]
+    #[expect(
+        clippy::match_bool,
+        reason = "it is semantically more readable in this case"
+    )]
     fn cleanup_las_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
@@ -323,7 +365,7 @@ impl NotesPerLane {
             let mut group = vec![cur];
             loop {
                 if let Some(nex) = lane.front() {
-                    if nex.beat == cur_beat {
+                    if (nex.beat - cur_beat).abs() <= f64::EPSILON {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
                         let last_in_group = group.pop().expect("Starts with at least 1 element");
@@ -354,6 +396,10 @@ impl NotesPerLane {
         }
         let max_length = new_dq.iter().len();
         let mut needs_next_pass = false;
+        #[expect(
+            clippy::items_after_statements,
+            reason = "hardcoded limit, makes semanic sense to put it here"
+        )]
         const MAX_REFINEMENT_PASSES: usize = 16;
         for _ in 0..MAX_REFINEMENT_PASSES {
             needs_next_pass = false;
@@ -437,6 +483,7 @@ impl NotesPerLane {
         }
         new_dq
     }
+    #[must_use]
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
@@ -444,7 +491,7 @@ impl NotesPerLane {
             let mut group = vec![cur];
             loop {
                 if let Some(nex) = lane.front() {
-                    if nex.beat == from_beat {
+                    if (nex.beat - from_beat).abs() <= f64::EPSILON {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
                         // get longest note in group
@@ -467,12 +514,11 @@ impl NotesPerLane {
                                     // we push it back into the front of the source deque so it gets picked up again next iteration
                                     lane.push_front(nex);
                                     break;
-                                } else {
-                                    let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
-                                    if end_beat > longest_end_beat {
-                                        longest_inst.hold = Some(end_beat - from_beat);
-                                        longest_end_beat = end_beat;
-                                    }
+                                }
+                                let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
+                                if end_beat > longest_end_beat {
+                                    longest_inst.hold = Some(end_beat - from_beat);
+                                    longest_end_beat = end_beat;
                                 }
                             } else {
                                 new_dq.push_back(longest_inst);
