@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://32y2j4p1hqwr"]
+
+[ext_resource type="Script" uid="uid://da4h7edxhhkvm" path="res://scenes/menu_classes/mainmenu.gd" id="1_8r5f8"]
+
+[node name="MenuScene" type="Node2D" unique_id=1077673323]
+script = ExtResource("1_8r5f8")
+
+[node name="MainMenu_ButtonStart" type="Button" parent="." unique_id=132508276]
+offset_left = 341.0
+offset_top = 469.0
+offset_right = 577.0
+offset_bottom = 500.0
+size_flags_stretch_ratio = 1.2
+text = "PLAY"
+
+[node name="MainMenu_LevelExplorer" type="VBoxContainer" parent="." unique_id=950984893]
+offset_left = 686.0
+offset_top = 58.0
+offset_right = 922.0
+offset_bottom = 499.0
+
+[node name="LevelList" type="ItemList" parent="MainMenu_LevelExplorer" unique_id=28896264]
+layout_mode = 2
+size_flags_vertical = 19
+
+[node name="RefreshLevels" type="Button" parent="MainMenu_LevelExplorer" unique_id=517246352]
+layout_mode = 2
+text = "REFRESH"
