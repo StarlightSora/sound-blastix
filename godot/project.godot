@@ -12,9 +12,13 @@ config_version=5
 
 config/name="Sound Blastix"
 config/version="indev"
-run/main_scene="uid://eeo52ar1xcsx"
+run/main_scene="uid://c0hnlxb25kl4h"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameManager_Autoload="*uid://dhww6syh6sor5"
 
 [debug]
 
