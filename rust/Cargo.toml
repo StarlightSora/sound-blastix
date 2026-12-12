@@ -17,5 +17,5 @@ crate-type = ["cdylib"]
 
 [lints.clippy]
 redundant_field_names = "allow" # fixing this will break gdext macros!
-#pedantic = "warn"
+pedantic = { level = "warn", priority = -1 }
 
