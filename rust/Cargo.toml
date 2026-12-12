@@ -16,6 +16,6 @@ serde_json = { version = "1.0", features = ["preserve_order"] }
 crate-type = ["cdylib"]
 
 [lints.clippy]
-redundant-field-names = "allow" # fixing this will break gdext macros!
+redundant_field_names = "allow" # fixing this will break gdext macros!
 #pedantic = "warn"
 

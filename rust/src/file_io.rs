@@ -755,10 +755,10 @@ impl Footer {
     /// Returns true if footer was mutated as it was invalid beforehand
     pub fn ensure_valid(&mut self) -> bool {
         if !self.is_valid() {
-            if self.var_bpm.len() <= 0 {
+            if self.var_bpm.len() == 0 {
                 self.var_bpm.push(VarBpm::new(0.0, 120.0, 4, 4));
             }
-            if self.var_sv.len() <= 0 {
+            if self.var_sv.len() == 0 {
                 self.var_sv.push(VarSv::new(0.0, 1.0));
             }
             true
