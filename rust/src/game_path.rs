@@ -54,6 +54,7 @@ impl GamePathHelper {
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,
+        verbose: bool,
     ) -> Option<Gd<DirAccess>> {
         da.map_or_else(
             || {
@@ -156,7 +157,7 @@ impl GamePathHelper {
                                     godot::classes::file_access::ModeFlags::READ,
                                 ) {
                                     Ok(mut fa_from) => {
-                                        godot_print!("Migrating: {} -> {}", &from_abs_pth, &to_abs_pth);
+                                        if verbose { godot_print!("Migrating: {} -> {}", &from_abs_pth, &to_abs_pth); }
                                         match from_abs_pth.split(".").to_vec().last() {
                                             Some(ext) => match ext.to_string().as_str() {
                                                 "ksh" | "kson" => {
@@ -235,6 +236,7 @@ impl GamePathHelper {
                             }
                         }
                     }
+                    if verbose { godot_print!("Migration finished"); }
                     target_da
                 })
         })
