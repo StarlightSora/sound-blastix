@@ -21,3 +21,8 @@ pedantic = { level = "warn", priority = -1 }
 must_use_candidate = "allow" # interferes with pub fields of structs when combined with gdext macros!
 needless_pass_by_value = "allow" # Godot-facing fns cannot accept references so this is necessary!
 explicit_iter_loop = "allow" # counterproductive; it is less explicit!
+allow_attributes = "warn" # prefer expect instead
+unwrap_used = "warn" # prefer expect instead
+dbg_macro = "warn" # not intended for prod
+infinite_loop = "warn" # likely a bug
+lossy_float_literal = "warn" # likely a bug
