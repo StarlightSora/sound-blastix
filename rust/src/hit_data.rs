@@ -47,7 +47,7 @@ pub struct NoteHitData {
     /// Positive values mean the note was hit later than it should have been.
     /// Negative values mean the note was hit earlier than it should have been.
     ///
-    /// This value is irrelevant if `note_data.hol`d <= 0.0.
+    /// This value is irrelevant if `note_data.hold` <= 0.0.
     was_let_go_offset_ms: f64,
     #[export]
     /// If the hold note wasn't ever held, started to be held, or held and let go.
