@@ -229,8 +229,7 @@ impl GdChartHelper {
         if play_position_s < 0.0 {
             if let Some(first) = peekable.next() {
                 let bpm = first.bind().bpm;
-                let delta_beats = play_position_s / GdChartHelper::bpm_to_delta_s(bpm);
-                delta_beats
+                play_position_s / GdChartHelper::bpm_to_delta_s(bpm)
             } else {
                 0.0
             }

@@ -11,9 +11,9 @@ use serde::Serialize;
 pub const HOLD_DEFAULT: f64 = 0.0;
 pub const HIT_LENIENCY_DEFAULT: f64 = 1.0;
 pub const SCORE_MULT_DEFAULT: f64 = 1.0;
-pub const CURRENT_CHART_VERSION: &'static str = "0.1.0";
-pub const DEFAULT_AUDIO_TITLE: &'static str = "UNTITLED";
-pub const DEFAULT_AUDIO_LOCALE: &'static str = "en-US";
+pub const CURRENT_CHART_VERSION: &str = "0.1.0";
+pub const DEFAULT_AUDIO_TITLE: &str = "UNTITLED";
+pub const DEFAULT_AUDIO_LOCALE: &str = "en-US";
 
 mod conv {
     use super::*;
@@ -246,10 +246,7 @@ impl From<Note> for Gd<GdChartNote> {
             lane: value.lane.to_string_name(),
             beat: value.beat,
             hold: conv::opt_t_to_defaultable_t(value.hold, HOLD_DEFAULT),
-            vfx_id: value
-                .vfx_id
-                .unwrap_or_else(|| "".to_string())
-                .to_string_name(),
+            vfx_id: value.vfx_id.unwrap_or_default().to_string_name(),
             hit_leniency_mult: conv::opt_t_to_defaultable_t(
                 value.hit_leniency_mult,
                 HIT_LENIENCY_DEFAULT,
@@ -730,15 +727,15 @@ impl Footer {
         }
     }
     pub fn is_valid(&self) -> bool {
-        self.var_bpm.len() > 0 && self.var_sv.len() > 0
+        !self.var_bpm.is_empty() && !self.var_sv.is_empty()
     }
     /// Returns true if footer was mutated as it was invalid beforehand
     pub fn ensure_valid(&mut self) -> bool {
         if !self.is_valid() {
-            if self.var_bpm.len() == 0 {
+            if self.var_bpm.is_empty() {
                 self.var_bpm.push(VarBpm::new(0.0, 120.0, 4, 4));
             }
-            if self.var_sv.len() == 0 {
+            if self.var_sv.is_empty() {
                 self.var_sv.push(VarSv::new(0.0, 1.0));
             }
             true
@@ -814,21 +811,21 @@ impl VfxId {
 }
 
 pub trait AsArrayWithBeats {
-    fn sort_asc(&mut self) -> ();
+    fn sort_asc(&mut self);
 }
 impl AsArrayWithBeats for VecDeque<Note> {
-    fn sort_asc(&mut self) -> () {
+    fn sort_asc(&mut self) {
         self.make_contiguous()
             .sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
     }
 }
 impl AsArrayWithBeats for Vec<VarSv> {
-    fn sort_asc(&mut self) -> () {
+    fn sort_asc(&mut self) {
         self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
     }
 }
 impl AsArrayWithBeats for Vec<VarBpm> {
-    fn sort_asc(&mut self) -> () {
+    fn sort_asc(&mut self) {
         self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat))
     }
 }

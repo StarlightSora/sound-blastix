@@ -11,10 +11,10 @@ use godot::{
 
 use crate::ksh_kson_translation::KshKsonTranslator;
 
-const SONG_DIR: &'static str = "songs";
-const MIGRATE_DIR: &'static str = "migrate";
-const SONGS_LOOK_FOR_EXT: [&'static str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
-const MIGRATE_LOOK_FOR_EXT: [&'static str; 5] = [".ksh", ".kson", ".ogg", ".mp3", ".wav"];
+const SONG_DIR: &str = "songs";
+const MIGRATE_DIR: &str = "migrate";
+const SONGS_LOOK_FOR_EXT: [&str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
+const MIGRATE_LOOK_FOR_EXT: [&str; 5] = [".ksh", ".kson", ".ogg", ".mp3", ".wav"];
 
 enum DirAccessFailure {
     MkdirFailure,
@@ -59,7 +59,7 @@ impl GamePathHelper {
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
-                    match Self::to_dir(&mut da, &MIGRATE_DIR) {
+                    match Self::to_dir(&mut da, MIGRATE_DIR) {
                         Ok(()) => (),
                         Err(_) => return None,
                     }
@@ -89,11 +89,11 @@ impl GamePathHelper {
                 .map_or_else(
                     || {
                         if let Some(mut da) = Self::get_dir_access_of_game_directory() {
-                            match Self::to_dir(&mut da, &SONG_DIR) {
+                            match Self::to_dir(&mut da, SONG_DIR) {
                                 Ok(()) => (),
                                 Err(_) => return None,
                             }
-                            match Self::to_dir(&mut da, &MIGRATE_DIR) {
+                            match Self::to_dir(&mut da, MIGRATE_DIR) {
                                 Ok(()) => (),
                                 Err(_) => return None,
                             }
@@ -102,7 +102,7 @@ impl GamePathHelper {
                             None
                         }
                     },
-                    |f| Some(f),
+                    Some,
                 )
                 .map(|mut target_da| {
                     let mut made_dirs = HashSet::new();
@@ -131,7 +131,7 @@ impl GamePathHelper {
                             }
                         }
                     }
-                    for (to_rel_pth, _) in files_list_rel.iter() {
+                    for to_rel_pth in files_list_rel.keys() {
                         let to_abs_pth = target_da.get_current_dir().path_join(to_rel_pth);
                         let base_dir = to_abs_pth.get_base_dir();
                         if !made_dirs.contains(&base_dir) {
@@ -246,7 +246,7 @@ impl GamePathHelper {
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
-                    match Self::to_dir(&mut da, &SONG_DIR) {
+                    match Self::to_dir(&mut da, SONG_DIR) {
                         Ok(()) => (),
                         Err(_) => return Array::new(),
                     }
@@ -284,7 +284,7 @@ impl GamePathHelper {
         from: Gd<DirAccess>,
         list: &mut Array<GString>,
         look_for_ext: std::slice::Iter<&str>,
-    ) -> () {
+    ) {
         let ps = ProjectSettings::singleton();
         let dirs = from.get_directories();
         let fils = from.get_files();

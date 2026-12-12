@@ -65,9 +65,9 @@ impl KshKsonTranslator {
     pub fn interpret_as_either(handle: &Gd<FileAccess>) -> Result<KsonChart, TranslatorError> {
         let pth = handle.get_path_absolute();
         if pth.ends_with(".ksh") {
-            Self::interpret_as_ksh(handle).map_err(|e| TranslatorError::Ksh(e))
+            Self::interpret_as_ksh(handle).map_err(TranslatorError::Ksh)
         } else if pth.ends_with(".kson") {
-            Self::interpret_as_kson(handle).map_err(|e| TranslatorError::Kson(e))
+            Self::interpret_as_kson(handle).map_err(TranslatorError::Kson)
         } else if pth.ends_with(".sbc") {
             Err(TranslatorError::AlreadySbc)
         } else {
@@ -123,7 +123,7 @@ impl KshKsonTranslator {
         let mut best_guess_locale = crate::file_io::DEFAULT_AUDIO_LOCALE.to_string();
         for char in input.meta.title.chars() {
             let utf8_bytes: u32 = char.into();
-            if utf8_bytes >= 0x3040 && utf8_bytes <= 0x30FF {
+            if (0x3040..=0x30FF).contains(&utf8_bytes) {
                 best_guess_locale = "ja-JP".to_string();
                 break;
             }
@@ -177,14 +177,13 @@ impl KshKsonTranslator {
         let mut notes_per_lane = NotesPerLane::default();
         // Translate BT-A, B, C, D into a, b, c ,d
         for lane_num in 0..=3 {
-            let lane;
-            match lane_num {
-                0 => lane = "a".to_string(),
-                1 => lane = "b".to_string(),
-                2 => lane = "c".to_string(),
-                3 => lane = "d".to_string(),
+            let lane = match lane_num {
+                0 => "a".to_string(),
+                1 => "b".to_string(),
+                2 => "c".to_string(),
+                3 => "d".to_string(),
                 _ => unreachable!("For loop in this scope only loops until 3"),
-            }
+            };
             for ksh_bt in input
                 .note
                 .bt
@@ -323,7 +322,7 @@ impl NotesPerLane {
             let cur_beat = cur.beat;
             let mut group = vec![cur];
             loop {
-                if let Some(nex) = lane.get(0) {
+                if let Some(nex) = lane.front() {
                     if nex.beat == cur_beat {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
@@ -444,7 +443,7 @@ impl NotesPerLane {
             let from_beat = cur.beat;
             let mut group = vec![cur];
             loop {
-                if let Some(nex) = lane.get(0) {
+                if let Some(nex) = lane.front() {
                     if nex.beat == from_beat {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
