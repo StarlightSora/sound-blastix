@@ -280,7 +280,7 @@ impl KshKsonTranslator {
             Ok(kson_chart) => Some(
                 Self::translate_kson_chart_to_sbc_chart(kson_chart, Some(&handle))
                     // yes, we don't do anything about the warnings at the moment
-                    .map_or_else(|d| d.deconstruct().0, |f| f)
+                    .unwrap_or_else(|d| d.deconstruct().0)
                     .into(),
             ),
             Err(err) => {

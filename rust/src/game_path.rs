@@ -168,7 +168,7 @@ impl GamePathHelper {
                                                             let chart = KshKsonTranslator::translate_kson_chart_to_sbc_chart(kson_chart, Some(&fa_from_inner)).map_err(|op| {
                                                                 godot_warn!("KsonChart -> SbcChart translation had warnings generated");
                                                                 op.deconstruct().0
-                                                            }).map_or_else(|e| e, |f| f);
+                                                            }).unwrap_or_else(|e| e);
                                                             match toml::to_string(&chart) {
                                                                 Ok(tomlfied) => {
                                                                     match fa_to.write_gstring(&tomlfied) {
