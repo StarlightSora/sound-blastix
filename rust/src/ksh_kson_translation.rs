@@ -32,12 +32,12 @@ pub enum TranslatorWarning {
 
 #[derive(Debug, Clone)]
 pub struct SbcChartWithWarnings {
-    chart: SbcChart,
+    chart: Box<SbcChart>,
     warnings: Vec<TranslatorWarning>,
 }
 impl SbcChartWithWarnings {
     pub fn deconstruct(self) -> (SbcChart, Vec<TranslatorWarning>) {
-        (self.chart, self.warnings)
+        (*self.chart, self.warnings)
     }
 }
 
@@ -94,7 +94,7 @@ impl KshKsonTranslator {
                     .get_path_absolute()
                     .get_base_dir()
                     .path_join(&input.audio.bgm.filename);
-                let file_ext = input.audio.bgm.filename.split('.').last();
+                let file_ext = input.audio.bgm.filename.split('.').next_back();
                 match file_ext {
                     Some(file_ext) => match file_ext.to_lowercase().as_str() {
                         "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
@@ -266,7 +266,7 @@ impl KshKsonTranslator {
             Ok(chart)
         } else {
             Err(SbcChartWithWarnings {
-                chart,
+                chart: Box::new(chart),
                 warnings: warnings_generated,
             })
         }
