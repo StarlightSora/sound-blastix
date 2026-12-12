@@ -32,12 +32,12 @@ pub enum TranslatorWarning {
 
 #[derive(Debug, Clone)]
 pub struct SbcChartWithWarnings {
-    chart: SbcChart,
+    chart: Box<SbcChart>,
     warnings: Vec<TranslatorWarning>,
 }
 impl SbcChartWithWarnings {
     pub fn deconstruct(self) -> (SbcChart, Vec<TranslatorWarning>) {
-        (self.chart, self.warnings)
+        (*self.chart, self.warnings)
     }
 }
 
@@ -45,35 +45,67 @@ const TICK_RES: u32 = 240;
 
 #[godot_api]
 impl KshKsonTranslator {
+    #[must_use]
     pub fn ticks_to_beats(tick: u32) -> f64 {
-        (tick as f64) / (TICK_RES as f64)
+        f64::from(tick) / f64::from(TICK_RES)
     }
+    #[must_use]
+    #[expect(clippy::cast_sign_loss, reason = "bounds checking done manually")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "bounds checking done manually"
+    )]
     pub fn beats_to_ticks(beat: f64) -> u32 {
-        (beat * (TICK_RES as f64)) as u32
+        if beat < f64::from(u32::MIN) {
+            godot_warn!("beat was smaller than u32::MIN: {}", beat);
+            0
+        } else if beat > f64::from(u32::MAX) {
+            godot_warn!("beat was bigger than u32::MAX: {}", beat);
+            u32::MAX
+        } else {
+            (beat * f64::from(TICK_RES)) as u32
+        }
     }
+    #[must_use]
     pub fn f64_to_maybe_positive_f64(f: f64) -> Option<f64> {
         if f > 0.0 { Some(f) } else { None }
     }
+    /// # Errors
+    /// If file didn't follow KSH specifications.
     pub fn interpret_as_ksh(handle: &Gd<FileAccess>) -> Result<KsonChart, KshReadError> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         KsonChart::from_ksh(&data)
     }
+    /// # Errors
+    /// If file didn't follow KSON specifications.
     pub fn interpret_as_kson(handle: &Gd<FileAccess>) -> Result<KsonChart, serde_json::Error> {
         let data = handle.get_as_text().to_string(); // Assumes file is UTF-8
         serde_json::from_str(&data)
     }
+    /// # Errors
+    /// If file didn't follow KSH/KSON specifications.
     pub fn interpret_as_either(handle: &Gd<FileAccess>) -> Result<KsonChart, TranslatorError> {
         let pth = handle.get_path_absolute();
         if pth.ends_with(".ksh") {
-            Self::interpret_as_ksh(handle).map_err(|e| TranslatorError::Ksh(e))
+            Self::interpret_as_ksh(handle).map_err(TranslatorError::Ksh)
         } else if pth.ends_with(".kson") {
-            Self::interpret_as_kson(handle).map_err(|e| TranslatorError::Kson(e))
+            Self::interpret_as_kson(handle).map_err(TranslatorError::Kson)
         } else if pth.ends_with(".sbc") {
             Err(TranslatorError::AlreadySbc)
         } else {
             Err(TranslatorError::UnknownType)
         }
     }
+    /// # Errors
+    /// If the translation process generates warnings.
+    ///
+    /// You can still deconstruct the resulting `SbcChartWithWarnings` for a usable chart.
+    /// # Panics
+    /// If `input` was malformed.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the logic here is tightly coupled to this function and no other method really needs them"
+    )]
     pub fn translate_kson_chart_to_sbc_chart(
         input: KsonChart,
         handle: Option<&Gd<FileAccess>>,
@@ -88,35 +120,32 @@ impl KshKsonTranslator {
         //     fh.store_string(&json);
         // }
         let mut warnings_generated = Vec::new();
-        let audio_length = handle
-            .map(|handle| {
-                let pth = handle
-                    .get_path_absolute()
-                    .get_base_dir()
-                    .path_join(&input.audio.bgm.filename);
-                let file_ext = input.audio.bgm.filename.split('.').last();
-                match file_ext {
-                    Some(file_ext) => match file_ext.to_lowercase().as_str() {
-                        "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        "wav" => godot::classes::AudioStreamWav::load_from_file(&pth)
-                            .map(|stream| stream.get_length()),
-                        _ => {
-                            godot_warn!("Unrecognized audio file extension");
-                            warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
-                            None
-                        }
-                    },
-                    None => {
-                        godot_warn!("Audio file had no file extension");
+        let audio_length = handle.and_then(|handle| {
+            let pth = handle
+                .get_path_absolute()
+                .get_base_dir()
+                .path_join(&input.audio.bgm.filename);
+            let file_ext = input.audio.bgm.filename.split('.').next_back();
+            if let Some(file_ext) = file_ext {
+                match file_ext.to_lowercase().as_str() {
+                    "mp3" => godot::classes::AudioStreamMp3::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    "ogg" => godot::classes::AudioStreamOggVorbis::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    "wav" => godot::classes::AudioStreamWav::load_from_file(&pth)
+                        .map(|stream| stream.get_length()),
+                    _ => {
+                        godot_warn!("Unrecognized audio file extension");
                         warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
                         None
                     }
                 }
-            })
-            .flatten();
+            } else {
+                godot_warn!("Audio file had no file extension");
+                warnings_generated.push(TranslatorWarning::UnknownAudioFileExt);
+                None
+            }
+        });
 
         // Hiragana covers 0x3040..=0x309F, and Katakana covers 0x30A0..=0x30FF.
         // We ignore Kanji for simplicity (it overlaps with Chinese).
@@ -125,29 +154,37 @@ impl KshKsonTranslator {
         let mut best_guess_locale = crate::file_io::DEFAULT_AUDIO_LOCALE.to_string();
         for char in input.meta.title.chars() {
             let utf8_bytes: u32 = char.into();
-            if utf8_bytes >= 0x3040 && utf8_bytes <= 0x30FF {
+            if (0x3040..=0x30FF).contains(&utf8_bytes) {
                 best_guess_locale = "ja-JP".to_string();
                 break;
             }
         }
 
         let header = Header::new(
-            crate::file_io::CURRENT_CHART_VERSION.to_string(),
-            0.0,
-            input.audio.bgm.offset as f64,
-            audio_length.unwrap_or_else(|| {
-                godot_warn!("Audio duration could not be calculated, assuming 120.0");
-                warnings_generated.push(TranslatorWarning::AudioDurationCalcFailure);
-                120.0
-            }),
-            input.meta.jacket_filename,
-            input.audio.bgm.filename,
-            Some(input.meta.artist),
-            input.meta.title,
-            best_guess_locale,
-            None, // kson crate does NOT support this field
-            Some(input.meta.chart_author),
-            Some(input.meta.jacket_author),
+            crate::file_io::HeaderMetaSection {
+                chart_version: crate::file_io::CURRENT_CHART_VERSION.to_string(),
+                effect_author: Some(input.meta.chart_author),
+            },
+            crate::file_io::HeaderOffsetsSection {
+                start_offset_ms: 0.0,
+                beat_offset_ms: input.audio.bgm.offset.into(),
+                duration_s: audio_length.unwrap_or_else(|| {
+                    godot_warn!("Audio duration could not be calculated, assuming 120.0");
+                    warnings_generated.push(TranslatorWarning::AudioDurationCalcFailure);
+                    120.0
+                }),
+            },
+            crate::file_io::HeaderAudioSection {
+                audio_path: input.audio.bgm.filename,
+                audio_artist: Some(input.meta.artist),
+                audio_title_original: input.meta.title,
+                audio_title_locale: best_guess_locale,
+                audio_title_translated: None, // kson crate does NOT expose title_translit
+            },
+            crate::file_io::HeaderJacketSection {
+                jacket_path: input.meta.jacket_filename,
+                jacket_artist: Some(input.meta.jacket_author),
+            },
         );
         let mut var_bpm_arr = Vec::new();
         let mut var_sv_arr = Vec::new();
@@ -171,14 +208,13 @@ impl KshKsonTranslator {
         let mut notes_per_lane = NotesPerLane::default();
         // Translate BT-A, B, C, D into a, b, c ,d
         for lane_num in 0..=3 {
-            let lane;
-            match lane_num {
-                0 => lane = "a".to_string(),
-                1 => lane = "b".to_string(),
-                2 => lane = "c".to_string(),
-                3 => lane = "d".to_string(),
+            let lane = match lane_num {
+                0 => "a".to_string(),
+                1 => "b".to_string(),
+                2 => "c".to_string(),
+                3 => "d".to_string(),
                 _ => unreachable!("For loop in this scope only loops until 3"),
-            }
+            };
             for ksh_bt in input
                 .note
                 .bt
@@ -266,13 +302,14 @@ impl KshKsonTranslator {
             Ok(chart)
         } else {
             Err(SbcChartWithWarnings {
-                chart,
+                chart: Box::new(chart),
                 warnings: warnings_generated,
             })
         }
     }
 
     #[func]
+    #[must_use]
     pub fn interpret_file_to_gdchart(
         handle: Gd<FileAccess>,
     ) -> Option<Gd<crate::file_io::GdChartData>> {
@@ -280,7 +317,7 @@ impl KshKsonTranslator {
             Ok(kson_chart) => Some(
                 Self::translate_kson_chart_to_sbc_chart(kson_chart, Some(&handle))
                     // yes, we don't do anything about the warnings at the moment
-                    .map_or_else(|d| d.deconstruct().0, |f| f)
+                    .unwrap_or_else(|d| d.deconstruct().0)
                     .into(),
             ),
             Err(err) => {
@@ -292,6 +329,7 @@ impl KshKsonTranslator {
 }
 
 impl NotesPerLane {
+    #[must_use]
     pub fn cleanup_lanes(mut self) -> Self {
         self.a = Self::cleanup_bt_lane(self.a);
         self.b = Self::cleanup_bt_lane(self.b);
@@ -311,14 +349,23 @@ impl NotesPerLane {
 
         self
     }
+    #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the logic here is tightly coupled to this function and no other method really needs them"
+    )]
+    #[expect(
+        clippy::match_bool,
+        reason = "it is semantically more readable in this case"
+    )]
     fn cleanup_las_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
             let cur_beat = cur.beat;
             let mut group = vec![cur];
             loop {
-                if let Some(nex) = lane.get(0) {
-                    if nex.beat == cur_beat {
+                if let Some(nex) = lane.front() {
+                    if (nex.beat - cur_beat).abs() <= f64::EPSILON {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
                         let last_in_group = group.pop().expect("Starts with at least 1 element");
@@ -349,6 +396,10 @@ impl NotesPerLane {
         }
         let max_length = new_dq.iter().len();
         let mut needs_next_pass = false;
+        #[expect(
+            clippy::items_after_statements,
+            reason = "hardcoded limit, makes semanic sense to put it here"
+        )]
         const MAX_REFINEMENT_PASSES: usize = 16;
         for _ in 0..MAX_REFINEMENT_PASSES {
             needs_next_pass = false;
@@ -432,14 +483,15 @@ impl NotesPerLane {
         }
         new_dq
     }
+    #[must_use]
     fn cleanup_bt_lane(mut lane: VecDeque<Note>) -> VecDeque<Note> {
         let mut new_dq = VecDeque::new();
         while let Some(cur) = lane.pop_front() {
             let from_beat = cur.beat;
             let mut group = vec![cur];
             loop {
-                if let Some(nex) = lane.get(0) {
-                    if nex.beat == from_beat {
+                if let Some(nex) = lane.front() {
+                    if (nex.beat - from_beat).abs() <= f64::EPSILON {
                         group.push(lane.pop_front().expect("Peeked above"));
                     } else {
                         // get longest note in group
@@ -462,12 +514,11 @@ impl NotesPerLane {
                                     // we push it back into the front of the source deque so it gets picked up again next iteration
                                     lane.push_front(nex);
                                     break;
-                                } else {
-                                    let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
-                                    if end_beat > longest_end_beat {
-                                        longest_inst.hold = Some(end_beat - from_beat);
-                                        longest_end_beat = end_beat;
-                                    }
+                                }
+                                let end_beat = nex.beat + nex.hold.unwrap_or(0.0);
+                                if end_beat > longest_end_beat {
+                                    longest_inst.hold = Some(end_beat - from_beat);
+                                    longest_end_beat = end_beat;
                                 }
                             } else {
                                 new_dq.push_back(longest_inst);
