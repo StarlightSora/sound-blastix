@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::collections::VecDeque;
 use std::io::Read;
 use std::ops::Deref;
@@ -7,9 +8,46 @@ use godot::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
 
-const HOLD_DEFAULT: f64 = 0.0;
-const HIT_LENIENCY_DEFAULT: f64 = 1.0;
-const SCORE_MULT_DEFAULT: f64 = 1.0;
+pub const HOLD_DEFAULT: f64 = 0.0;
+pub const HIT_LENIENCY_DEFAULT: f64 = 1.0;
+pub const SCORE_MULT_DEFAULT: f64 = 1.0;
+pub const CURRENT_CHART_VERSION: &'static str = "0.1.0";
+pub const DEFAULT_AUDIO_TITLE: &'static str = "UNTITLED";
+pub const DEFAULT_AUDIO_LOCALE: &'static str = "en-US";
+
+mod conv {
+    use super::*;
+
+    pub fn opt_string_to_gstring(opt_string: Option<&String>) -> GString {
+        match opt_string {
+            Some(s) => s.to_gstring(),
+            None => "".to_gstring(),
+        }
+    }
+    pub fn gstring_to_opt_string(gstring: &GString) -> Option<String> {
+        let stringified = gstring.to_string();
+        match stringified.as_str() {
+            "" => None,
+            _ => Some(stringified),
+        }
+    }
+    pub fn defaultable_t_to_opt_t<T: PartialEq>(value: T, r#default: T) -> Option<T> {
+        if value == r#default {
+            None
+        } else {
+            Some(value)
+        }
+    }
+    pub fn opt_t_to_defaultable_t<T>(value: Option<T>, r#default: T) -> T {
+        value.unwrap_or(r#default)
+    }
+    pub fn opt_t_to_defaultable_t_from_closure<T, U: FnOnce() -> T>(
+        value: Option<T>,
+        closure: U,
+    ) -> T {
+        value.unwrap_or_else(closure)
+    }
+}
 
 // Rust <-> Godot Boundary //
 
@@ -117,7 +155,19 @@ pub struct GdChartHeader {
     #[export]
     pub jacket_path: GString,
     #[export]
+    pub jacket_artist: GString,
+    #[export]
     pub audio_path: GString,
+    #[export]
+    pub audio_artist: GString,
+    #[export]
+    pub audio_title_original: GString,
+    #[export]
+    pub audio_title_locale: GString,
+    #[export]
+    pub audio_title_translated: Dictionary<GString, GString>,
+    #[export]
+    pub effect_author: GString,
 }
 impl From<Header> for Gd<GdChartHeader> {
     fn from(value: Header) -> Self {
@@ -129,6 +179,24 @@ impl From<Header> for Gd<GdChartHeader> {
             duration_s: value.duration_s,
             jacket_path: value.jacket_path.to_gstring(),
             audio_path: value.audio_path.to_gstring(),
+            audio_artist: conv::opt_string_to_gstring(value.audio_artist.as_ref()),
+            audio_title_original: value.audio_title_original.to_gstring(),
+            audio_title_locale: value.audio_title_locale.to_gstring(),
+            audio_title_translated: {
+                let mut dict = Dictionary::new();
+                for (k, v) in
+                    conv::opt_t_to_defaultable_t_from_closure(value.audio_title_translated, || {
+                        HashMap::new()
+                    })
+                    .drain()
+                    .into_iter()
+                {
+                    let _ = dict.insert(&k.to_gstring(), &v.to_gstring());
+                }
+                dict
+            },
+            effect_author: conv::opt_string_to_gstring(value.effect_author.as_ref()),
+            jacket_artist: conv::opt_string_to_gstring(value.jacket_artist.as_ref()),
         })
     }
 }
@@ -178,13 +246,16 @@ impl From<Note> for Gd<GdChartNote> {
             base,
             lane: value.lane.to_string_name(),
             beat: value.beat,
-            hold: value.hold.unwrap_or(HOLD_DEFAULT),
+            hold: conv::opt_t_to_defaultable_t(value.hold, HOLD_DEFAULT),
             vfx_id: value
                 .vfx_id
                 .unwrap_or_else(|| "".to_string())
                 .to_string_name(),
-            hit_leniency_mult: value.hit_leniency_mult.unwrap_or(HIT_LENIENCY_DEFAULT),
-            score_mult: value.score_mult.unwrap_or(SCORE_MULT_DEFAULT),
+            hit_leniency_mult: conv::opt_t_to_defaultable_t(
+                value.hit_leniency_mult,
+                HIT_LENIENCY_DEFAULT,
+            ),
+            score_mult: conv::opt_t_to_defaultable_t(value.score_mult, SCORE_MULT_DEFAULT),
         })
     }
 }
@@ -359,10 +430,21 @@ impl Default for Chart {
 pub struct Header {
     /// Valid values: [0-9]\*\\\.[0-9]\*\\\.[0-9]\*
     ///
-    /// Does NOT strictly abide to SemVer
+    /// Does NOT abide to SemVer. It works as the following:
     ///
-    /// Current latest version is 0.0.2
-    pub chart_version: String,
+    /// If new OPTIONAL parameters are added that won't break deserialization of older chart files,
+    /// then the PATCH version is incremented.
+    ///
+    /// If new REQUIRED parameters are added that would break deserialization of older chart files,
+    /// but can be trivially fixed with a simple algorithm or manually,
+    /// then the MINOR version is incremented.
+    ///
+    /// If the format was overhauled in such a way that deserialization of older chart files
+    /// require non-trivial manual effort of algorithms,
+    /// then the MAJOR version ins incremented.
+    ///
+    /// Current latest version is 0.1.0
+    pub chart_version: String, // update const CURRENT_CHART_VERSION whenever it changes
     /// Delay before music in audio_path starts playing
     pub start_offset_ms: f64,
     /// Delay before the beat at position 0.0 reaches the judgement line;
@@ -372,8 +454,21 @@ pub struct Header {
     pub duration_s: f64,
     /// Path to chart icon relative to the folder this chart config file is located
     pub jacket_path: String,
+    /// The artist name of the jacket.
+    pub jacket_artist: Option<String>,
     /// Path to the song file relative to the folder this chart config file is located
     pub audio_path: String,
+    /// The artist name of the song.
+    pub audio_artist: Option<String>,
+    /// The original title of the song.
+    pub audio_title_original: String,
+    /// The locale of the original song title. It should be in POSIX format (i.e. `ja-JP`).
+    pub audio_title_locale: String,
+    /// The translated names of the songs. The key is the locale in POSIX format (i.e. `en-US`), the value is the title.
+    /// It can be transliterated, or semantically translated.
+    pub audio_title_translated: Option<HashMap<String, String>>,
+    /// The author who charted the song.
+    pub effect_author: Option<String>,
 }
 impl From<&GdChartHeader> for Header {
     fn from(value: &GdChartHeader) -> Self {
@@ -384,6 +479,21 @@ impl From<&GdChartHeader> for Header {
             duration_s: value.duration_s,
             jacket_path: value.jacket_path.to_string(),
             audio_path: value.audio_path.to_string(),
+            audio_artist: conv::gstring_to_opt_string(&value.audio_artist),
+            audio_title_original: value.audio_title_original.to_string(),
+            audio_title_locale: value.audio_title_locale.to_string(),
+            audio_title_translated: {
+                let mut hshmp = HashMap::new();
+                for (k, v) in value.audio_title_translated.iter_shared() {
+                    hshmp.insert(k.to_string(), v.to_string());
+                }
+                match hshmp.len() {
+                    0 => None,
+                    _ => Some(hshmp),
+                }
+            },
+            jacket_artist: conv::gstring_to_opt_string(&value.jacket_artist),
+            effect_author: conv::gstring_to_opt_string(&value.effect_author),
         }
     }
 }
@@ -395,6 +505,12 @@ impl Header {
         duration_s: f64,
         jacket_path: String,
         audio_path: String,
+        audio_artist: Option<String>,
+        audio_title_original: String,
+        audio_title_locale: String,
+        audio_title_translated: Option<HashMap<String, String>>,
+        effect_author: Option<String>,
+        jacket_artist: Option<String>,
     ) -> Self {
         Self {
             chart_version,
@@ -403,23 +519,37 @@ impl Header {
             duration_s,
             jacket_path,
             audio_path,
+            audio_artist,
+            audio_title_original,
+            audio_title_locale,
+            audio_title_translated,
+            effect_author,
+            jacket_artist,
         }
     }
 }
 impl Default for Header {
     fn default() -> Self {
         Self {
-            chart_version: "0.0.0".to_string(),
+            chart_version: CURRENT_CHART_VERSION.to_string(),
             start_offset_ms: 0.0,
             beat_offset_ms: 0.0,
             duration_s: 60.0,
             jacket_path: String::new(),
             audio_path: String::new(),
+            audio_artist: None,
+            audio_title_original: DEFAULT_AUDIO_TITLE.to_string(),
+            audio_title_locale: DEFAULT_AUDIO_LOCALE.to_string(),
+            audio_title_translated: None,
+            effect_author: None,
+            jacket_artist: None,
         }
     }
 }
 
 #[derive(Debug, Clone)]
+// we store this as VecDeques instead of Vec so we can treat the lanes like a queue at will
+/// Intermediate data type to handle lanes with better convenience
 pub struct NotesPerLane {
     pub a: VecDeque<Note>,
     pub b: VecDeque<Note>,
@@ -534,35 +664,16 @@ pub struct Note {
 }
 impl From<&GdChartNote> for Note {
     fn from(value: &GdChartNote) -> Self {
-        let vfx_id = value.vfx_id.to_string();
         Self {
             lane: value.lane.to_string(),
             beat: value.beat,
-            hold: {
-                if value.hold == HOLD_DEFAULT {
-                    None
-                } else {
-                    Some(value.hold)
-                }
-            },
-            vfx_id: match vfx_id.as_str() {
-                "" => None,
-                _ => Some(vfx_id),
-            },
-            hit_leniency_mult: {
-                if value.hit_leniency_mult == HIT_LENIENCY_DEFAULT {
-                    None
-                } else {
-                    Some(value.hit_leniency_mult)
-                }
-            },
-            score_mult: {
-                if value.score_mult == SCORE_MULT_DEFAULT {
-                    None
-                } else {
-                    Some(value.score_mult)
-                }
-            },
+            hold: conv::defaultable_t_to_opt_t(value.hold, HOLD_DEFAULT),
+            vfx_id: conv::gstring_to_opt_string(&value.vfx_id.to_gstring()),
+            hit_leniency_mult: conv::defaultable_t_to_opt_t(
+                value.hit_leniency_mult,
+                HIT_LENIENCY_DEFAULT,
+            ),
+            score_mult: conv::defaultable_t_to_opt_t(value.score_mult, SCORE_MULT_DEFAULT),
         }
     }
 }

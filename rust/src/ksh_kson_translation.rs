@@ -118,8 +118,21 @@ impl KshKsonTranslator {
             })
             .flatten();
 
+        // Hiragana covers 0x3040..=0x309F, and Katakana covers 0x30A0..=0x30FF.
+        // We ignore Kanji for simplicity (it overlaps with Chinese).
+        //
+        // see https://en.wikipedia.org/wiki/Unicode_block for more information
+        let mut best_guess_locale = crate::file_io::DEFAULT_AUDIO_LOCALE.to_string();
+        for char in input.meta.title.chars() {
+            let utf8_bytes: u32 = char.into();
+            if utf8_bytes >= 0x3040 && utf8_bytes <= 0x30FF {
+                best_guess_locale = "ja-JP".to_string();
+                break;
+            }
+        }
+
         let header = Header::new(
-            "0.0.2".to_string(),
+            crate::file_io::CURRENT_CHART_VERSION.to_string(),
             0.0,
             input.audio.bgm.offset as f64,
             audio_length.unwrap_or_else(|| {
@@ -129,6 +142,12 @@ impl KshKsonTranslator {
             }),
             input.meta.jacket_filename,
             input.audio.bgm.filename,
+            Some(input.meta.artist),
+            input.meta.title,
+            best_guess_locale,
+            None, // kson crate does NOT support this field
+            Some(input.meta.chart_author),
+            Some(input.meta.jacket_author),
         );
         let mut var_bpm_arr = Vec::new();
         let mut var_sv_arr = Vec::new();
