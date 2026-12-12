@@ -16,7 +16,8 @@ Whenever Rust code gets updated, you should run `./buildrs-fast.sh` again to upd
 
 Before opening a PR, make sure running `./buildrs-full.sh` succeeds and the game is functional.
 In addition, resolve all errors and warnings emitted or else your PR will automatically be ineligible for merge until they are resolved.
-*Note: `buildrs-full.sh` treats all warnings as errors and also runs `cargo test`, while `buildrs-fast.sh` does not do any of these extra checks. In CI, we run `buildrs-full.sh`.*
+
+*Note: `buildrs-full.sh` treats all warnings as errors and also runs `cargo test`. In CI, we run `buildrs-ci.sh`, which is similar to this but with verbose output.*
 
 **Rust knowledge is not necessary for contribution!** You can just contribute to the GDScript side.
 That said, you still need `rustup` so you can run `cargo build`.
