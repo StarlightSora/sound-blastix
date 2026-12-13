@@ -3,8 +3,10 @@ name: Cargo Build & Test
 on:
   push:
     branches: [ "main" ]
+    paths: [ "rust/src/**" ]
   pull_request:
     branches: [ "main" ]
+    paths: [ "rust/src/**" ]
 
 env:
   CARGO_TERM_COLOR: always
