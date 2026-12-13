@@ -1,12 +1,12 @@
 ## Editing
 
-You will need [`rustup`](https://rustup.rs/) and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (.NET build not required).
+You will need [`rustup`](https://rustup.rs/) and [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) (.NET build not required).
 
 In the root directory, run `./buildrs-fast.sh` to build (this basically consolidates `cd rust && cargo fmt && cargo clippy && cargo build` to a shell script).
 If this fails, try running `chmod +x buildrs-fast.sh && chmod +x buildrs-full.sh` and try again.
 **If you are on Windows, you need to run this command through Git Bash.**
 
-Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.7.2.
+Go back to the root directory, then to `godot`, and open `project.godot` with Godot 4.8.
 
 Whenever Rust code gets updated, you should run `./buildrs-fast.sh` again to update the dynamic library file linked to Godot.
 

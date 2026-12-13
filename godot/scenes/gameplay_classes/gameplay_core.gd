@@ -270,12 +270,14 @@ func inc_play_position_s(dt: float) -> void:
 
 
 func _ready() -> void:
+	var current_level_path := GameManager_Autoload.get_level_path() as String
+
 	timing_offset_inst = TimingOffsets.blank()
 	timing_offset_inst.global_input_offset_ms_down = -17.0
 	timing_offset_inst.global_input_offset_ms_up = -38.0
 	key_press.connect(on_key_press)
 	# FIXME: Needs to be dynamically loaded eventually
-	load_chart.call_deferred(GamePathHelper.get_abs_game_directory().path_join("songs/asdf/EXH.sbc")) 
+	load_chart.call_deferred(current_level_path) 
 
 
 var _last_dt: float = 0.0
