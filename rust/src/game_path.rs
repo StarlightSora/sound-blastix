@@ -297,7 +297,7 @@ impl GamePathHelper {
                     },
                     Some,
                 )
-                .and_then(|target_da| {
+                .map(|target_da| {
                     let mut jobs = VecDeque::new();
                     for entry in files_list_from.iter_shared() {
                         let mut rel_pth = entry.trim_prefix(&from_da.get_current_dir_ex().done());
@@ -326,11 +326,11 @@ impl GamePathHelper {
                             }
                         }
                     }
-                    Some(KshKsonMigrationIterator::from_job_list(
+                    KshKsonMigrationIterator::from_job_list(
                         jobs,
                         from_da.get_current_dir(),
                         target_da.get_current_dir(),
-                    ))
+                    )
                 })
         })
     }
