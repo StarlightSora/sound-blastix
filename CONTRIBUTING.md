@@ -58,6 +58,12 @@ Most importantly, abiding by naming rules is *required*:
 - Constants are `SCREAMING_SNAKE_CASE` (i.e. `const MY_CONST: int = 42`)
 - Node names are `PascalCase` (i.e. `var camera := $MyNode3D/MyCamera3D`)
 
+For file references, **use UID** (i.e.: `uid://eeo52ar1xcsx`), not path (i.e. `res://scenes/gameplay_classes/gameplay_main.tscn`).
+UIDs are more resistant to filesystem refactors and file renaming.
+
+**Avoid deleting `.gd`, `.uid`, `.scn`, `.tscn`, and other files that Godot imported to the game in your directory browser or CLI directly**.
+Instead, use the FileSystem dock (bottom left of the Godot editor by default). This prevents dangling file references and messed up UIDs.
+
 If a method you are writing has nullable fields, or returns a nullable, please write a doc comment for the function signature.
 For example:
 
