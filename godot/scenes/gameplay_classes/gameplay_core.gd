@@ -270,7 +270,7 @@ func inc_play_position_s(dt: float) -> void:
 
 
 func _ready() -> void:
-	var currentLevelPath := GameManager_Autoload.GetLevelPath() as String
+	var current_level_path := GameManager_Autoload.get_level_path() as String
 	print(currentLevelPath)
 
 	timing_offset_inst = TimingOffsets.blank()
