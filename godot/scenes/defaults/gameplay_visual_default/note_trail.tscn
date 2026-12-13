@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c1c1tpog7h7w5"]
 
-[ext_resource type="Texture2D" uid="uid://7k810gkqnucc" path="res://scenes/defaults/long_note.webp" id="1_f02kj"]
+[ext_resource type="Texture2D" uid="uid://7k810gkqnucc" path="res://scenes/defaults/gameplay_visual_default/long_note.webp" id="1_f02kj"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l3s1c"]
 bg_color = Color(1, 1, 1, 0.33333334)

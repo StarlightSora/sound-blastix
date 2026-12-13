@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1bm4w2fnbkna"
-path="res://.godot/imported/slam_l.webp-f720a72f3cae4858e9fba179e96d237d.ctex"
+uid="uid://urxkkiseeog7"
+path="res://.godot/imported/slam_indicator_l.webp-0cc032f3cd01fcb34f5723e20564bcb1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/defaults/slam_l.webp"
-dest_files=["res://.godot/imported/slam_l.webp-f720a72f3cae4858e9fba179e96d237d.ctex"]
+source_file="res://scenes/defaults/gameplay_visual_default/slam_indicator_l.webp"
+dest_files=["res://.godot/imported/slam_indicator_l.webp-0cc032f3cd01fcb34f5723e20564bcb1.ctex"]
 
 [params]
 

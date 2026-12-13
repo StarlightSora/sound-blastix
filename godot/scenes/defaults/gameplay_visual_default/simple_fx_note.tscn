@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bret216m3urji"]
 
-[ext_resource type="PackedScene" uid="uid://brj6mcx1314de" path="res://scenes/defaults/simple_note.tscn" id="1_nr18u"]
+[ext_resource type="PackedScene" uid="uid://brj6mcx1314de" path="res://scenes/defaults/gameplay_visual_default/simple_note.tscn" id="1_nr18u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7xpev"]
 bg_color = Color(1, 0.49803922, 0, 0.49803922)

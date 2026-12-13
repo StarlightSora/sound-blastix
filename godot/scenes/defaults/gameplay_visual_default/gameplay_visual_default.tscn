@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c6jmufj051v4j"]
 
 [ext_resource type="PackedScene" uid="uid://bt0ccqwytoquk" path="res://scenes/gameplay_classes/gameplay_visual.tscn" id="1_fkkgj"]
-[ext_resource type="Script" uid="uid://x6ywpv1d8c3h" path="res://scenes/defaults/gameplay_visual_default.gd" id="2_0wuof"]
-[ext_resource type="PackedScene" uid="uid://dv2hdl1ulagwq" path="res://scenes/play_field_2d.tscn" id="2_dqupi"]
-[ext_resource type="AudioStream" uid="uid://brhkqu7ebrua" path="res://scenes/defaults/laser_slam.ogg" id="5_je60w"]
+[ext_resource type="Script" uid="uid://x6ywpv1d8c3h" path="res://scenes/defaults/gameplay_visual_default/gameplay_visual_default.gd" id="2_0wuof"]
+[ext_resource type="PackedScene" uid="uid://dv2hdl1ulagwq" path="res://scenes/defaults/gameplay_visual_default/play_field_2d.tscn" id="2_dqupi"]
+[ext_resource type="AudioStream" uid="uid://brhkqu7ebrua" path="res://scenes/defaults/gameplay_visual_default/laser_slam.ogg" id="5_je60w"]
 
 [sub_resource type="Environment" id="Environment_je60w"]
 background_mode = 1
