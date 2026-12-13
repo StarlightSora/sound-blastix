@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://83q3hpprkhc7"]
 
-[ext_resource type="PackedScene" uid="uid://c1c1tpog7h7w5" path="res://scenes/defaults/note_trail.tscn" id="1_qoftr"]
+[ext_resource type="PackedScene" uid="uid://c1c1tpog7h7w5" path="res://scenes/defaults/gameplay_visual_default/note_trail.tscn" id="1_qoftr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jlj3u"]
 bg_color = Color(1, 1, 1, 0.3137255)
