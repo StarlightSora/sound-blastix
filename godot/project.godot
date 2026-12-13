@@ -18,7 +18,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameManager_Autoload="*uid://dhww6syh6sor5"
+GameManagerAutoload="*uid://dhww6syh6sor5"
 
 [debug]
 
