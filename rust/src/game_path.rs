@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{HashMap, HashSet, VecDeque},
     io::{Read, Write},
 };
 
@@ -19,6 +19,56 @@ const MIGRATE_LOOK_FOR_EXT: [&str; 5] = [".ksh", ".kson", ".ogg", ".mp3", ".wav"
 enum DirAccessFailure {
     MkdirFailure,
     CdFailure,
+}
+
+#[derive(Debug, GodotClass)]
+#[class(base=RefCounted, init)]
+pub struct KshKsonMigrationIterator {
+    base: Base<RefCounted>,
+    /// from, to
+    jobs: VecDeque<(GString, GString)>,
+    starting_size: usize,
+}
+
+#[godot_api]
+impl KshKsonMigrationIterator {
+    pub fn from_job_list(jobs: VecDeque<(GString, GString)>) -> Gd<Self> {
+        Gd::from_init_fn(|base| Self {
+            base,
+            starting_size: jobs.len(),
+            jobs,
+        })
+    }
+    #[func]
+    pub fn get_starting_size(&self) -> i64 {
+        self.starting_size as i64
+    }
+    pub fn starting_size(&self) -> usize {
+        self.starting_size as usize
+    }
+    #[func]
+    pub fn get_size(&self) -> i64 {
+        self.jobs.len() as i64
+    }
+    pub fn size(&self) -> usize {
+        self.jobs.len()
+    }
+    #[func]
+    pub fn progress(&self) -> f64 {
+        self.size() as f64 / self.starting_size() as f64
+    }
+    #[func]
+    pub fn is_empty(&self) -> bool {
+        self.size() == 0
+    }
+    #[func]
+    pub fn next(&mut self) {
+        unimplemented!();
+    }
+    #[func]
+    pub fn last(&mut self) {
+        unimplemented!()
+    }
 }
 
 #[derive(Debug, GodotClass)]
