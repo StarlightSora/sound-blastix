@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
+    collections::VecDeque,
     io::{Read, Write},
 };
 
@@ -25,37 +25,50 @@ enum DirAccessFailure {
 #[class(base=RefCounted, init)]
 pub struct KshKsonMigrationIterator {
     base: Base<RefCounted>,
-    /// from, to
+    /// absolute path (from, to)
     jobs: VecDeque<(GString, GString)>,
     starting_size: usize,
+    /// absolute path
+    directory_from: GString, // TODO: is this necessary?
+    /// absolute path
+    directory_to: GString, // TODO: is this necessary?
+    #[export]
+    pub verbose: bool,
 }
 
 #[godot_api]
 impl KshKsonMigrationIterator {
-    pub fn from_job_list(jobs: VecDeque<(GString, GString)>) -> Gd<Self> {
+    pub fn from_job_list(
+        jobs: VecDeque<(GString, GString)>,
+        directory_from: GString,
+        directory_to: GString,
+    ) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
             base,
             starting_size: jobs.len(),
             jobs,
+            directory_from,
+            directory_to,
+            verbose: false,
         })
     }
     #[func]
     pub fn get_starting_size(&self) -> i64 {
-        self.starting_size as i64
+        self.starting_size() as i64
     }
     pub fn starting_size(&self) -> usize {
         self.starting_size as usize
     }
     #[func]
     pub fn get_size(&self) -> i64 {
-        self.jobs.len() as i64
+        self.size() as i64
     }
     pub fn size(&self) -> usize {
         self.jobs.len()
     }
     #[func]
     pub fn progress(&self) -> f64 {
-        self.size() as f64 / self.starting_size() as f64
+        1.0 - (self.size() as f64 / self.starting_size() as f64)
     }
     #[func]
     pub fn is_empty(&self) -> bool {
@@ -63,11 +76,110 @@ impl KshKsonMigrationIterator {
     }
     #[func]
     pub fn next(&mut self) {
-        unimplemented!();
+        self.eval()
     }
     #[func]
-    pub fn last(&mut self) {
-        unimplemented!()
+    pub fn drain(&mut self) {
+        while !self.is_empty() {
+            self.eval();
+        }
+    }
+
+    // TODO: return a meaningful Result
+    fn eval(&mut self) {
+        if let Some((from_abs_pth, to_abs_pth)) = self.jobs.pop_front() {
+            let verbose = self.verbose;
+            match DirAccess::make_dir_recursive_absolute(&to_abs_pth.get_base_dir()) {
+                godot::global::Error::OK => (),
+                err => {
+                    godot_warn!("Failed to make directory {}: {:?}", &to_abs_pth, err);
+                }
+            }
+            match GFile::open(&to_abs_pth, godot::classes::file_access::ModeFlags::WRITE) {
+                Ok(mut fa_to) => {
+                    match GFile::open(&from_abs_pth, godot::classes::file_access::ModeFlags::READ) {
+                        Ok(mut fa_from) => {
+                            if verbose {
+                                godot_print!("Migrating: {} -> {}", &from_abs_pth, &to_abs_pth);
+                            }
+                            match from_abs_pth.split(".").to_vec().last() {
+                                Some(ext) => match ext.to_string().as_str() {
+                                    "ksh" | "kson" => {
+                                        // translate
+                                        let fa_from_inner = fa_from.into_inner();
+                                        match KshKsonTranslator::interpret_as_either(&fa_from_inner)
+                                        {
+                                            Ok(kson_chart) => {
+                                                let chart = KshKsonTranslator::translate_kson_chart_to_sbc_chart(kson_chart, Some(&fa_from_inner)).map_err(|op| {
+                                                godot_warn!("KsonChart -> SbcChart translation had warnings generated");
+                                                op.deconstruct().0
+                                            }).unwrap_or_else(|e| e);
+                                                match toml::to_string(&chart) {
+                                                    Ok(tomlfied) => {
+                                                        match fa_to.write_gstring(&tomlfied) {
+                                                            Ok(()) => (),
+                                                            Err(err) => {
+                                                                godot_warn!(
+                                                                    "Write to TOML failed: {:?}",
+                                                                    err
+                                                                );
+                                                            }
+                                                        }
+                                                    }
+                                                    Err(err) => {
+                                                        godot_warn!(
+                                                            "TOML serialization failed: {:?}",
+                                                            err
+                                                        );
+                                                    }
+                                                }
+                                            }
+                                            Err(err) => {
+                                                godot_warn!("KsonChart read failed: {:?}", err);
+                                            }
+                                        }
+                                    }
+                                    _ => {
+                                        // byte copy
+                                        let mut buf = Vec::new();
+                                        match fa_from.read_to_end(&mut buf) {
+                                            Ok(_) => match fa_to.write(&buf) {
+                                                Ok(_) => (),
+                                                Err(_) => {
+                                                    godot_warn!(
+                                                        "Byte write failure: {}",
+                                                        &to_abs_pth
+                                                    );
+                                                }
+                                            },
+                                            Err(_) => {
+                                                godot_warn!("Byte read failure: {}", &from_abs_pth);
+                                            }
+                                        }
+                                    }
+                                },
+                                None => {
+                                    godot_warn!(
+                                        "Cannot parse file extension from file: {}",
+                                        &from_abs_pth
+                                    );
+                                }
+                            }
+                        }
+                        Err(err) => {
+                            godot_warn!(
+                                "FileAccess failed to get handle: {}, {}",
+                                &from_abs_pth,
+                                err
+                            );
+                        }
+                    }
+                }
+                Err(err) => {
+                    godot_warn!("FileAccess failed to get handle: {}, {}", &to_abs_pth, err);
+                }
+            }
+        }
     }
 }
 
@@ -101,15 +213,10 @@ impl GamePathHelper {
         }
     }
     #[func]
-    #[expect(
-        clippy::too_many_lines,
-        reason = "inevitable because godot-facing functions cannot return Result; so the ? operator cannot be used"
-    )]
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,
-        verbose: bool,
-    ) -> Option<Gd<DirAccess>> {
+    ) -> Option<Gd<KshKsonMigrationIterator>> {
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
@@ -158,9 +265,8 @@ impl GamePathHelper {
                     },
                     Some,
                 )
-                .map(|mut target_da| {
-                    let mut made_dirs = HashSet::new();
-                    let mut files_list_rel: HashMap<GString, GString> = HashMap::new();
+                .and_then(|target_da| {
+                    let mut jobs = VecDeque::new();
                     for entry in files_list_from.iter_shared() {
                         let mut rel_pth = entry.trim_prefix(&from_da.get_current_dir_ex().done());
                         let file_ext = rel_pth.split(".").to_vec();
@@ -178,120 +284,21 @@ impl GamePathHelper {
                                     }
                                     _ => (),
                                 }
-                                files_list_rel.insert(rel_pth, entry);
+                                jobs.push_back((
+                                    entry,
+                                    target_da.get_current_dir().path_join(&rel_pth),
+                                ));
                             }
                             None => {
                                 godot_warn!("File extension cannot be parsed: {}", &rel_pth);
                             }
                         }
                     }
-                    for to_rel_pth in files_list_rel.keys() {
-                        let to_abs_pth = target_da.get_current_dir().path_join(to_rel_pth);
-                        let base_dir = to_abs_pth.get_base_dir();
-                        if !made_dirs.contains(&base_dir) {
-                            match target_da.make_dir_recursive(&base_dir) {
-                                global::Error::OK => {
-                                    made_dirs.insert(base_dir);
-                                }
-                                something_else => {
-                                    godot_warn!("make_dir_recursive failed: {:?}", something_else);
-                                }
-                            }
-                        }
-                    }
-                    for (to_rel_pth, from_abs_pth) in files_list_rel.iter() {
-                        let to_abs_pth = target_da.get_current_dir().path_join(to_rel_pth);
-                        match GFile::open(
-                            &to_abs_pth,
-                            godot::classes::file_access::ModeFlags::WRITE,
-                        ) {
-                            Ok(mut fa_to) => {
-                                match GFile::open(
-                                    from_abs_pth,
-                                    godot::classes::file_access::ModeFlags::READ,
-                                ) {
-                                    Ok(mut fa_from) => {
-                                        if verbose { godot_print!("Migrating: {} -> {}", &from_abs_pth, &to_abs_pth); }
-                                        match from_abs_pth.split(".").to_vec().last() {
-                                            Some(ext) => match ext.to_string().as_str() {
-                                                "ksh" | "kson" => {
-                                                    // translate
-                                                    let fa_from_inner = fa_from.into_inner();
-                                                    match KshKsonTranslator::interpret_as_either(&fa_from_inner) {
-                                                        Ok(kson_chart) => {
-                                                            let chart = KshKsonTranslator::translate_kson_chart_to_sbc_chart(kson_chart, Some(&fa_from_inner)).map_err(|op| {
-                                                                godot_warn!("KsonChart -> SbcChart translation had warnings generated");
-                                                                op.deconstruct().0
-                                                            }).unwrap_or_else(|e| e);
-                                                            match toml::to_string(&chart) {
-                                                                Ok(tomlfied) => {
-                                                                    match fa_to.write_gstring(&tomlfied) {
-                                                                        Ok(()) => (),
-                                                                        Err(err) => {
-                                                                            godot_warn!("Write to TOML failed: {:?}", err);
-                                                                        }
-                                                                    }
-                                                                }
-                                                                Err(err) => {
-                                                                    godot_warn!("TOML serialization failed: {:?}", err);
-                                                                }
-                                                            }
-                                                        }
-                                                        Err(err) => {
-                                                            godot_warn!("KsonChart read failed: {:?}", err);
-                                                        }
-                                                    }
-                                                }
-                                                _ => {
-                                                    // byte copy
-                                                    let mut buf = Vec::new();
-                                                    match fa_from.read_to_end(&mut buf) {
-                                                        Ok(_) => match fa_to.write(&buf) {
-                                                            Ok(_) => (),
-                                                            Err(_) => {
-                                                                godot_warn!(
-                                                                    "Byte write failure: {}",
-                                                                    &to_abs_pth
-                                                                );
-                                                            }
-                                                        },
-                                                        Err(_) => {
-                                                            godot_warn!(
-                                                                "Byte read failure: {}",
-                                                                &from_abs_pth
-                                                            );
-                                                        }
-                                                    }
-                                                }
-                                            },
-                                            None => {
-                                                godot_warn!(
-                                                    "Cannot parse file extension from file: {}",
-                                                    &from_abs_pth
-                                                );
-                                            }
-                                        }
-                                    }
-                                    Err(err) => {
-                                        godot_warn!(
-                                            "FileAccess failed to get handle: {}, {}",
-                                            &from_abs_pth,
-                                            err
-                                        );
-                                    }
-                                }
-                            }
-                            Err(err) => {
-                                godot_warn!(
-                                    "FileAccess failed to get handle: {}, {}",
-                                    &to_abs_pth,
-                                    err
-                                );
-                            }
-                        }
-                    }
-                    if verbose { godot_print!("Migration finished"); }
-                    target_da
+                    Some(KshKsonMigrationIterator::from_job_list(
+                        jobs,
+                        from_da.get_current_dir(),
+                        target_da.get_current_dir(),
+                    ))
                 })
         })
     }
