@@ -278,7 +278,7 @@ func _ready() -> void:
 	timing_offset_inst.global_input_offset_ms_up = -38.0
 	key_press.connect(on_key_press)
 	# FIXME: Needs to be dynamically loaded eventually
-	load_chart.call_deferred(currentLevelPath) 
+	load_chart.call_deferred(current_level_path) 
 
 
 var _last_dt: float = 0.0
