@@ -29,9 +29,9 @@ pub struct KshKsonMigrationIterator {
     jobs: VecDeque<(GString, GString)>,
     starting_size: usize,
     /// absolute path
-    directory_from: GString, // TODO: is this necessary?
+    directory_from: GString,
     /// absolute path
-    directory_to: GString, // TODO: is this necessary?
+    directory_to: GString,
     #[export]
     pub verbose: bool,
 }
@@ -53,13 +53,21 @@ impl KshKsonMigrationIterator {
         })
     }
     #[func]
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "negligible possibility, the starting size should never be that big in practice"
+    )]
     pub fn get_starting_size(&self) -> i64 {
         self.starting_size() as i64
     }
     pub fn starting_size(&self) -> usize {
-        self.starting_size as usize
+        self.starting_size
     }
     #[func]
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "negligible possibility, the starting size should never be that big in practice"
+    )]
     pub fn get_size(&self) -> i64 {
         self.size() as i64
     }
@@ -67,6 +75,10 @@ impl KshKsonMigrationIterator {
         self.jobs.len()
     }
     #[func]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "negligible possibility, the starting size should never be that big in practice"
+    )]
     pub fn progress(&self) -> f64 {
         1.0 - (self.size() as f64 / self.starting_size() as f64)
     }
@@ -75,6 +87,10 @@ impl KshKsonMigrationIterator {
         self.size() == 0
     }
     #[func]
+    #[expect(
+        clippy::semicolon_if_nothing_returned,
+        reason = "this function is meant to return whatever the inner function returns"
+    )]
     pub fn next(&mut self) {
         self.eval()
     }
@@ -83,6 +99,14 @@ impl KshKsonMigrationIterator {
         while !self.is_empty() {
             self.eval();
         }
+    }
+    #[func]
+    pub fn get_dir_from_pth(&self) -> GString {
+        self.directory_from.clone()
+    }
+    #[func]
+    pub fn get_dir_to_pth(&self) -> GString {
+        self.directory_to.clone()
     }
 
     // TODO: return a meaningful Result
@@ -213,6 +237,14 @@ impl GamePathHelper {
         }
     }
     #[func]
+    /// Scans for charts (and associated assets) to be migrated,
+    /// and returns an iterator that can be used to incrementally run the
+    /// processing job.
+    ///
+    /// This function may take a non-trivial amount of time to execute
+    /// (in the order of miliseconds to under a second in extreme cases), as it needs to
+    /// interact with file I/O. However, the job discovery process (what calling this eagerly does)
+    /// takes magnitudes less time than the work process done by the iterator.
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,
