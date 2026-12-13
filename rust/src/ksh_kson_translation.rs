@@ -164,6 +164,7 @@ impl KshKsonTranslator {
             crate::file_io::HeaderMetaSection {
                 chart_version: crate::file_io::CURRENT_CHART_VERSION.to_string(),
                 effect_author: Some(input.meta.chart_author),
+                difficulty_rating: Some(i64::from(input.meta.level)),
             },
             crate::file_io::HeaderOffsetsSection {
                 start_offset_ms: 0.0,
