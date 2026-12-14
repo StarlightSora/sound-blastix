@@ -136,8 +136,7 @@ impl KshKsonMigrationIterator {
             let verbose = self.verbose;
             match DirAccess::make_dir_recursive_absolute(&to_abs_pth.get_base_dir()) {
                 godot::global::Error::OK => (),
-                err => {
-                    godot_warn!("Failed to make directory {}: {:?}", &to_abs_pth, err);
+                _err => {
                     return MigrationIteratorResult::MkdirFailure;
                 }
             }
@@ -164,26 +163,17 @@ impl KshKsonMigrationIterator {
                                                     Ok(tomlfied) => {
                                                         match fa_to.write_gstring(&tomlfied) {
                                                             Ok(()) => (),
-                                                            Err(err) => {
-                                                                godot_warn!(
-                                                                    "Write to TOML failed: {:?}",
-                                                                    err
-                                                                );
+                                                            Err(_err) => {
                                                                 return MigrationIteratorResult::WriteFailure;
                                                             }
                                                         }
                                                     }
-                                                    Err(err) => {
-                                                        godot_warn!(
-                                                            "TOML serialization failed: {:?}",
-                                                            err
-                                                        );
+                                                    Err(_err) => {
                                                         return MigrationIteratorResult::SerdeFailure;
                                                     }
                                                 }
                                             }
-                                            Err(err) => {
-                                                godot_warn!("KsonChart read failed: {:?}", err);
+                                            Err(_err) => {
                                                 return MigrationIteratorResult::ReadFailure;
                                             }
                                         }
@@ -193,35 +183,23 @@ impl KshKsonMigrationIterator {
                                         let mut buf = Vec::new();
                                         if fa_from.read_to_end(&mut buf).is_ok() {
                                             if fa_to.write(&buf).is_err() {
-                                                godot_warn!("Byte write failure: {}", &to_abs_pth);
                                                 return MigrationIteratorResult::WriteFailure;
                                             }
                                         } else {
-                                            godot_warn!("Byte read failure: {}", &from_abs_pth);
                                             return MigrationIteratorResult::ReadFailure;
                                         }
                                     }
                                 }
                             } else {
-                                godot_warn!(
-                                    "Cannot parse file extension from file: {}",
-                                    &from_abs_pth
-                                );
                                 return MigrationIteratorResult::UnknownFileExt;
                             }
                         }
-                        Err(err) => {
-                            godot_warn!(
-                                "FileAccess failed to get handle: {}, {}",
-                                &from_abs_pth,
-                                err
-                            );
+                        Err(_err) => {
                             return MigrationIteratorResult::LockFailure;
                         }
                     }
                 }
-                Err(err) => {
-                    godot_warn!("FileAccess failed to get handle: {}, {}", &to_abs_pth, err);
+                Err(_err) => {
                     return MigrationIteratorResult::LockFailure;
                 }
             }
