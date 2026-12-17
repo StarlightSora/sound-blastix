@@ -255,7 +255,7 @@ impl AsDictionaryJudgementGradeIdDataEntry for HashMap<String, JudgementGradeIdD
     fn ref_into_godot(&self) -> Dictionary<StringName, VarDictionary> {
         let mut dict = Dictionary::new();
         for (key, entry) in self.iter() {
-            let gd_entry = entry
+            let gd_entry = entry // FIXME: this panics
                 .into_godot()
                 .upcast_any_dictionary()
                 .try_cast_var_dictionary()
