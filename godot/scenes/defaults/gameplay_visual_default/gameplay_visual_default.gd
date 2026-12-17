@@ -219,8 +219,10 @@ func do_hit_feedback(
 		var grade_data: Dictionary[String, Variant] = core.judgement_provider.get_data_of_hit_grade(hit_grade)
 		if grade_data:
 			if grade_data.has("gradient_cpy"): # WIP
+				feedback_arr[2].visible = true
 				pass # TODO
-			feedback_arr[2].visible = true
+			else:
+				feedback_arr[2].visible = false
 			feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
 			feedback_arr[1].tween_property(
 				feedback_obj, ^"modulate", Color(grade_data.frontend_color, 0.0), 0.25
@@ -235,9 +237,10 @@ func do_hit_feedback(
 			push_error("Unknown hit_grade ", str(hit_grade))
 		# FIXME: AD-HOC
 		scores_history.push_back(hit_diff_ms)
-		match hit_grade:
-			&"A", &"B", &"C", &"D": chain_num += 1
-			_: chain_num = 0
+		if grade_data.should_keep_chain:
+			chain_num += 1
+		else:
+			chain_num = 0
 		var score_data := calculate_score_data()
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,

@@ -255,12 +255,12 @@ impl AsDictionaryJudgementGradeIdDataEntry for HashMap<String, JudgementGradeIdD
     fn ref_into_godot(&self) -> Dictionary<StringName, VarDictionary> {
         let mut dict = Dictionary::new();
         for (key, entry) in self.iter() {
-            let gd_entry = entry // FIXME: this panics
-                .into_godot()
-                .upcast_any_dictionary()
-                .try_cast_var_dictionary()
-                .expect("Type erasing Dictionary<GString, Variant> then casting to Dictionary<Variant, Variant> is safe");
-            let _ = dict.insert(&key.to_string_name(), &gd_entry);
+            let gd_entry = entry.into_godot();
+            let mut new_dict = VarDictionary::new();
+            for (kk, vv) in gd_entry.iter_shared() {
+                let _ = new_dict.insert(&Variant::from(kk), &vv);
+            }
+            let _ = dict.insert(&key.to_string_name(), &new_dict);
         }
         dict
     }
