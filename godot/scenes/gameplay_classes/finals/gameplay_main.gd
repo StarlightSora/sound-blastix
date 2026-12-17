@@ -6,7 +6,11 @@ var visual: GameplayVisual
 
 func _ready() -> void:
 	core = $GameplayCore
-	#core.judgement_provider = # TODO: WILL CRASH HERE
+	# FIXME: This won't work when exported!
+	core.judgement_provider = JudgementProvider.new()
+	core.judgement_provider.write_toml_string(
+		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
+	)
 	visual = $GameplayVisual
 	visual.core = core
 

@@ -1,0 +1,54 @@
+timing_for_too_early_ms = -351.0
+timing_for_too_late_ms = 201.0
+
+judgement_timings_ms = [
+  [34.0, "S"],
+  [64.0, "A"],
+  [117.0, "B"],
+  [184.0, "C"],
+  [267.0, "D"],
+  [351.0, "E"],
+  [inf, "F"],
+]
+
+[judgement_grade_id_data.S]
+frontend_ident = "S-CRITICAL"
+frontend_color = [255, 255, 255]
+accuracy_percent = 101.0
+should_keep_chain = true
+
+[judgement_grade_id_data.A]
+frontend_ident = "CRITICAL"
+frontend_color = [255, 255, 178]
+accuracy_percent = 100.0
+should_keep_chain = true
+
+[judgement_grade_id_data.B]
+frontend_ident = "HIT"
+frontend_color = [255, 178, 255]
+accuracy_percent = 75.0
+should_keep_chain = true
+
+[judgement_grade_id_data.C]
+frontend_ident = "NEAR"
+frontend_color = [178, 255, 255]
+accuracy_percent = 50.0
+should_keep_chain = true
+
+[judgement_grade_id_data.D]
+frontend_ident = "FAR"
+frontend_color = [255, 204, 153]
+accuracy_percent = 25.0
+should_keep_chain = true
+
+[judgement_grade_id_data.E]
+frontend_ident = "ERROR"
+frontend_color = [255, 127, 127]
+accuracy_percent = 0.0
+should_keep_chain = false
+
+[judgement_grade_id_data.F]
+frontend_ident = "ERROR"
+frontend_color = [255, 127, 127]
+accuracy_percent = 0.0
+should_keep_chain = false

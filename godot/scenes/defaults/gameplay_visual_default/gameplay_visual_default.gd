@@ -34,12 +34,10 @@ var chain_num: int = 0
 func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
+	var hit_grade_all_data := core.judgement_provider.get_all_hit_grade_data()
 	for entry in scores_history:
-		match core.judgement_provider.diff_ms_to_hit_grade(entry):
-			&"A": cur_score += 101.0
-			&"B": cur_score += 100.0
-			&"C": cur_score += 66.0
-			&"D": cur_score += 33.0
+		var hit_grade := core.judgement_provider.diff_ms_to_hit_grade(entry)
+		cur_score += hit_grade_all_data[hit_grade].accuracy_percent
 	var accuracy_avg := cur_score/max_score
 	
 	var timing_asc := scores_history.duplicate()
@@ -218,14 +216,14 @@ func do_hit_feedback(
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
 		hit_grade = core.judgement_provider.diff_ms_to_hit_grade(hit_diff_ms)
-		var grade_data := core.judgement_provider.get_data_of_hit_grade(hit_grade)
+		var grade_data: Dictionary[String, Variant] = core.judgement_provider.get_data_of_hit_grade(hit_grade)
 		if grade_data:
-			if grade_data.has("gradient_cpy"):
+			if grade_data.has("gradient_cpy"): # WIP
 				pass # TODO
 			feedback_arr[2].visible = true
-			feedback_obj.modulate = Color(grade_data.col, 0.667)
+			feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
 			feedback_arr[1].tween_property(
-				feedback_obj, ^"modulate", Color(grade_data.col, 0.0), 0.25
+				feedback_obj, ^"modulate", Color(grade_data.frontend_color, 0.0), 0.25
 			)
 			match lane:
 				&"ll", &"lr":
