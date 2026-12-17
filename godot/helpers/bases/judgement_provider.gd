@@ -1,5 +1,6 @@
 class_name JudgementProvider
 extends Resource
+# TODO: Move this damn thing to Rust and STOP TREATING DATACLASSES LIKE TRAITS
 
 const INVALID_TIMING_WINDOW: float = 16777216.0
 
@@ -78,6 +79,18 @@ func get_data_of_hit_grade(hit_grade: StringName) -> Dictionary[String, Variant]
 		"accuracy_percent": 0.0,
 		"should_keep_chain": false,
 		#"gradient_cpy": null,
+	}
+
+## (StringName) -> Dictionary<StringName, Dictionary<String, Variant>>
+func get_all_hit_grade_data() -> Dictionary[StringName, Dictionary]:
+	return {
+		&"F": {
+			"ident": "Unknown",
+			"col": Color(1.0, 1.0 ,1.0),
+			"accuracy_percent": 0.0,
+			"should_keep_chain": false,
+			#"gradient_cpy": null,
+		}
 	}
 
 ## () -> float

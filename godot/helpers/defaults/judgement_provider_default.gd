@@ -11,7 +11,7 @@ static var judgement_timings_ms: Array[Array] = [
 ]
 static var timing_for_bad_ms: float = -351.0
 static var timing_for_miss_ms: float = 201.0
-static var judgement_grade_data: Dictionary[String, Dictionary] = {
+static var judgement_grade_data: Dictionary[StringName, Dictionary] = {
 	&"S": {
 		"ident": "S-CRITICAL",
 		"col": Color(1.0, 1.0, 1.0),
@@ -26,7 +26,7 @@ static var judgement_grade_data: Dictionary[String, Dictionary] = {
 		"should_keep_chain": true,
 	},
 	&"B": {
-		"ident": "GOOD",
+		"ident": "HIT",
 		"col": Color(1.0, 0.7, 1.0),
 		"accuracy_percent": 75.0,
 		"should_keep_chain": true,
@@ -67,8 +67,14 @@ func diff_ms_to_hit_grade(diff_ms: float) -> StringName:
 			return entry[1]
 	return judgement_timings_ms[judgement_timings_ms.size() - 1][1]
 
+func get_hit_grade_timing_windows() -> Array[Array]:
+	return judgement_timings_ms
+
 func get_data_of_hit_grade(hit_grade: StringName) -> Dictionary[String, Variant]:
 	return judgement_grade_data[hit_grade]
+
+func get_all_hit_grade_data() -> Dictionary[StringName, Dictionary]:
+	return judgement_grade_data
 
 func get_timing_for_bad_ms() -> float:
 	return timing_for_bad_ms

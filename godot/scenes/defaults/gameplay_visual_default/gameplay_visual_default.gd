@@ -218,55 +218,23 @@ func do_hit_feedback(
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
 		hit_grade = core.judgement_provider.diff_ms_to_hit_grade(hit_diff_ms)
-		match hit_grade:
-			&"A":
-				feedback_arr[2].visible = true
-				feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
-				)
-			&"B":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 1.000, 0.700, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 0.700, 0.000), 0.5
-				)
-			&"C":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.700, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.700, 1.000, 0.000), 0.5
-				)
-			&"D":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(0.700, 1.000, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(0.700, 1.000, 1.000, 0.000), 0.5
-				)
-			&"E":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
-				)
-			&"F":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
-				)
-			_:
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
-				)
-				push_error("Unknown hit_grade ", str(hit_grade))
-		match lane:
-			&"ll", &"lr":
-				match hit_grade:
-					&"A", &"B", &"C", &"D":
+		var grade_data := core.judgement_provider.get_data_of_hit_grade(hit_grade)
+		if grade_data:
+			if grade_data.has("gradient_cpy"):
+				pass # TODO
+			feedback_arr[2].visible = true
+			feedback_obj.modulate = Color(grade_data.col, 0.667)
+			feedback_arr[1].tween_property(
+				feedback_obj, ^"modulate", Color(grade_data.col, 0.0), 0.25
+			)
+			match lane:
+				&"ll", &"lr":
+					if grade_data.should_keep_chain:
 						slam_sfx_player.play()
-			_:
-				pass
+				_:
+					pass
+		else:
+			push_error("Unknown hit_grade ", str(hit_grade))
 		# FIXME: AD-HOC
 		scores_history.push_back(hit_diff_ms)
 		match hit_grade:

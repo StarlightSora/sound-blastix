@@ -6,6 +6,7 @@ var visual: GameplayVisual
 
 func _ready() -> void:
 	core = $GameplayCore
+	#core.judgement_provider = # TODO: WILL CRASH HERE
 	visual = $GameplayVisual
 	visual.core = core
 
