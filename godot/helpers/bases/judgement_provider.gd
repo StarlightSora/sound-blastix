@@ -8,14 +8,19 @@ const INVALID_TIMING_WINDOW: float = 16777216.0
 ## StringName identifiers supported by the standard:
 ## &"S", &"A", &"B", &"C", &"D", &"E", &"F"
 ##
-## Note that not *all* of the possible identifiers have to be returned.
+## Other identifiers are allowed, but not part of the standard.
 ##
-## The standard identifiers *roughly* map out to these osu!mania equivalents:
+## &"E" is reserved for "way too early", and &"F" is reserved for "way too late".
+##
+## Note that not *all* of the possible identifiers have to be returned
+## (that is, some identifiers can be left unused).
+##
+## The standard identifiers *roughly* map out to these osu mania equivalents:
 ##
 ## &"S": Perfect, &"A": Great, &"B": Good, &"C": Ok,
 ## &"D": Meh, &"E": Miss (too early), &"F": Miss (too late)
 ##
-## Or these osu! equivalents:
+## Or these osu standard equivalents:
 ## 
 ## &"S", &"A": Perfect, &"B", &"C": Ok, &"D": Meh,
 ## &"E": Miss (too early), &"F": Miss (too late)
@@ -28,32 +33,51 @@ const INVALID_TIMING_WINDOW: float = 16777216.0
 func diff_ms_to_hit_grade(diff_ms: float) -> StringName:
 	return &"F"
 
+## () -> Array<Array<Variant>>
+##
+## Each inner array must have the following:
+## 
+## Entry 0: float # Timing window (ms)
+## 
+## Entry 1: StringName # Judgement identifier
+##
+## The outer array must be sorted in ascending order
+## according to the 0th entry of each inner array.
+func get_hit_grade_timing_windows() -> Array[Array]:
+	return [
+		[INF, &"F"],
+	]
+
 ## (StringName) -> Dictionary<String, Variant>
 ##
-## Dictionary must have the following contents
-## (extras are allowed, but not part of the standard):
+## Dictionary must have the following fields
+## (extra fields are allowed, but not part of the standard):
 ##
-## "ident": String
+## "ident": String # Frontend identifier of the judgement grade (i.e. "Perfect")
 ##
-## "col": Color
+## "col": Color # Frontend color code of the judgement grade
 ##
-## "score_percent": float # Typically 0.0 to 100.0, but can be higher
+## "accuracy_percent": float # Typically 0.0 to 100.0, but allowed to be bigger than 100.0
 ##
-## "should_keep_chain": bool
+## "should_keep_chain": bool # False if this judgement grade should break a chain (combo)
 ##
-## StringName identifiers supported by the standard:
-## &"S", &"A", &"B", &"C", &"D", &"E", &"F"
+## "gradient_cpy": Texture2D? # Nullable. Frontend texture overlay of the judgement grade, if any.
+## Techinically this can be any Texture2D, but in practice it's recommended for this to be a GradientTexture2D.
+##
+## For StringName identifiers supported by the standard, see `diff_ms_to_hit_grade`
 ##
 ## Note that for all standard identifiers, they all *must* return syntatically valid
 ## dictionaries, even if `diff_ms_to_hit_grade` never returns a certain standard identifier.
-## It is allowed for the returned dictionary to be a meaningless placeholder.
+## It is allowed for the returned dictionary to be a meaningless placeholder
+## as long as it has all the required fields.
 @warning_ignore("unused_parameter")
 func get_data_of_hit_grade(hit_grade: StringName) -> Dictionary[String, Variant]:
 	return {
 		"ident": "Unknown",
 		"col": Color(1.0, 1.0 ,1.0),
-		"score_percent": 0.0,
+		"accuracy_percent": 0.0,
 		"should_keep_chain": false,
+		#"gradient_cpy": null,
 	}
 
 ## () -> float
