@@ -35,7 +35,7 @@ func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
 	for entry in scores_history:
-		match GameplayCore.diff_ms_to_hit_grade(entry):
+		match core.judgement_provider.diff_ms_to_hit_grade(entry):
 			&"A": cur_score += 101.0
 			&"B": cur_score += 100.0
 			&"C": cur_score += 66.0
@@ -217,7 +217,7 @@ func do_hit_feedback(
 			hit_diff_ms = hit_data.was_let_go_offset_ms
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
-		hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_diff_ms)
+		hit_grade = core.judgement_provider.diff_ms_to_hit_grade(hit_diff_ms)
 		match hit_grade:
 			&"A":
 				feedback_arr[2].visible = true
