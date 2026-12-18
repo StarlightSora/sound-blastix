@@ -131,7 +131,10 @@ func make_error_bars() -> void:
 			panel.visible = true
 			bars_holder.add_child(panel)
 			panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			panel.size.x = bars_holder.size.x * timing_window / auto_miss_ms
+			panel.set_deferred(&"size", Vector2(
+				bars_holder.size.x * timing_window / auto_miss_ms,
+				panel.size.y,
+			))
 			panel.self_modulate = entry_data.frontend_color
 
 func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
@@ -277,7 +280,7 @@ func do_hit_feedback(
 		new_bar.visible = true
 		bars_hit.add_child(new_bar)
 		new_bar.set_anchors_and_offsets_preset(Control.PRESET_VCENTER_WIDE)
-		new_bar.size.x = 2.0
+		new_bar.set_deferred(&"size", Vector2(2.0, new_bar.size.y))
 		new_bar.position.x = bars_hit.size.x * clampf(hit_pos_ratio, 0.0, 1.0)
 		var is_missed := hit_pos_ratio < 0.0 or hit_pos_ratio > 1.0
 		if is_missed:
