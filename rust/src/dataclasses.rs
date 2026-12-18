@@ -175,6 +175,9 @@ impl JudgementProviderFromRs {
     /// The input acceptance threshold is a negative timing offset.
     /// Its absolute value should exceed the largest finite judgement window,
     /// allowing excessively early inputs to be registered as E before the input becomes a no-op.
+    ///
+    /// Generally, this value should be equal to the negative value of the timing window for the
+    /// E judgement grade.
     pub fn get_timing_for_input_acceptance_ms(&self) -> f64 {
         self.get_timing_for_input_acceptance_ms_default()
     }

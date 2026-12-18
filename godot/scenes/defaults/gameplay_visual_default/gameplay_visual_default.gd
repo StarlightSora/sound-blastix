@@ -41,13 +41,23 @@ func calculate_score_data() -> Array[float]:
 	var accuracy_avg := cur_score/max_score
 	
 	var timing_asc := scores_history.duplicate()
+	var invalid_timing_window := JudgementProvider.get_invalid_timing_window()
+	var invalid_count: Array[int] = [0] # force GDScript to pass by reference so the closure below can capture it
+	timing_asc.map(func(a: float) -> float:
+		if JudgementProvider.is_invalid_timing_window(a):
+			invalid_count[0] += 1
+			return invalid_timing_window
+		else:
+			return a
+	)
 	timing_asc.sort()
 	var acu_av := 0.0
-	var start_idx := floorf(timing_asc.size() * 0.15)
-	var end_idx := ceilf(timing_asc.size() * 0.85)
+	var valid_size := timing_asc.size() - invalid_count[0]
+	var start_idx := floorf(valid_size * 0.15)
+	var end_idx := ceilf(valid_size * 0.85)
 	for i in range(start_idx, end_idx):
 		acu_av += timing_asc[i]
-	var hit_diff_avg := acu_av / (end_idx - start_idx)
+	var hit_diff_avg := acu_av / maxf(end_idx - start_idx, 1.0)
 	
 	var acu_sd := 0.0
 	for i in range(start_idx, end_idx):
