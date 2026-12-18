@@ -62,10 +62,13 @@ func calculate_score_data() -> Array[float]:
 	var acu_sd := 0.0
 	for i in range(start_idx, end_idx):
 		acu_sd += (timing_asc[i] - hit_diff_avg)*(timing_asc[i] - hit_diff_avg)
-	var hit_diff_stdev := sqrt(acu_sd / (end_idx - start_idx))
+	var hit_diff_stdev := sqrt(acu_sd / maxf(end_idx - start_idx, 1.0))
 	
 	return [accuracy_avg, hit_diff_avg, hit_diff_stdev]
 
+
+func on_ready() -> void:
+	make_error_bars()
 
 func update_render(_delta: float) -> void:
 	dbg_time.text = "Time: %.3f" % core.play_position \
@@ -108,6 +111,28 @@ func get_lookahead_sec() -> float:
 func get_bottom_playfield_sec() -> float:
 	return (judgement_px - bottom_of_playfield_px) as float / get_scroll_speed_px_per_sec()
 
+
+func make_error_bars() -> void:
+	var bars_holder := $MainPanel/ErrorBar/EBCanvas/BarsHolder
+	var panel_template := $MainPanel/ErrorBar/PanelTemplate
+	for entry: Node in bars_holder.get_children():
+		entry.queue_free()
+	# Clone so we don't screw with the upstream array's order (since we reverse here)
+	var grade_windows: Array[Array] = core.judgement_provider._get_hit_grade_timing_windows().duplicate()
+	var grade_data := core.judgement_provider._get_all_hit_grade_data()
+	var auto_miss_ms := core.judgement_provider._get_timing_for_auto_miss_ms()
+	grade_windows.reverse()
+	for entry: Array[Variant] in grade_windows:
+		var timing_grade: StringName = entry[1]
+		var timing_window: float = entry[0]
+		if timing_window <= auto_miss_ms:
+			var entry_data: Dictionary = grade_data.get(timing_grade)
+			var panel: Panel = panel_template.duplicate()
+			panel.visible = true
+			bars_holder.add_child(panel)
+			panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			panel.size.x = bars_holder.size.x * timing_window / auto_miss_ms
+			panel.self_modulate = entry_data.frontend_color
 
 func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
 	var maybe := alive_notes.erase(note_data)
@@ -245,12 +270,61 @@ func do_hit_feedback(
 					pass
 		else:
 			push_error("Unknown hit_grade ", str(hit_grade))
-		# FIXME: AD-HOC
+		var auto_miss_threshold := core.judgement_provider._get_timing_for_auto_miss_ms()
+		var bars_hit: Control = $MainPanel/ErrorBar/BarsHit
+		var new_bar: Panel = $MainPanel/ErrorBar/HitTemplate.duplicate()
+		var hit_pos_ratio := 0.5 + hit_diff_ms / auto_miss_threshold / 2.0
+		new_bar.visible = true
+		bars_hit.add_child(new_bar)
+		new_bar.set_anchors_and_offsets_preset(Control.PRESET_VCENTER_WIDE)
+		new_bar.size.x = 2.0
+		new_bar.position.x = bars_hit.size.x * clampf(hit_pos_ratio, 0.0, 1.0)
+		var is_missed := hit_pos_ratio < 0.0 or hit_pos_ratio > 1.0
+		if is_missed:
+			new_bar.modulate = Color(1.0, 0.5, 0.5)
+		var tw := (
+			create_tween()
+			. set_trans(Tween.TRANS_QUAD)
+			. set_ease(Tween.EASE_OUT)
+			. bind_node(new_bar)
+		)
+		tw.tween_property(new_bar, ^"modulate", Color(new_bar.modulate.r, new_bar.modulate.g, new_bar.modulate.b, 0.0), 1.0)
+		tw.tween_callback(new_bar.queue_free)
+		var center_hit_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel
+		if abs(hit_diff_ms) < core.judgement_provider._get_timing_for_close_enough_to_center_ms():
+			center_hit_ind.visible = false
+		else:
+			var is_late := hit_diff_ms >= 0.0
+			center_hit_ind.visible = true
+			if is_missed:
+				center_hit_ind.text = "Late" if is_late else "Early"
+			else:
+				center_hit_ind.text = ("+" if is_late else "-") \
+					+ str(floorf(abs(hit_diff_ms))) + "ms"
+			if is_missed:
+				center_hit_ind.modulate = Color(1.0, 0.5, 0.5)
+			elif is_late:
+				center_hit_ind.modulate = Color(1.0, 0.75, 1.0)
+			else:
+				center_hit_ind.modulate = Color(0.75, 1.0, 1.0)
+		
+		# FIXME: AD-HOC?
 		scores_history.push_back(hit_diff_ms)
+		
+		var center_chain_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/ChainInd/ChainLabel
+		var center_chain_hea: Label = $MainPanel/HitCenterStat/VBoxContainer/ChainHeader/Label
 		if grade_data.should_keep_chain:
 			chain_num += 1
 		else:
 			chain_num = 0
+		if chain_num >= 5:
+			center_chain_ind.visible = true
+			center_chain_hea.visible = true
+			center_chain_ind.text = "%03d" % chain_num
+		else:
+			center_chain_ind.visible = false
+			center_chain_hea.visible = false
+		
 		var score_data := calculate_score_data()
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,
@@ -259,6 +333,7 @@ func do_hit_feedback(
 			absf(round(score_data[1])),
 			absf(round(score_data[2])),
 		]
+		
 	else:
 		push_error("No lane id exists: ", lane)
 

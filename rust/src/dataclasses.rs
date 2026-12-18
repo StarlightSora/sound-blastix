@@ -198,6 +198,20 @@ impl JudgementProviderFromRs {
     pub fn get_timing_for_auto_miss_ms_default(&self) -> f64 {
         self.config.timing_for_auto_miss_ms
     }
+    #[func(virtual)]
+    /// The threshold for early/late warnings to be displayed on `GameplayVisual` skins,
+    /// if the skin decides to support displaying it.
+    ///
+    /// If the absolute value of the milisecond offset is greater than this,
+    /// then it should show an early or late warning (depending on sign).
+    /// Otherwise, it should not show an early/late warning.
+    pub fn get_timing_for_close_enough_to_center_ms(&self) -> f64 {
+        self.get_timing_for_close_enough_to_center_ms_default()
+    }
+    #[func]
+    pub fn get_timing_for_close_enough_to_center_ms_default(&self) -> f64 {
+        self.config.timing_for_close_enough_to_center_ms
+    }
 
     pub fn config(&self) -> &JudgementConfig {
         &self.config
@@ -209,6 +223,7 @@ impl JudgementProviderFromRs {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JudgementConfig {
+    pub timing_for_close_enough_to_center_ms: f64,
     pub timing_for_input_acceptance_ms: f64,
     pub timing_for_auto_miss_ms: f64,
     pub judgement_timings_ms: Vec<JudgementTimingEntry>,
@@ -217,6 +232,7 @@ pub struct JudgementConfig {
 impl Default for JudgementConfig {
     fn default() -> Self {
         Self {
+            timing_for_close_enough_to_center_ms: 17.0,
             timing_for_input_acceptance_ms: -500.0,
             timing_for_auto_miss_ms: 351.0,
             judgement_timings_ms: vec![JudgementTimingEntry::default()],

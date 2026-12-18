@@ -3,6 +3,9 @@ extends Node
 
 var core: GameplayCore  ## Must be set externally ASAP!
 
+func on_ready() -> void:
+	pass
+
 @warning_ignore("unused_parameter")
 ## (float) -> void
 func update_render(delta: float) -> void:

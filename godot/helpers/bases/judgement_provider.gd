@@ -26,3 +26,6 @@ func _get_timing_for_input_acceptance_ms() -> float:
 
 func _get_timing_for_auto_miss_ms() -> float:
 	return self.get_timing_for_auto_miss_ms_default()
+
+func _get_timing_for_close_enough_to_center_ms() -> float:
+	return self.get_timing_for_close_enough_to_center_ms_default()

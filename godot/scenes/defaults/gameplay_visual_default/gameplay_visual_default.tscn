@@ -31,6 +31,31 @@ lightmap_size_hint = Vector2i(6, 12)
 material = SubResource("StandardMaterial3D_wtmko")
 size = Vector2(0.8, 6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fkb6y"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_57dw6"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_nj2yq"]
+font_size = 6
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_81foc"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_poo45"]
+font_size = 12
+
+[sub_resource type="LabelSettings" id="LabelSettings_57dw6"]
+font_size = 24
+
+[sub_resource type="LabelSettings" id="LabelSettings_hjpjx"]
+line_spacing = -2.0
+font_size = 18
+
 [node name="GameplayVisual" unique_id=516183327 instance=ExtResource("1_fkkgj")]
 script = ExtResource("2_0wuof")
 
@@ -97,3 +122,229 @@ Chain 0
 Avg +42ms
 Stdev 42ms"
 horizontal_alignment = 2
+
+[node name="MainPanel" type="Control" parent="." index="8" unique_id=720730713]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ErrorBar" type="Control" parent="MainPanel" index="0" unique_id=843812660]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_right = 150.0
+offset_bottom = 40.0
+grow_horizontal = 2
+
+[node name="HitTemplate" type="Panel" parent="MainPanel/ErrorBar" index="0" unique_id=1222876476]
+visible = false
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 14.5
+offset_right = 1.0
+offset_bottom = 14.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fkb6y")
+
+[node name="PanelTemplate" type="Panel" parent="MainPanel/ErrorBar" index="1" unique_id=1120674422]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fkb6y")
+
+[node name="EBCanvas" type="CanvasGroup" parent="MainPanel/ErrorBar" index="2" unique_id=106298478]
+self_modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(150, 17.5)
+
+[node name="BarsHolder" type="Control" parent="MainPanel/ErrorBar/EBCanvas" index="0" unique_id=359486549]
+layout_mode = 3
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_right = 150.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelTemplate" type="Panel" parent="MainPanel/ErrorBar/EBCanvas/BarsHolder" index="0" unique_id=1017155509]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fkb6y")
+
+[node name="MiddleSeperator" type="Panel" parent="MainPanel/ErrorBar/EBCanvas" index="1" unique_id=2036569792]
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = -3.0
+offset_right = 1.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fkb6y")
+
+[node name="BarsHit" type="Control" parent="MainPanel/ErrorBar" index="3" unique_id=1857332790]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -5.5
+offset_bottom = 5.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Labels" type="Control" parent="MainPanel/ErrorBar" index="4" unique_id=1175884284]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -12.5
+offset_bottom = -2.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/ErrorBar/Labels" index="0" unique_id=934398892]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EarlyPanel" type="Panel" parent="MainPanel/ErrorBar/Labels/HBoxContainer" index="0" unique_id=253736783]
+modulate = Color(0.6666667, 1, 1, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_57dw6")
+
+[node name="Label" type="Label" parent="MainPanel/ErrorBar/Labels/HBoxContainer/EarlyPanel" index="0" unique_id=1902057985]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Early"
+label_settings = SubResource("LabelSettings_nj2yq")
+
+[node name="LatePanel" type="Panel" parent="MainPanel/ErrorBar/Labels/HBoxContainer" index="1" unique_id=433641409]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_57dw6")
+
+[node name="Label" type="Label" parent="MainPanel/ErrorBar/Labels/HBoxContainer/LatePanel" index="0" unique_id=753855107]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Late"
+label_settings = SubResource("LabelSettings_nj2yq")
+horizontal_alignment = 2
+
+[node name="HitCenterStat" type="Control" parent="MainPanel" index="1" unique_id=378720220]
+modulate = Color(1, 1, 1, 0.49803922)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -50.0
+offset_right = 75.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 175)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainPanel/HitCenterStat" index="0" unique_id=1208340597]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="ChainHeader" type="Panel" parent="MainPanel/HitCenterStat/VBoxContainer" index="0" unique_id=408603502]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
+
+[node name="Label" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/ChainHeader" index="0" unique_id=2031696837]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Chain"
+label_settings = SubResource("LabelSettings_poo45")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChainInd" type="Panel" parent="MainPanel/HitCenterStat/VBoxContainer" index="1" unique_id=1277701184]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
+
+[node name="ChainLabel" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/ChainInd" index="0" unique_id=1255499238]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "004"
+label_settings = SubResource("LabelSettings_57dw6")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HitInd" type="Panel" parent="MainPanel/HitCenterStat/VBoxContainer" index="2" unique_id=1905384799]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
+
+[node name="HitLabel" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/HitInd" index="0" unique_id=1910168265]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "+15ms"
+label_settings = SubResource("LabelSettings_hjpjx")
+horizontal_alignment = 1
+vertical_alignment = 1

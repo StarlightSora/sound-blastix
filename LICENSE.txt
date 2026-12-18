@@ -21,12 +21,19 @@ The `*` symbol indicates it will match any number of characters in its place; th
 
 All file extensions mentioned are case-insensitive; that is, both files `foo.BAR` and `foo.bar` would be matched by a clause mentioning `*.bar` files.
 
-If multiple clauses could apply to a file in Section 2,
+If multiple clauses could apply to a file in Section 3,
 the FIRST matching clause takes precedence.
 
 
-2. SCOPE
+2. THIRD PARTY LICENSES
 
+Third party licenses are included in `&licenses/thirdparty/` and files associated with them are licensed under their own terms, and thus, are NOT subject to Section 3.
+
+To help identify which files are from third party sources, there will be a `scope.txt` file to go with each third party license, with its content listing out all the files
+that fall under said third party license.
+
+
+3. SCOPE
 
 All files matching `*.ogg`, `*.mp3`, and `*.wav` directly or transitively under `&songs/test_pack/` are licensed under CC-BY-SA-4.0 (See `&licenses/LICENSE_CC_BY_SA_4.txt`).
 
@@ -37,7 +44,7 @@ All files matching `*.svg`, `*.kra`, `*.kra.gz`, `*.webp`, `*.ogg` directly or t
 All OTHER files not matched by any previous clause are licensed under GPL-3.0-or-later (See `&licenses/LICENSE_GPL_3.txt`).
 
 
-3. PRESERVATION OF LICENSE FILES
+4. PRESERVATION OF LICENSE FILES
 
 
 All files under `&licenses/` must be preserved for (re)distributions and derivatives,

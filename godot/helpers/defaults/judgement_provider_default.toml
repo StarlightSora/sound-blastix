@@ -1,3 +1,4 @@
+timing_for_close_enough_to_center_ms = 17.0
 timing_for_input_acceptance_ms = -351.0
 timing_for_auto_miss_ms = 267.0
 

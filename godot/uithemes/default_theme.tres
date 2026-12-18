@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://x0xhkckunfn1"]
+
+[ext_resource type="FontFile" uid="uid://cg0tdk36nxn8q" path="res://fonts/poppins/Poppins-Regular.ttf" id="1_pffve"]
+
+[resource]
+default_font = ExtResource("1_pffve")
