@@ -17,18 +17,6 @@ enum SlamDirection {
 	RIGHT,
 }
 
-# TODO: Where do we keep this?
-static var judgement_timings_ms: Array[Array] = [
-	[34.0, &"A"],  # S-CRIT 101%
-	[64.0, &"B"],  # CRIT 100%
-	[117.0, &"C"],  # NEAR 66%
-	[201.0, &"D"],  # FAR 33%
-	[351.0, &"E"],  # ERROR (BAD) 0%
-	[INF, &"F"],  # ERROR (MISS) 0%
-]
-static var timing_for_bad_ms: float = -351.0
-static var timing_for_miss_ms: float = 201.0
-
 @export var current_chart: GdChartData = null  ## Nullable
 @export var current_ch_pth: String = "" ## Can be an empty string
 
@@ -40,8 +28,9 @@ static var timing_for_miss_ms: float = 201.0
 @export var play_beat: float = 0.0  ## READ-ONLY
 @export var play_scroll: float = 0.0  ## READ-ONLY
 
-var current_slam_direction: SlamDirection = SlamDirection.NONE
+var judgement_provider: JudgementProvider ## Set externally
 
+var current_slam_direction: SlamDirection = SlamDirection.NONE
 var hit_history_data: Dictionary[StringName, Array] = {
 	&"a": [],
 	&"b": [],
@@ -60,16 +49,6 @@ var hit_history_ptrs: Dictionary[StringName, int] = {
 	&"lr": 0,
 	&"fm": 0,
 }
-
-
-static func diff_ms_to_hit_grade(diff_ms: float) -> StringName:
-	if diff_ms > timing_for_miss_ms:
-		return judgement_timings_ms[judgement_timings_ms.size() - 1][1]
-	var abs_diff_ms := absf(diff_ms)
-	for entry in judgement_timings_ms:
-		if abs_diff_ms <= entry[0]:
-			return entry[1]
-	return judgement_timings_ms[judgement_timings_ms.size() - 1][1]
 
 
 ## TODO
@@ -154,17 +133,17 @@ func try_judge(lane: StringName, state: InputState) -> void:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 0:
 				var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
-				if diff_time_ms < timing_for_bad_ms:
+				if diff_time_ms < judgement_provider._get_timing_for_input_acceptance_ms():
 					return
 				next_hit.was_hit_offset_ms = diff_time_ms
-				next_hit.was_let_go_offset_ms = -32767.0
+				next_hit.was_let_go_offset_ms = -JudgementProvider.get_invalid_timing_window()
 				next_hit.interacted_as = 2
 				next_hit.held_started = 1
 				note_judged.emit(lane, state, next_hit)
 				print(lane, ": ", str(round(diff_time_ms)), "dms (hold start)")
 		else:
 			var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
-			if diff_time_ms < timing_for_bad_ms:
+			if diff_time_ms < judgement_provider._get_timing_for_input_acceptance_ms():
 				return
 			next_hit.was_hit_offset_ms = diff_time_ms
 			next_hit.interacted_as = 2
@@ -184,21 +163,20 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	else:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 0:
-				# FIXME: Adding 0.001 is a dirty hack that will not play well once the judgement system becomes fully configurable!
-				next_hit.was_hit_offset_ms = absf(timing_for_bad_ms) + 0.001
+				next_hit.was_hit_offset_ms = JudgementProvider.get_invalid_timing_window()
 				next_hit.interacted_as = 1
 				next_hit.held_started = 1
 				note_judged.emit(lane, state, next_hit)
 				print(lane, ": Missed (hold start)")
 			else:
-				next_hit.was_let_go_offset_ms = absf(timing_for_bad_ms) + 0.001
+				next_hit.was_let_go_offset_ms = JudgementProvider.get_invalid_timing_window()
 				next_hit.interacted_as = 1
 				next_hit.held_started = 2
 				hit_history_ptrs[lane] += 1
 				note_judged.emit(lane, state, next_hit)
 				print(lane, ": Missed (hold end)")
 		else:
-			next_hit.was_hit_offset_ms = absf(timing_for_bad_ms) + 0.001
+			next_hit.was_hit_offset_ms = JudgementProvider.get_invalid_timing_window()
 			next_hit.interacted_as = 1
 			hit_history_ptrs[lane] += 1
 			note_judged.emit(lane, state, next_hit)
@@ -293,17 +271,17 @@ func _process(delta: float) -> void:
 			if next_hit.note_data.hold > 0.0:
 				if next_hit.held_started == 0:
 					var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
-					if diff_time_ms > timing_for_miss_ms:
+					if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 						try_judge(lane, InputState.NONE)
 				else:
 					var diff_time_ms: float = calculate_hit_diff_time_ms_up(next_hit.note_data.beat + next_hit.note_data.hold)
-					if diff_time_ms > timing_for_miss_ms:
+					if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 						try_judge(lane, InputState.NONE)
 			else:
 				match lane:
 					&"ll", &"lr":
 						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
-						if diff_time_ms > timing_for_miss_ms:
+						if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 							try_judge(lane, InputState.NONE)
 						elif diff_time_ms > 0.0:
 							if lane == &"ll" and current_slam_direction == SlamDirection.LEFT:
@@ -312,7 +290,7 @@ func _process(delta: float) -> void:
 								try_judge(lane, InputState.DOWN)
 					_:
 						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
-						if diff_time_ms > timing_for_miss_ms:
+						if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 							try_judge(lane, InputState.NONE)
 	_last_dt = delta
 

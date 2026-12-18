@@ -34,12 +34,10 @@ var chain_num: int = 0
 func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
+	var hit_grade_all_data := core.judgement_provider._get_all_hit_grade_data()
 	for entry in scores_history:
-		match GameplayCore.diff_ms_to_hit_grade(entry):
-			&"A": cur_score += 101.0
-			&"B": cur_score += 100.0
-			&"C": cur_score += 66.0
-			&"D": cur_score += 33.0
+		var hit_grade := core.judgement_provider._diff_ms_to_hit_grade(entry)
+		cur_score += hit_grade_all_data[hit_grade].accuracy_percent
 	var accuracy_avg := cur_score/max_score
 	
 	var timing_asc := scores_history.duplicate()
@@ -217,61 +215,32 @@ func do_hit_feedback(
 			hit_diff_ms = hit_data.was_let_go_offset_ms
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
-		hit_grade = GameplayCore.diff_ms_to_hit_grade(hit_diff_ms)
-		match hit_grade:
-			&"A":
+		hit_grade = core.judgement_provider._diff_ms_to_hit_grade(hit_diff_ms)
+		var grade_data: Dictionary[String, Variant] = core.judgement_provider._get_data_of_hit_grade(hit_grade)
+		if grade_data:
+			if grade_data.has("gradient_cpy"): # WIP
 				feedback_arr[2].visible = true
-				feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
-				)
-			&"B":
+				pass # TODO
+			else:
 				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 1.000, 0.700, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 0.700, 0.000), 0.5
-				)
-			&"C":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.700, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.700, 1.000, 0.000), 0.5
-				)
-			&"D":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(0.700, 1.000, 1.000, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(0.700, 1.000, 1.000, 0.000), 0.5
-				)
-			&"E":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
-				)
-			&"F":
-				feedback_arr[2].visible = false
-				feedback_obj.modulate = Color(1.000, 0.500, 0.500, 0.667)
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 0.500, 0.500, 0.000), 0.5
-				)
-			_:
-				feedback_arr[1].tween_property(
-					feedback_obj, ^"modulate", Color(1.000, 1.000, 1.000, 0.000), 0.5
-				)
-				push_error("Unknown hit_grade ", str(hit_grade))
-		match lane:
-			&"ll", &"lr":
-				match hit_grade:
-					&"A", &"B", &"C", &"D":
+			feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
+			feedback_arr[1].tween_property(
+				feedback_obj, ^"modulate", Color(grade_data.frontend_color, 0.0), 0.25
+			)
+			match lane:
+				&"ll", &"lr":
+					if grade_data.should_keep_chain:
 						slam_sfx_player.play()
-			_:
-				pass
+				_:
+					pass
+		else:
+			push_error("Unknown hit_grade ", str(hit_grade))
 		# FIXME: AD-HOC
 		scores_history.push_back(hit_diff_ms)
-		match hit_grade:
-			&"A", &"B", &"C", &"D": chain_num += 1
-			_: chain_num = 0
+		if grade_data.should_keep_chain:
+			chain_num += 1
+		else:
+			chain_num = 0
 		var score_data := calculate_score_data()
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,

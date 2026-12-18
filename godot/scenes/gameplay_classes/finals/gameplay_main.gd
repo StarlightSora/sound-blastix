@@ -6,6 +6,13 @@ var visual: GameplayVisual
 
 func _ready() -> void:
 	core = $GameplayCore
+	# Two-phase initialization sucks, but is necessary due to gdext's limitations with virtual functions
+	# We cannot have a virtual factory function as it is static and we will crash
+	# *.toml files are included in the non-resource file filter for export presets, so this should work even when exported
+	core.judgement_provider = JudgementProvider.new()
+	core.judgement_provider._write_toml_string(
+		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
+	)
 	visual = $GameplayVisual
 	visual.core = core
 
