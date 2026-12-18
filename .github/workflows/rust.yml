@@ -33,5 +33,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
       - shell: bash
         run: |
-          rustup update ${{ matrix.toolchain }} && rustup default ${{ matrix.toolchain }} && rustup component add clippy
-          chmod +x buildrs-ci.sh && ./buildrs-ci.sh
+          rustup update ${{ matrix.toolchain }}
+          rustup default ${{ matrix.toolchain }}
+          rustup component add clippy
+          cd rust
+          RUSTFLAGS="-D warnings"
+          cargo clippy --verbose -- -Dwarnings
+          cargo build --verbose --locked
+          cargo test --verbose --locked
