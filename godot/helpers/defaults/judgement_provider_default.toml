@@ -1,5 +1,5 @@
-timing_for_too_early_ms = -351.0
-timing_for_too_late_ms = 267.0
+timing_for_input_acceptance_ms = -500.0
+timing_for_auto_miss_ms = 267.0
 
 judgement_timings_ms = [
   [34.0, "S"],

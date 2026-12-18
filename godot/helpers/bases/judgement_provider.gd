@@ -5,7 +5,7 @@ extends JudgementProviderFromRs
 # leading underscore or it will not work properly
 
 ## This MUST be called right after the instance is created with `.new()`
-## or you will end up with an improperly initialized instance!!
+## or you will end up with an instance with placeholder/failsafe judgements!!
 func _write_toml_string(toml_string: String) -> bool:
 	return self.write_toml_string_default(toml_string)
 
@@ -21,8 +21,8 @@ func _get_data_of_hit_grade(hit_grade: StringName) -> Dictionary[String, Variant
 func _get_all_hit_grade_data() -> Dictionary[StringName, Dictionary]:
 	return self.get_all_hit_grade_data_default()
 
-func _get_timing_for_too_early_ms() -> float:
-	return self.get_timing_for_too_early_ms_default()
+func _get_timing_for_input_acceptance_ms() -> float:
+	return self.get_timing_for_input_acceptance_ms_default()
 
-func _get_timing_for_too_late_ms() -> float:
-	return self.get_timing_for_too_late_ms_default()
+func _get_timing_for_auto_miss_ms() -> float:
+	return self.get_timing_for_auto_miss_ms_default()

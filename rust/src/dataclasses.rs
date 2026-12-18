@@ -35,6 +35,11 @@ impl JudgementProviderFromRs {
     pub fn get_invalid_timing_window() -> f64 {
         Self::INVALID_TIMING_WINDOW
     }
+    #[func]
+    /// Final
+    pub fn is_invalid_timing_window(diff_ms: f64) -> bool {
+        diff_ms.abs() >= (Self::INVALID_TIMING_WINDOW - 1.0)
+    }
 
     #[func(virtual)]
     /// `StringName` identifiers supported by the standard:
@@ -43,6 +48,7 @@ impl JudgementProviderFromRs {
     /// Other identifiers are allowed, but not part of the standard.
     ///
     /// `&"E"` is reserved for "way too early", and `&"F"` is reserved for "way too late".
+    /// These two identifiers ***must*** be the second-to-last and last timing windows.
     ///
     /// Note that not *all* of the possible identifiers have to be returned
     /// (that is, some identifiers can be left unused).
@@ -76,8 +82,19 @@ impl JudgementProviderFromRs {
                 .judgement_grade_id
                 .to_string_name()
         };
-        if diff_ms > self.config.timing_for_too_late_ms {
+        if diff_ms > self.config.timing_for_auto_miss_ms {
+            // Way too late (standard F)
             return last_elem().to_string_name();
+        } else if diff_ms < -self.config.timing_for_auto_miss_ms {
+            // Way too early (standard E)
+            return self
+                .config
+                .judgement_timings_ms
+                // Get the standard E identifier (or fall back to F, if len() == 1)
+                .iter()
+                .rev()
+                .nth(1)
+                .map_or_else(last_elem, |entry| entry.judgement_grade_id.to_string_name());
         }
         let abs_diff_ms = f64::abs(diff_ms);
         for entry in self.config.judgement_timings_ms.iter() {
@@ -153,25 +170,30 @@ impl JudgementProviderFromRs {
     }
     #[func(virtual)]
     /// This is the threshold where an input gets accepted with the next note in the lane
-    /// is closer than this timing. This value should be bigger than the timing window for
-    /// the E judgement grade.
-    pub fn get_timing_for_too_early_ms(&self) -> f64 {
-        self.get_timing_for_too_early_ms_default()
+    /// is closer than this timing.
+    ///
+    /// The input acceptance threshold is a negative timing offset.
+    /// Its absolute value should exceed the largest finite judgement window,
+    /// allowing excessively early inputs to be registered as E before the input becomes a no-op.
+    pub fn get_timing_for_input_acceptance_ms(&self) -> f64 {
+        self.get_timing_for_input_acceptance_ms_default()
     }
     #[func]
-    pub fn get_timing_for_too_early_ms_default(&self) -> f64 {
-        self.config.timing_for_too_early_ms
+    pub fn get_timing_for_input_acceptance_ms_default(&self) -> f64 {
+        self.config.timing_for_input_acceptance_ms
     }
     #[func(virtual)]
-    /// This is the threshold where notes should automatically be registered as a miss
-    /// if the next note in the late is more behind than this timing. This value should
-    /// be equal to the timing window for the E judgement grade.
-    pub fn get_timing_for_too_late_ms(&self) -> f64 {
-        self.get_timing_for_too_late_ms_default()
+    /// This is the threshold where notes should automatically be registered as a F
+    /// if the next note in the lane is more behind than this timing,
+    /// or as an E if it was more ahead than this timing.
+    ///
+    /// This value should be equal to the timing window for the D judgement grade.
+    pub fn get_timing_for_auto_miss_ms(&self) -> f64 {
+        self.get_timing_for_auto_miss_ms_default()
     }
     #[func]
-    pub fn get_timing_for_too_late_ms_default(&self) -> f64 {
-        self.config.timing_for_too_late_ms
+    pub fn get_timing_for_auto_miss_ms_default(&self) -> f64 {
+        self.config.timing_for_auto_miss_ms
     }
 
     pub fn config(&self) -> &JudgementConfig {
@@ -184,16 +206,16 @@ impl JudgementProviderFromRs {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JudgementConfig {
-    pub timing_for_too_early_ms: f64,
-    pub timing_for_too_late_ms: f64,
+    pub timing_for_input_acceptance_ms: f64,
+    pub timing_for_auto_miss_ms: f64,
     pub judgement_timings_ms: Vec<JudgementTimingEntry>,
     pub judgement_grade_id_data: HashMap<String, JudgementGradeIdDataEntry>,
 }
 impl Default for JudgementConfig {
     fn default() -> Self {
         Self {
-            timing_for_too_early_ms: -500.0,
-            timing_for_too_late_ms: 351.0,
+            timing_for_input_acceptance_ms: -500.0,
+            timing_for_auto_miss_ms: 351.0,
             judgement_timings_ms: vec![JudgementTimingEntry::default()],
             judgement_grade_id_data: {
                 let mut hm = HashMap::new();
