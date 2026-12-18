@@ -152,6 +152,9 @@ impl JudgementProviderFromRs {
         self.config.judgement_grade_id_data.ref_into_godot()
     }
     #[func(virtual)]
+    /// This is the threshold where an input gets accepted with the next note in the lane
+    /// is closer than this timing. This value should be bigger than the timing window for
+    /// the E judgement grade.
     pub fn get_timing_for_too_early_ms(&self) -> f64 {
         self.get_timing_for_too_early_ms_default()
     }
@@ -160,6 +163,9 @@ impl JudgementProviderFromRs {
         self.config.timing_for_too_early_ms
     }
     #[func(virtual)]
+    /// This is the threshold where notes should automatically be registered as a miss
+    /// if the next note in the late is more behind than this timing. This value should
+    /// be equal to the timing window for the E judgement grade.
     pub fn get_timing_for_too_late_ms(&self) -> f64 {
         self.get_timing_for_too_late_ms_default()
     }
