@@ -34,9 +34,9 @@ var chain_num: int = 0
 func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
 	var cur_score := 0.0
-	var hit_grade_all_data := core.judgement_provider.get_all_hit_grade_data()
+	var hit_grade_all_data := core.judgement_provider._get_all_hit_grade_data()
 	for entry in scores_history:
-		var hit_grade := core.judgement_provider.diff_ms_to_hit_grade(entry)
+		var hit_grade := core.judgement_provider._diff_ms_to_hit_grade(entry)
 		cur_score += hit_grade_all_data[hit_grade].accuracy_percent
 	var accuracy_avg := cur_score/max_score
 	
@@ -215,8 +215,8 @@ func do_hit_feedback(
 			hit_diff_ms = hit_data.was_let_go_offset_ms
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
-		hit_grade = core.judgement_provider.diff_ms_to_hit_grade(hit_diff_ms)
-		var grade_data: Dictionary[String, Variant] = core.judgement_provider.get_data_of_hit_grade(hit_grade)
+		hit_grade = core.judgement_provider._diff_ms_to_hit_grade(hit_diff_ms)
+		var grade_data: Dictionary[String, Variant] = core.judgement_provider._get_data_of_hit_grade(hit_grade)
 		if grade_data:
 			if grade_data.has("gradient_cpy"): # WIP
 				feedback_arr[2].visible = true

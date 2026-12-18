@@ -55,7 +55,7 @@ impl JudgementProviderFromRs {
     /// Or these SDVX equivalents:
     ///
     /// `&"S"`, `&"A"`: Critical, `&"B"`, `&"C"`, `&"D"`: Near,
-    /// `&"E"`: Miss (too early), `&"F"`: Miss (too late)
+    /// `&"E"`: Error (too early), `&"F"`: Error (too late)
     ///
     /// # Panics
     ///
@@ -137,7 +137,7 @@ impl JudgementProviderFromRs {
             .judgement_grade_id_data
             .get(&hit_grade.to_string())
         {
-            Some(inner) => inner.into_godot(),
+            Some(inner) => inner.ref_into_godot(),
             None => Dictionary::new(),
         }
     }
@@ -176,12 +176,26 @@ impl JudgementProviderFromRs {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JudgementConfig {
     pub timing_for_too_early_ms: f64,
     pub timing_for_too_late_ms: f64,
     pub judgement_timings_ms: Vec<JudgementTimingEntry>,
     pub judgement_grade_id_data: HashMap<String, JudgementGradeIdDataEntry>,
+}
+impl Default for JudgementConfig {
+    fn default() -> Self {
+        Self {
+            timing_for_too_early_ms: -500.0,
+            timing_for_too_late_ms: 351.0,
+            judgement_timings_ms: vec![JudgementTimingEntry::default()],
+            judgement_grade_id_data: {
+                let mut hm = HashMap::new();
+                let _ = hm.insert("F".to_string(), JudgementGradeIdDataEntry::default());
+                hm
+            },
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -222,8 +236,16 @@ pub struct JudgementGradeIdDataEntry {
     pub should_keep_chain: bool,
 }
 impl JudgementGradeIdDataEntry {
-    pub fn into_godot(&self) -> Dictionary<GString, Variant> {
+    pub fn ref_into_godot(&self) -> Dictionary<GString, Variant> {
         dict! {
+            "frontend_ident" => self.frontend_ident.clone(),
+            "frontend_color" => Color::from_rgba8(self.frontend_color[0], self.frontend_color[1], self.frontend_color[2], 255),
+            "accuracy_percent" => self.accuracy_percent,
+            "should_keep_chain" => self.should_keep_chain,
+        }
+    }
+    pub fn ref_into_godot_vdict(&self) -> VarDictionary {
+        vdict! {
             "frontend_ident" => self.frontend_ident.clone(),
             "frontend_color" => Color::from_rgba8(self.frontend_color[0], self.frontend_color[1], self.frontend_color[2], 255),
             "accuracy_percent" => self.accuracy_percent,
@@ -255,12 +277,8 @@ impl AsDictionaryJudgementGradeIdDataEntry for HashMap<String, JudgementGradeIdD
     fn ref_into_godot(&self) -> Dictionary<StringName, VarDictionary> {
         let mut dict = Dictionary::new();
         for (key, entry) in self.iter() {
-            let gd_entry = entry.into_godot();
-            let mut new_dict = VarDictionary::new();
-            for (kk, vv) in gd_entry.iter_shared() {
-                let _ = new_dict.insert(&Variant::from(kk), &vv);
-            }
-            let _ = dict.insert(&key.to_string_name(), &new_dict);
+            let gd_entry = entry.ref_into_godot_vdict();
+            let _ = dict.insert(&key.to_string_name(), &gd_entry);
         }
         dict
     }
