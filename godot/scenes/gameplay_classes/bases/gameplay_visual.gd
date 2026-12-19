@@ -3,7 +3,7 @@ extends Node
 
 var core: GameplayCore  ## Must be set externally ASAP!
 
-func on_ready() -> void:
+func on_core_setup_finished() -> void:
 	pass
 
 @warning_ignore("unused_parameter")

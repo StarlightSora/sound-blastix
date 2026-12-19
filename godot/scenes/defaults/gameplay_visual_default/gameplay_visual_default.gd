@@ -30,6 +30,7 @@ const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
 var scores_history: Array[float] = []
 var chain_num: int = 0
+var worst_hit_diff: float = 0.0
 # FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
 func calculate_score_data() -> Array[float]:
 	var max_score := scores_history.size()*100.0
@@ -67,13 +68,21 @@ func calculate_score_data() -> Array[float]:
 	return [accuracy_avg, hit_diff_avg, hit_diff_stdev]
 
 
-func on_ready() -> void:
-	make_error_bars()
-
-func update_render(_delta: float) -> void:
+var dbg_acu_dt := 0.0
+var dbg_acu_frm := 0
+func update_dbg_info() -> void:
 	dbg_time.text = "Time: %.3f" % core.play_position \
 		+ "\nBeat: %.2f" % core.play_beat \
-		+ "\nScroll: %.3f" % core.play_scroll
+		+ "\nScroll: %.3f" % core.play_scroll \
+		+ "\nFPS: %.0f" % (dbg_acu_frm as float / dbg_acu_dt)
+
+func update_render(delta: float) -> void:
+	dbg_acu_dt += delta
+	dbg_acu_frm += 1
+	if dbg_acu_dt >= 0.05:
+		update_dbg_info()
+		dbg_acu_dt = 0.0
+		dbg_acu_frm = 0
 	while true:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():
@@ -274,6 +283,8 @@ func do_hit_feedback(
 		else:
 			push_error("Unknown hit_grade ", str(hit_grade))
 			return
+		if abs(hit_diff_ms) > worst_hit_diff:
+			worst_hit_diff = abs(hit_diff_ms)
 		var auto_miss_threshold := core.judgement_provider._get_timing_for_auto_miss_ms()
 		var bars_hit: Control = $MainPanel/ErrorBar/BarsHit
 		var new_bar: Panel = $MainPanel/ErrorBar/HitTemplate.duplicate()
@@ -365,7 +376,12 @@ func do_hit_feedback(
 		else:
 			center_chain_ind.visible = false
 			center_chain_hea.visible = false
-		
+		if worst_hit_diff >= core.judgement_provider._get_timing_for_auto_miss_ms():
+			center_chain_ind.modulate = Color(0.75, 0.75, 0.75)
+		else:
+			center_chain_ind.modulate = core.judgement_provider._get_data_of_hit_grade(
+				core.judgement_provider._diff_ms_to_hit_grade(worst_hit_diff)
+			).frontend_color
 		var score_data := calculate_score_data()
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,
@@ -433,7 +449,7 @@ func on_chart_pth_loaded(chart_pth: String) -> void:
 	$ChartMusic.stream = audio_stream
 
 
-func _ready() -> void:
+func on_core_setup_finished() -> void:
 	playfield_2d = $PlayFieldSubVP/PlayField2D
 	current_camera = $MainCamera
 	slam_sfx_player = $SlamSfx
@@ -494,5 +510,7 @@ func _ready() -> void:
 			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect/SubViewport/SCrit,
 		]
 	}
+	make_error_bars()
+	worst_hit_diff = 0.0
 	for entry: StringName in hit_feedback_nodes.keys():
 		do_hit_feedback(entry, GameplayCore.InputState.NONE, null)
