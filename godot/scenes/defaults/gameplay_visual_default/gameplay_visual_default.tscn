@@ -4,7 +4,11 @@
 [ext_resource type="Script" uid="uid://x6ywpv1d8c3h" path="res://scenes/defaults/gameplay_visual_default/gameplay_visual_default.gd" id="2_0wuof"]
 [ext_resource type="PackedScene" uid="uid://dv2hdl1ulagwq" path="res://scenes/defaults/gameplay_visual_default/play_field_2d.tscn" id="2_dqupi"]
 [ext_resource type="AudioStream" uid="uid://brhkqu7ebrua" path="res://scenes/defaults/gameplay_visual_default/laser_slam.ogg" id="5_je60w"]
-[ext_resource type="FontFile" uid="uid://ikes8tctxexn" path="res://fonts/inconsolata/Inconsolata-VariableFont_wdth,wght.ttf" id="5_nj2yq"]
+[ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="5_nj2yq"]
+[ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="6_h3o5i"]
+[ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="6_poo45"]
+[ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="7_hjpjx"]
+[ext_resource type="FontFile" uid="uid://cewgxaq587gi2" path="res://fonts/poppins/Poppins-MediumItalic.ttf" id="7_jo7f3"]
 
 [sub_resource type="Environment" id="Environment_je60w"]
 background_mode = 1
@@ -74,11 +78,48 @@ font_size = 24
 line_spacing = -2.0
 font_size = 18
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_h3o5i"]
-size = Vector2(128, 128)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nj2yq"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_81foc"]
-font_size = 10
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h3o5i"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 2
+
+[sub_resource type="ImageTexture" id="ImageTexture_poo45"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_7iity"]
+font = ExtResource("6_poo45")
+
+[sub_resource type="LabelSettings" id="LabelSettings_dleat"]
+font = ExtResource("7_hjpjx")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hjpjx"]
+bg_color = Color(1, 0.6666667, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+corner_detail = 4
+
+[sub_resource type="LabelSettings" id="LabelSettings_pxxf2"]
+font = ExtResource("6_h3o5i")
+font_size = 24
+
+[sub_resource type="LabelSettings" id="LabelSettings_ckdts"]
+font = ExtResource("7_jo7f3")
+font_size = 24
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u1o27"]
+
+[sub_resource type="FontVariation" id="FontVariation_2rmf6"]
+base_font = ExtResource("5_nj2yq")
+variation_embolden = 0.5
+
+[sub_resource type="LabelSettings" id="LabelSettings_2rmf6"]
+font = ExtResource("5_nj2yq")
 
 [node name="GameplayVisual" unique_id=516183327 instance=ExtResource("1_fkkgj")]
 script = ExtResource("2_0wuof")
@@ -160,6 +201,7 @@ offset_left = -125.0
 offset_right = 125.0
 offset_bottom = 40.0
 grow_horizontal = 2
+pivot_offset_ratio = Vector2(0.5, 0)
 
 [node name="HitBallInd" type="AspectRatioContainer" parent="MainPanel/ErrorBar" index="0" unique_id=1366839554]
 visible = false
@@ -363,6 +405,7 @@ offset_right = 75.0
 offset_bottom = 50.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
 offset_transform_enabled = true
 offset_transform_position = Vector2(0, 160)
 
@@ -382,7 +425,6 @@ size_flags_stretch_ratio = 0.3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
 
 [node name="Label" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/ChainHeader" index="0" unique_id=2031696837]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -401,14 +443,13 @@ size_flags_stretch_ratio = 0.5
 theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
 
 [node name="ChainLabel" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/ChainInd" index="0" unique_id=1255499238]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "004"
+text = "123"
 label_settings = SubResource("LabelSettings_57dw6")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -419,7 +460,6 @@ size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_81foc")
 
 [node name="HitLabel" type="Label" parent="MainPanel/HitCenterStat/VBoxContainer/HitInd" index="0" unique_id=1910168265]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -436,8 +476,9 @@ layout_mode = 1
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 174.0
-offset_bottom = 84.0
+offset_right = 304.0
+offset_bottom = 124.0
+scale = Vector2(0.9, 0.9)
 metadata/_edit_use_anchors_ = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MainPanel/TopLeftPanel" index="0" unique_id=883672491]
@@ -451,6 +492,7 @@ grow_vertical = 2
 [node name="ChartInfo" type="Panel" parent="MainPanel/TopLeftPanel/VBoxContainer" index="0" unique_id=1474466162]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_nj2yq")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo" index="0" unique_id=433514452]
 layout_mode = 1
@@ -460,15 +502,52 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="JacketIcon" type="AspectRatioContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer" index="0" unique_id=1584109431]
+[node name="JacketPanel" type="VBoxContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer" index="0" unique_id=729535617]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.4
+size_flags_stretch_ratio = 0.5
 
-[node name="TextureRect" type="TextureRect" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketIcon" index="0" unique_id=715815708]
+[node name="JacketIcon" type="AspectRatioContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel" index="0" unique_id=1584109431]
 layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_h3o5i")
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.5
+
+[node name="Panel" type="Panel" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon" index="0" unique_id=518304139]
+clip_children = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_h3o5i")
+
+[node name="TextureRect" type="TextureRect" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel" index="0" unique_id=715815708]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ImageTexture_poo45")
 expand_mode = 2
+
+[node name="DifficultyPanel" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel" index="1" unique_id=1707212434]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="DifficultyText" type="RichTextLabel" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/DifficultyPanel" index="0" unique_id=1736321613]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 12
+resource_access_flags = 7
+bbcode_enabled = true
+text = "[b]4.20[/b] [img=11]uid://dkiv6vagb02ls[/img]"
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
 
 [node name="ChartInfoSub" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer" index="1" unique_id=137657306]
 layout_mode = 2
@@ -496,16 +575,37 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 6
 size_flags_stretch_ratio = 0.5
-text = "Song name goes here asdf"
-label_settings = SubResource("LabelSettings_81foc")
+text = "Song Name Here"
+label_settings = SubResource("LabelSettings_7iity")
+vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="TBD" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="1" unique_id=1465079580]
+[node name="SongArtistHolder" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="1" unique_id=1915429446]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/TBD" index="0" unique_id=2124643927]
+[node name="SongArtistText" type="Label" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/SongArtistHolder" index="0" unique_id=1786387853]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 6
+size_flags_stretch_ratio = 0.5
+text = "Artist Name here"
+label_settings = SubResource("LabelSettings_dleat")
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="ExtraInfo" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="2" unique_id=1465079580]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo" index="0" unique_id=2124643927]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -514,11 +614,11 @@ grow_horizontal = 2
 grow_vertical = 2
 metadata/_edit_use_anchors_ = true
 
-[node name="BPM" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/TBD/HBoxContainer" index="0" unique_id=1483507744]
+[node name="BPM" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo/HBoxContainer" index="0" unique_id=1483507744]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BPMText" type="Label" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/TBD/HBoxContainer/BPM" index="0" unique_id=1308771789]
+[node name="BPMText" type="Label" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo/HBoxContainer/BPM" index="0" unique_id=1308771789]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -526,10 +626,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
-text = "BPM 123"
-label_settings = SubResource("LabelSettings_81foc")
+text = "123 BPM"
+vertical_alignment = 1
 
-[node name="ProgressHolder" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="2" unique_id=1239643127]
+[node name="ProgressHolder" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="3" unique_id=1239643127]
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -540,6 +640,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hjpjx")
 value = 50.0
 show_percentage = false
 metadata/_edit_use_anchors_ = true
@@ -552,25 +653,175 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "12:34 / 12:34"
-label_settings = SubResource("LabelSettings_81foc")
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
 
-[node name="ScorePanel" type="Panel" parent="MainPanel/TopLeftPanel/VBoxContainer" index="1" unique_id=1132497110]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.75
+[node name="TopRightPanel" type="Control" parent="MainPanel" index="3" unique_id=300969299]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -302.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 122.0
+grow_horizontal = 0
+scale = Vector2(0.9, 0.9)
+pivot_offset_ratio = Vector2(1, 0)
 
-[node name="ScoreCounter" type="RichTextLabel" parent="MainPanel/TopLeftPanel/VBoxContainer/ScorePanel" index="0" unique_id=2064985528]
+[node name="VBoxContainer" type="VBoxContainer" parent="MainPanel/TopRightPanel" index="0" unique_id=1229037396]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/normal_font_size = 32
+
+[node name="HeaderContainer" type="HBoxContainer" parent="MainPanel/TopRightPanel/VBoxContainer" index="0" unique_id=283506226]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="TitleHolder" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/HeaderContainer" index="0" unique_id=1271254168]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/HeaderContainer/TitleHolder" index="0" unique_id=1421219747]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Score"
+label_settings = SubResource("LabelSettings_pxxf2")
+vertical_alignment = 1
+
+[node name="GradeHolder" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/HeaderContainer" index="1" unique_id=1016502204]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GradeText" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/HeaderContainer/GradeHolder" index="0" unique_id=723326212]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "-"
+label_settings = SubResource("LabelSettings_ckdts")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ScorePanel" type="Panel" parent="MainPanel/TopRightPanel/VBoxContainer" index="1" unique_id=1132497110]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.75
+theme_override_styles/panel = SubResource("StyleBoxEmpty_u1o27")
+
+[node name="ScoreCounter" type="RichTextLabel" parent="MainPanel/TopRightPanel/VBoxContainer/ScorePanel" index="0" unique_id=2064985528]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/mono_font = SubResource("FontVariation_2rmf6")
+theme_override_font_sizes/normal_font_size = 60
 bbcode_enabled = true
-text = "[code]067[color=gray][font_size=28]676767[/font_size][/color][/code]"
+text = "[code]067[font_size=38],[color=eeaaff]676[/color],[color=eeaaff]767[/color][/font_size][/code]"
+fit_content = true
 scroll_active = false
 vertical_alignment = 1
+
+[node name="FooterContainer" type="HBoxContainer" parent="MainPanel/TopRightPanel/VBoxContainer" index="2" unique_id=246019546]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.25
+theme_override_constants/separation = 15
+
+[node name="MaxChain" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer" index="0" unique_id=1772853773]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain" index="0" unique_id=1256339950]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="Title" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain/HBoxContainer" index="0" unique_id=1475683451]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain/HBoxContainer/Title" index="0" unique_id=585732910]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Max Chain"
+
+[node name="Value" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain/HBoxContainer" index="1" unique_id=381573169]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="TextFg" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain/HBoxContainer/Value" index="0" unique_id=254731876]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2rmf6")
+horizontal_alignment = 2
+
+[node name="BForce" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer" index="1" unique_id=393049789]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce" index="0" unique_id=1820814066]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="Title" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer" index="0" unique_id=1183524065]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer/Title" index="0" unique_id=1547749436]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "bForce"
+
+[node name="Value" type="Control" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer" index="1" unique_id=2052035962]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TextFg" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer/Value" index="0" unique_id=665736163]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1.234"
+label_settings = SubResource("LabelSettings_2rmf6")
+horizontal_alignment = 2

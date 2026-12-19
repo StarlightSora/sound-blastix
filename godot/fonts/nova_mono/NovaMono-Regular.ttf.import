@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ikes8tctxexn"
-path="res://.godot/imported/Inconsolata-VariableFont_wdth,wght.ttf-631714d11ef8824f1754e4a75aa58545.fontdata"
+uid="uid://4n04w1pvkvqc"
+path="res://.godot/imported/NovaMono-Regular.ttf-f4b2049a6e99530cb2c5a24f471cb300.fontdata"
 
 [deps]
 
-source_file="res://fonts/inconsolata/Inconsolata-VariableFont_wdth,wght.ttf"
-dest_files=["res://.godot/imported/Inconsolata-VariableFont_wdth,wght.ttf-631714d11ef8824f1754e4a75aa58545.fontdata"]
+source_file="res://fonts/nova_mono/NovaMono-Regular.ttf"
+dest_files=["res://.godot/imported/NovaMono-Regular.ttf-f4b2049a6e99530cb2c5a24f471cb300.fontdata"]
 
 [params]
 

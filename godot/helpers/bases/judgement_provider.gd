@@ -29,3 +29,15 @@ func _get_timing_for_auto_miss_ms() -> float:
 
 func _get_timing_for_close_enough_to_center_ms() -> float:
 	return self.get_timing_for_close_enough_to_center_ms_default()
+
+## `acc_ratio` of 1 means 100% accuracy.
+## TODO: This should be moved to Rust.
+func _get_bforce_from_star_difficulty_and_accuracy(star_diff: float, acc_ratio: float) -> float:
+	return star_diff * acc_ratio * acc_ratio
+
+
+## TODO: This is a hack conversion for KSH/KSON difficulty format to our
+## Stars format. This should be derived via an algorithm from the chart data itself
+## when the time comes.
+static func get_star_difficulty_from_kson_difficulty(kson_difficulty: int) -> float:
+	return (kson_difficulty as float) * 0.3
