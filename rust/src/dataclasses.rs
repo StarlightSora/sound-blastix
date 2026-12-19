@@ -212,6 +212,71 @@ impl JudgementProviderFromRs {
     pub fn get_timing_for_close_enough_to_center_ms_default(&self) -> f64 {
         self.config.timing_for_close_enough_to_center_ms
     }
+    #[func(virtual)]
+    /// An array of accuracy grade letters, in descending order.
+    ///
+    /// For each entry, the accuracy must be no less than `required_accuracy` to be eligible.
+    ///
+    /// Each entry have the following fields:
+    ///
+    /// `required_accuracy`: `f64` -> `float`
+    ///
+    /// `letter_grade`: `String` -> `GString`
+    ///
+    /// `frontend_color`: `[u8; 3]` -> `Color`
+    pub fn get_accuracy_grade_letter_list(&self) -> Array<VarDictionary> {
+        self.get_accuracy_grade_letter_list_default()
+    }
+    #[func]
+    pub fn get_accuracy_grade_letter_list_default(&self) -> Array<VarDictionary> {
+        self.config.accuracy_letter_grade_data.ref_into_godot()
+    }
+    #[func(virtual)]
+    /// # Panics
+    ///
+    /// if `accuracy_letter_grade_data` has a length of 0.
+    pub fn get_accuracy_grade_entry_from_accuracy(
+        &self,
+        accuracy: f64,
+    ) -> Dictionary<GString, Variant> {
+        self.get_accuracy_grade_entry_from_accuracy_default(accuracy)
+    }
+    #[func]
+    /// # Panics
+    ///
+    /// if `accuracy_letter_grade_data` has a length of 0.
+    pub fn get_accuracy_grade_entry_from_accuracy_default(
+        &self,
+        accuracy: f64,
+    ) -> Dictionary<GString, Variant> {
+        for entry in self.config.accuracy_letter_grade_data.iter() {
+            if accuracy >= entry.required_accuracy {
+                return entry.ref_into_godot();
+            }
+        }
+        self.config
+            .accuracy_letter_grade_data
+            .last()
+            .expect("accuracy_letter_grade_data should be at least a length of 1")
+            .ref_into_godot()
+    }
+    #[func(virtual)]
+    /// `accuracy_ratio` of 1 means 100% accuracy. This value is *allowed* to be bigger than 1.
+    pub fn get_bforce_from_star_difficulty_and_accuracy(
+        &self,
+        star_difficulty: f64,
+        accuracy_ratio: f64,
+    ) -> f64 {
+        self.get_bforce_from_star_difficulty_and_accuracy_default(star_difficulty, accuracy_ratio)
+    }
+    #[func]
+    pub fn get_bforce_from_star_difficulty_and_accuracy_default(
+        &self,
+        star_difficulty: f64,
+        accuracy_ratio: f64,
+    ) -> f64 {
+        star_difficulty * accuracy_ratio * accuracy_ratio
+    }
 
     pub fn config(&self) -> &JudgementConfig {
         &self.config
@@ -228,6 +293,7 @@ pub struct JudgementConfig {
     pub timing_for_auto_miss_ms: f64,
     pub judgement_timings_ms: Vec<JudgementTimingEntry>,
     pub judgement_grade_id_data: HashMap<String, JudgementGradeIdDataEntry>,
+    pub accuracy_letter_grade_data: Vec<AccuracyLetterGradeEntry>,
 }
 impl Default for JudgementConfig {
     fn default() -> Self {
@@ -241,6 +307,7 @@ impl Default for JudgementConfig {
                 let _ = hm.insert("F".to_string(), JudgementGradeIdDataEntry::default());
                 hm
             },
+            accuracy_letter_grade_data: vec![AccuracyLetterGradeEntry::default()],
         }
     }
 }
@@ -328,5 +395,49 @@ impl AsDictionaryJudgementGradeIdDataEntry for HashMap<String, JudgementGradeIdD
             let _ = dict.insert(&key.to_string_name(), &gd_entry);
         }
         dict
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AccuracyLetterGradeEntry {
+    pub required_accuracy: f64,
+    pub letter_grade: String,
+    pub frontend_color: [u8; 3],
+}
+impl AccuracyLetterGradeEntry {
+    pub fn ref_into_godot(&self) -> Dictionary<GString, Variant> {
+        dict!(
+            "required_accuracy" => self.required_accuracy,
+            "letter_grade" => &self.letter_grade.to_gstring(),
+            "frontend_color" => Color::from_rgba8(self.frontend_color[0], self.frontend_color[1], self.frontend_color[2], 255),
+        )
+    }
+    pub fn ref_into_godot_vdict(&self) -> VarDictionary {
+        vdict!(
+            "required_accuracy" => self.required_accuracy,
+            "letter_grade" => &self.letter_grade.to_gstring(),
+            "frontend_color" => Color::from_rgba8(self.frontend_color[0], self.frontend_color[1], self.frontend_color[2], 255),
+        )
+    }
+}
+impl Default for AccuracyLetterGradeEntry {
+    fn default() -> Self {
+        Self {
+            required_accuracy: f64::NEG_INFINITY,
+            letter_grade: "NIL".to_string(),
+            frontend_color: [127, 0, 127],
+        }
+    }
+}
+pub trait AsVecAccuracyLetterGradeEntry {
+    fn ref_into_godot(&self) -> Array<VarDictionary>;
+}
+impl AsVecAccuracyLetterGradeEntry for Vec<AccuracyLetterGradeEntry> {
+    fn ref_into_godot(&self) -> Array<VarDictionary> {
+        let mut arr = Array::new();
+        for entry in self.iter() {
+            arr.push(&entry.ref_into_godot_vdict());
+        }
+        arr
     }
 }

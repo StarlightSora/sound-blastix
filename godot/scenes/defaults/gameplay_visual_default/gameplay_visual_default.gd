@@ -110,12 +110,17 @@ func update_chain_display() -> void:
 func update_score_display() -> void:
 	var score_data := calculate_score_data()
 	var trp_score_counter: RichTextLabel = $MainPanel/TopRightPanel/VBoxContainer/ScorePanel/ScoreCounter
+	var trp_grade_text: Label = $MainPanel/TopRightPanel/VBoxContainer/HeaderContainer/GradeHolder/GradeText
 	@warning_ignore("integer_division")
 	trp_score_counter.text = "[code]%03d[font_size=38],[color=eeaaff]%03d[/color],[color=eeaaff]%03d[/color][/font_size][/code]" % [
 		floorf(score_data[0] * 100.0) as int,
 		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000_000) / 1_000,
 		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000)
 	]
+	var acc_grade_data := core.judgement_provider._get_accuracy_grade_entry_from_accuracy(score_data[0] * 100.0)
+	trp_grade_text.text = acc_grade_data.letter_grade
+	trp_grade_text.modulate = acc_grade_data.frontend_color
+	
 
 func update_bforce(acc: float) -> void:
 	$MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer/Value/TextFg.text \
@@ -430,7 +435,6 @@ func do_hit_feedback(
 		update_bforce(score_data[0])
 		
 		# Debug crap
-		
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,
 			chain_num,

@@ -14,42 +14,133 @@ judgement_timings_ms = [
 
 [judgement_grade_id_data.S]
 frontend_ident = "S-CRITICAL"
-frontend_color = [255, 255, 255]
+frontend_color = [0xFF, 0xFF, 0xFF]
 accuracy_percent = 101.0
 should_keep_chain = true
 
 [judgement_grade_id_data.A]
 frontend_ident = "CRITICAL"
-frontend_color = [255, 255, 178]
+frontend_color = [0xFF, 0xFF, 0xB2]
 accuracy_percent = 100.0
 should_keep_chain = true
 
 [judgement_grade_id_data.B]
 frontend_ident = "HIT"
-frontend_color = [255, 178, 255]
+frontend_color = [0xFF, 0xB2, 0xFF]
 accuracy_percent = 75.0
 should_keep_chain = true
 
 [judgement_grade_id_data.C]
 frontend_ident = "NEAR"
-frontend_color = [178, 255, 255]
+frontend_color = [0xB2, 0xFF, 0xFF]
 accuracy_percent = 50.0
 should_keep_chain = true
 
 [judgement_grade_id_data.D]
 frontend_ident = "FAR"
-frontend_color = [255, 204, 153]
+frontend_color = [0xFF, 0xCC, 0x99]
 accuracy_percent = 25.0
 should_keep_chain = true
 
 [judgement_grade_id_data.E]
 frontend_ident = "ERROR"
-frontend_color = [255, 127, 127]
+frontend_color = [0xFF, 0x7F, 0x7F]
 accuracy_percent = 0.0
 should_keep_chain = false
 
 [judgement_grade_id_data.F]
 frontend_ident = "ERROR"
-frontend_color = [255, 127, 127]
+frontend_color = [0xFF, 0x7F, 0x7F]
 accuracy_percent = 0.0
 should_keep_chain = false
+
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 101.0
+letter_grade = "MAX"
+frontend_color = [0xFF, 0xFF, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 100.5
+letter_grade = "EX+"
+frontend_color = [0x66, 0x66, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 100.0
+letter_grade = "EX"
+frontend_color = [0x66, 0x66, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 99.0
+letter_grade = "S+"
+frontend_color = [0xC0, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 98.0
+letter_grade = "S"
+frontend_color = [0xC0, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 96.5
+letter_grade = "AA+"
+frontend_color = [0xDF, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 95.0
+letter_grade = "AA"
+frontend_color = [0xDF, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 92.25
+letter_grade = "A+"
+frontend_color = [0xF8, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 90.0
+letter_grade = "A"
+frontend_color = [0xF8, 0xAB, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 85.0
+letter_grade = "B+"
+frontend_color = [0xFF, 0xAB, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 80.0
+letter_grade = "B"
+frontend_color = [0xFF, 0xAB, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 75.0
+letter_grade = "C+"
+frontend_color = [0xFF, 0xED, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 70.0
+letter_grade = "C"
+frontend_color = [0xFF, 0xED, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 65.0
+letter_grade = "D+"
+frontend_color = [0xBF, 0xFF, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 60.0
+letter_grade = "D"
+frontend_color = [0xBF, 0xFF, 0xAB]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 55.0
+letter_grade = "E+"
+frontend_color = [0xAB, 0xC3, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 50.0
+letter_grade = "E"
+frontend_color = [0xAB, 0xC3, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = -inf
+letter_grade = "F"
+frontend_color = [0xAA, 0xAA, 0xAA]
