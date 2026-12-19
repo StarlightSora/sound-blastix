@@ -273,6 +273,7 @@ func do_hit_feedback(
 					pass
 		else:
 			push_error("Unknown hit_grade ", str(hit_grade))
+			return
 		var auto_miss_threshold := core.judgement_provider._get_timing_for_auto_miss_ms()
 		var bars_hit: Control = $MainPanel/ErrorBar/BarsHit
 		var new_bar: Panel = $MainPanel/ErrorBar/HitTemplate.duplicate()
@@ -313,6 +314,43 @@ func do_hit_feedback(
 		
 		# FIXME: AD-HOC?
 		scores_history.push_back(hit_diff_ms)
+		
+		var hit_history_bar: Control = $MainPanel/ErrorBar/HitHistory
+		var new_ball: AspectRatioContainer = $MainPanel/ErrorBar/HitBallInd.duplicate()
+		var bar_children_arr: Array = hit_history_bar.get_children()
+		const HISTORY_BAR_PADDING: float = 2.0
+		var history_bar_width := hit_history_bar.size.x
+		var history_bar_height := hit_history_bar.size.y
+		var most_left_ball_x := 0.0
+		for ball: Control in bar_children_arr:
+			var bpos := ball.position.x
+			if bpos < most_left_ball_x:
+				most_left_ball_x = bpos
+		new_ball.visible = true
+		hit_history_bar.add_child(new_ball)
+		new_ball.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		new_ball.set_deferred(&"size", Vector2(history_bar_height, history_bar_height))
+		new_ball.position.x = -(HISTORY_BAR_PADDING + history_bar_height) + most_left_ball_x
+		new_ball.set_meta(&"target_pos_x", -(HISTORY_BAR_PADDING + history_bar_height))
+		new_ball.modulate = grade_data.frontend_color
+		bar_children_arr.push_back(new_ball)
+		for ball: Control in bar_children_arr:
+			var target_x: float = ball.get_meta(&"target_pos_x", 0.0)
+			if target_x >= history_bar_width:
+				ball.queue_free()
+				continue
+			target_x += HISTORY_BAR_PADDING + history_bar_height
+			if ball.has_meta(&"tween_inst"):
+				ball.get_meta(&"tween_inst").kill()
+			var tw2 := (
+				create_tween()
+				. set_trans(Tween.TRANS_CIRC)
+				. set_ease(Tween.EASE_IN_OUT)
+				. bind_node(ball)
+			)
+			tw2.tween_property(ball, ^"position", Vector2(target_x, 0.0), 0.1)
+			ball.set_meta(&"tween_inst", tw2)
+			ball.set_meta(&"target_pos_x", target_x)
 		
 		var center_chain_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/ChainInd/ChainLabel
 		var center_chain_hea: Label = $MainPanel/HitCenterStat/VBoxContainer/ChainHeader/Label
