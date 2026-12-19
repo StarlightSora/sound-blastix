@@ -303,7 +303,7 @@ func do_hit_feedback(
 				center_hit_ind.text = "Late" if is_late else "Early"
 			else:
 				center_hit_ind.text = ("+" if is_late else "-") \
-					+ str(floorf(abs(hit_diff_ms))) + "ms"
+					+ str(roundf(abs(hit_diff_ms)) as int) + "ms"
 			if is_missed:
 				center_hit_ind.modulate = Color(1.0, 0.5, 0.5)
 			elif is_late:
