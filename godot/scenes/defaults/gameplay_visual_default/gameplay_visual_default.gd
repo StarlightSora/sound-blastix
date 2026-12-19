@@ -391,6 +391,12 @@ func do_hit_feedback(
 			absf(round(score_data[2])),
 		]
 		
+		var tlp_score_counter: RichTextLabel = $MainPanel/TopLeftPanel/VBoxContainer/ScorePanel/ScoreCounter
+		tlp_score_counter.text = "[code]%03d[color=gray][font_size=20]%06d[/font_size][/color][/code]" % [
+			floorf(score_data[0] * 100.0) as int,
+			floorf(score_data[0] * 100.0 * 1000000.0) as int % 1000000
+		]
+		
 	else:
 		push_error("No lane id exists: ", lane)
 

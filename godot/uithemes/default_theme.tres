@@ -1,6 +1,19 @@
 [gd_resource type="Theme" format=3 uid="uid://x0xhkckunfn1"]
 
+[ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="1_2txvu"]
 [ext_resource type="FontFile" uid="uid://cg0tdk36nxn8q" path="res://fonts/poppins/Poppins-Regular.ttf" id="1_pffve"]
+[ext_resource type="FontFile" uid="uid://ikes8tctxexn" path="res://fonts/inconsolata/Inconsolata-VariableFont_wdth,wght.ttf" id="1_t81mo"]
+[ext_resource type="FontFile" uid="uid://b2ayfy2jo3wb5" path="res://fonts/poppins/Poppins-BoldItalic.ttf" id="2_pxxf2"]
+[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="3_7iity"]
 
 [resource]
 default_font = ExtResource("1_pffve")
+BoxContainer/constants/separation = 2
+MarginContainer/constants/margin_bottom = 4
+MarginContainer/constants/margin_left = 4
+MarginContainer/constants/margin_right = 4
+MarginContainer/constants/margin_top = 4
+RichTextLabel/fonts/bold_font = ExtResource("1_2txvu")
+RichTextLabel/fonts/bold_italics_font = ExtResource("2_pxxf2")
+RichTextLabel/fonts/italics_font = ExtResource("3_7iity")
+RichTextLabel/fonts/mono_font = ExtResource("1_t81mo")
