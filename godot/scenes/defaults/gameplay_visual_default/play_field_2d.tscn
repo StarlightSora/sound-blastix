@@ -3,7 +3,7 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wygtg"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_wygtg"]
-viewport_path = NodePath("Control/Lanes_Visual/BT_D/HitRect/SubViewport")
+viewport_path = NodePath("Control/Lanes_Visual/SL_R/HitRect/SubViewport")
 
 [sub_resource type="Gradient" id="Gradient_11hna"]
 offsets = PackedFloat32Array(0, 0.2, 1)

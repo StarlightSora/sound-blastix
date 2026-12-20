@@ -321,6 +321,7 @@ func do_hit_feedback(
 		var feedback_obj: TextureRect = feedback_arr[0]
 		if not hit_data:
 			feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.000)
+			feedback_arr[2].visible = false
 			return
 		if feedback_arr[1]:
 			feedback_arr[1].kill()

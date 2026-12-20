@@ -66,6 +66,10 @@ func draw_graph() -> void:
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends/DurationLabel.text \
 		= "%01d:%02d" % duration_min_sec
 	var hit_template: Panel = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/HitTemplate
+	var total_valid_hits: int = 0
+	var buckets: Array[int] = []
+	const BUCKET_LENGTH = 96
+	buckets.resize(BUCKET_LENGTH)
 	for entry in notes_hit_history:
 		var hit_grade_id := judgement_provider._diff_ms_to_hit_grade(entry.diff)
 		var hit_grade_data := grade_data[hit_grade_id]
@@ -77,6 +81,24 @@ func draw_graph() -> void:
 			hit_nodes_size.x * clampf(entry.orig_time / chart_data.header.duration_s, 0.0, 1.0),
 			hit_nodes_size.y * clampf(0.5 + entry.diff / auto_miss_ms / 2.0, 0.0, 1.0)
 		) - hit_template.size / 2.0
+		var dhit_ratio: float = clampf(entry.diff / auto_miss_ms / 2.0 + 0.5, 0.0, 1.0)
+		if dhit_ratio != 0 and dhit_ratio != 1:
+			buckets[(dhit_ratio * BUCKET_LENGTH) as int] += 1
+			total_valid_hits += 1
+	var dhit_line := Line2D.new()
+	dhit_line.width = 1
+	dhit_line.modulate = Color(1.0, 1.0, 0.5)
+	#dhit_line.joint_mode = Line2D.LINE_JOINT_ROUND
+	legends_inst.add_child(dhit_line)
+	dhit_line.add_point(Vector2(0.0, 0.0))
+	for i in range(BUCKET_LENGTH):
+		var entry := buckets[i]
+		dhit_line.add_point(
+			Vector2(
+				pow((entry as float) / (total_valid_hits as float), 0.5) * legends_size.x,
+				((i as float) + 0.5) / ((BUCKET_LENGTH + 1) as float) * legends_size.y),
+			)
+	dhit_line.add_point(Vector2(0.0, legends_size.y))
 
 func populate_hit_breakdown() -> void:
 	var entry_template: Control = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate
@@ -168,12 +190,5 @@ func populate_jacket_side() -> void:
 	else:
 		$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
 
-## TEST CODE
 func _ready() -> void:
-#	notes_hit_history = []
-#	chart_data = GdChartData.from_cfg_path(GamePathHelper.get_abs_game_directory().path_join("/songs/asdf/EXH.sbc"))
-#	judgement_provider = JudgementProvider.new()
-#	judgement_provider._write_toml_string(
-#		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
-#	)
 	call_deferred("then_boot")
