@@ -584,3 +584,4 @@ func on_core_setup_finished() -> void:
 		do_hit_feedback(entry, GameplayCore.InputState.NONE, null)
 	update_chain_display()
 	update_score_display()
+	$MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel.text = ""

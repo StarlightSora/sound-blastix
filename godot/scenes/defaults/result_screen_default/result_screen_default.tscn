@@ -7,6 +7,7 @@
 [ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="3_5tgqu"]
 [ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="4_5tgqu"]
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="5_0353d"]
+[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="8_6v8l4"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0353d"]
 texture = ExtResource("2_85ghb")
@@ -56,6 +57,10 @@ corner_detail = 2
 
 [sub_resource type="LabelSettings" id="LabelSettings_j6xsa"]
 font_size = 7
+
+[sub_resource type="LabelSettings" id="LabelSettings_6v8l4"]
+font = ExtResource("8_6v8l4")
+font_size = 12
 
 [node name="ResultScreen" unique_id=1157048150 instance=ExtResource("1_i8a5p")]
 script = ExtResource("2_j6xsa")
@@ -410,20 +415,22 @@ maximum_font_size = 24
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value" index="0" unique_id=583441984]
+[node name="VText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value" index="0" unique_id=1567893571]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "1234"
-label_settings = SubResource("LabelSettings_2hopy")
+theme_override_fonts/normal_font = ExtResource("5_0353d")
+bbcode_enabled = true
+text = "1234 ([color=ffaaff][b]UC[/b][/color])"
 horizontal_alignment = 2
 vertical_alignment = 1
 resize_font_to_fit = true
 minimum_font_size = 8
 maximum_font_size = 24
+metadata/_edit_use_anchors_ = true
 
 [node name="BForce" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer" index="3" unique_id=1498327856]
 layout_mode = 2
@@ -1015,3 +1022,23 @@ vertical_alignment = 1
 resize_font_to_fit = true
 minimum_font_size = 8
 maximum_font_size = 24
+
+[node name="ReturnTooltip" type="Label" parent="MainUi" index="2" unique_id=199211779]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -307.0
+offset_top = -25.0
+offset_right = -4.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset_ratio = Vector2(1, 1)
+text = "Press [ENTER] to return to song select!"
+label_settings = SubResource("LabelSettings_6v8l4")
+horizontal_alignment = 2
+vertical_alignment = 2
+metadata/_edit_use_anchors_ = true

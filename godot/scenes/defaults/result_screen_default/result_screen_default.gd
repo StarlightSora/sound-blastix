@@ -1,7 +1,9 @@
 extends ResultScreen
 
 var star_difficulty: float = 0.0
+var ultimate_chain: int = 0
 var max_chain: int = 0
+var worst_hit_diff: float = 0.0
 
 func then_boot() -> void:
 	star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(chart_data.header.difficulty_rating)
@@ -72,7 +74,7 @@ func draw_graph() -> void:
 		var hit_grade_data := grade_data[hit_grade_id]
 		var hit_clo: Panel = hit_template.duplicate()
 		hit_clo.visible = true
-		hit_clo.modulate = Color(hit_grade_data.frontend_color, 0.5)
+		hit_clo.modulate = Color(hit_grade_data.frontend_color, 1.0 / 3.0)
 		hit_nodes_inst.add_child(hit_clo)
 		hit_clo.position = Vector2(
 			hit_nodes_size.x * clampf(entry.orig_time / chart_data.header.duration_s, 0.0, 1.0),
@@ -126,8 +128,11 @@ func populate_hit_breakdown() -> void:
 			current_chain += 1
 		else:
 			current_chain = 0
+		ultimate_chain += 1
 		if current_chain > max_chain:
-			max_chain = current_chain 
+			max_chain = current_chain
+		if abs(entry.diff) > worst_hit_diff:
+			worst_hit_diff = abs(entry.diff)
 		if hit_grade_id == &"F":
 			hit_grade_id = &"E"
 		hit_grades_acu[hit_grade_id] += 1
@@ -141,7 +146,9 @@ func populate_end_stats() -> void:
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName/Value/VText.text = "Anonymous"
 	# WIP
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Value/VText.text = "NoFail"
-	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value/VText.text = "%04d" % max_chain
+	var worst_grade_data_col: Color = judgement_provider._get_data_of_hit_grade(judgement_provider._diff_ms_to_hit_grade(worst_hit_diff)).frontend_color
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value/VText.text \
+		= ("%04d" % max_chain) + ((" ([color=%s][b]UC[/b][/color])") % [worst_grade_data_col.to_html(false)] if ultimate_chain == max_chain else "")
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce/Value/VText.text \
 		= "%.3f" % judgement_provider._get_bforce_from_star_difficulty_and_accuracy(
 			star_difficulty,
@@ -197,3 +204,9 @@ func populate_jacket_side() -> void:
 
 func _ready() -> void:
 	call_deferred("then_boot")
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if event.is_action_pressed(&"bt_ok"):
+			# TODO: Do we need to do some staging logic when we go to the song selector?
+			get_tree().change_scene_to_file("uid://32y2j4p1hqwr")

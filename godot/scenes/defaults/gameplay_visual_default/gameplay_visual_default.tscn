@@ -114,7 +114,7 @@ variation_embolden = 1.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_ckdts"]
 font = SubResource("FontVariation_86eq7")
-font_size = 24
+font_size = 42
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u1o27"]
 
@@ -708,11 +708,13 @@ size_flags_horizontal = 3
 
 [node name="GradeText" type="Label" parent="MainPanel/TopRightPanel/VBoxContainer/HeaderContainer/GradeHolder" index="0" unique_id=723326212]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_left = -5.0
+offset_top = -3.0
+offset_right = -5.0
+offset_bottom = 44.0
 grow_horizontal = 2
-grow_vertical = 2
 text = "MAX"
 label_settings = SubResource("LabelSettings_ckdts")
 horizontal_alignment = 2

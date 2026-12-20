@@ -57,6 +57,11 @@ should_keep_chain = false
 
 [[accuracy_letter_grade_data]]
 required_accuracy = 101.0
+letter_grade = "MAX+"
+frontend_color = [0xFF, 0xFF, 0xFF]
+
+[[accuracy_letter_grade_data]]
+required_accuracy = 100.95
 letter_grade = "MAX"
 frontend_color = [0xFF, 0xFF, 0xFF]
 
