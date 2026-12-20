@@ -4,9 +4,9 @@
 
 A Sound Voltex-like open source rhythm game, simplified for better accessibility especially for PC players
 
-One-way compatibility from K-Shoot Mania / Unnamed SDVX Clone chart files (`.ksh`) for easier adoption
+One-way compatibility from K-Shoot Mania / Unnamed SDVX Clone chart files (`.ksh`/`.kson`) for easier adoption
 
-Fully customizable UI skins, with a minimalistic default skin
+Fully customizable UI skins, with a minimalistic but useful default skin
 
 Judgement system can be tuned as desired, with SDVX-like defaults (score data store offsets, so numerical scores can change depending on how the Judgement system is configured)
 
@@ -42,9 +42,8 @@ Then press `Export Project...` and save.
 - gameplay_main: Holds gameplay_core and gameplay_visual, relays signals from core to visual as needed
   - gameplay_core: Core gameplay logic, hitreg and chart data handling; shouldn't be overridden
   - gameplay_visual: Can be overridden with inhereted scenes (the built-in gameplay_visual_default does this); rendering of charts and user input feedback etc
-- song_select_main: TBD
-  - song_select_core: TBD
-  - song_select_visual: TBD
+- menu_scene: Song select (Description WIP)
+- result_screen: (Description WIP)
 
 `rust`
 
@@ -53,11 +52,13 @@ Then press `Export Project...` and save.
 - chart_helpers: Helper functions for chart handling, mainly to translate between beats and seconds
 - game_path: Helper to resolve game executable path and fetching charts
 - ksh_kson_translation: One-way translation layer from `.ksh`/`.kson` charts
+- dataclasses: Dataclasses, currently only has JudgementProvider
 
 `songs`
 
 - `*.sbc` files (chart files): Chart data, respecting the TOML 1.0 specifications
 - `*.ogg`, `*.mp3`, `*.wav` files (audio files): Songs associated with a chart
+- `*.webp`, `*.png`, `*.jpg`, `*.bmp` files (image files): Jackets associated with a chart
 - Directories can recurse as much as desired
 - Audio files are recommended to be under the same directory as the associated chart file, although not strictly necessary
 
@@ -97,7 +98,11 @@ Gameplay
   - [ ] Misc (scroll speed change requests etc)
 
 Song Selection / Menu
-- TBD
+- [ ] Basic functionality \[IN PROGRESS\]
+  - [x] Select and play chart
+  - [ ] Search
+  - [ ] Sort by
+  - [ ] Change user config
 
 Configuration
 
