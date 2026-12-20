@@ -254,7 +254,7 @@ func _ready() -> void:
 	# Also move max FPS to a config
 	timing_offset_inst = TimingOffsets.blank()
 	timing_offset_inst.global_input_offset_ms_down = 16.0
-	timing_offset_inst.global_input_offset_ms_up = 0.0
+	timing_offset_inst.global_input_offset_ms_up = -16.0
 	key_press.connect(on_key_press)
 
 	load_chart.call_deferred(current_level_path) 

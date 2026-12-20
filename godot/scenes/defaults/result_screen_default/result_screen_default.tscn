@@ -52,17 +52,7 @@ corner_radius_bottom_right = 32
 corner_radius_bottom_left = 32
 corner_detail = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j6xsa"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j6xsa"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_j6xsa"]
 font_size = 7
@@ -110,11 +100,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 10
 
 [node name="JacketPanel" type="VBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer" index="0" unique_id=623515325]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.5
+size_flags_stretch_ratio = 0.42
 
 [node name="JacketIcon" type="AspectRatioContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="0" unique_id=1261115590]
 layout_mode = 2
@@ -841,7 +832,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-metadata/_edit_use_anchors_ = true
 
 [node name="Panel" type="Panel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/GraphBg" index="0" unique_id=1776918401]
 layout_mode = 1
@@ -850,7 +840,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_j6xsa")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_j6xsa")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox" index="1" unique_id=331272164]
 layout_mode = 1
@@ -870,20 +860,7 @@ size_flags_stretch_ratio = 2.5
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DurationLabel" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends" index="0" unique_id=548884704]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -23.0
-offset_right = 40.0
-grow_vertical = 0
-pivot_offset_ratio = Vector2(0, 1)
-text = "3:14"
-vertical_alignment = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="DiffLabel" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends" index="1" unique_id=927877406]
+[node name="DiffLabel" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends" index="0" unique_id=927877406]
 visible = false
 layout_mode = 1
 anchors_preset = 6
@@ -906,3 +883,135 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.15
+theme_override_constants/separation = 10
+
+[node name="DurationT" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox" index="0" unique_id=2131377798]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.75
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/DurationT" index="0" unique_id=1094336339]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/DurationT/Key" index="0" unique_id=21090656]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Duration"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/DurationT" index="1" unique_id=1749451127]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/DurationT/Value" index="0" unique_id=1582381098]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "3:14"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="AvgHit" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox" index="1" unique_id=227636986]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/AvgHit" index="0" unique_id=706718206]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/AvgHit/Key" index="0" unique_id=1602325313]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Average"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/AvgHit" index="1" unique_id=1827209176]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/AvgHit/Value" index="0" unique_id=1300478688]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "+123ms"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="StDevHit" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox" index="2" unique_id=56414521]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/StDevHit" index="0" unique_id=950981094]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/StDevHit/Key" index="0" unique_id=1914788845]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "St. Dev."
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/StDevHit" index="1" unique_id=56564173]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/StDevHit/Value" index="0" unique_id=488744329]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "123ms"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24

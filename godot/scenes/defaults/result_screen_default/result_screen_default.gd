@@ -62,9 +62,6 @@ func draw_graph() -> void:
 					legends_size.x - diff_label_base.size.x,
 					legends_size.y * (0.5 + ofs*i) - (diff_label_base.size.y if i > 0 else 0.0)
 				)
-	var duration_min_sec := float_sec_to_min_and_sec(chart_data.header.duration_s)
-	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends/DurationLabel.text \
-		= "%01d:%02d" % duration_min_sec
 	var hit_template: Panel = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/HitTemplate
 	var total_valid_hits: int = 0
 	var buckets: Array[int] = []
@@ -160,6 +157,14 @@ func populate_end_stats() -> void:
 	var acc_grade_data := judgement_provider._get_accuracy_grade_entry_from_accuracy(score_data[0] * 100.0)
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel/GradeText.text = acc_grade_data.letter_grade
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel/GradeText.modulate = acc_grade_data.frontend_color
+	
+	var duration_min_sec := float_sec_to_min_and_sec(chart_data.header.duration_s)
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/DurationT/Value/VText.text \
+		= "%01d:%02d" % duration_min_sec
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/AvgHit/Value/VText.text \
+		= ("+" if score_data[1] > 0.0 else "-") + str(roundf(absf(score_data[1])) as int) + "ms"
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/FooterBox/StDevHit/Value/VText.text \
+		= str(roundf(score_data[2]) as int) + "ms"
 
 func populate_jacket_side() -> void:
 	var min_bpm: float = INF
@@ -173,14 +178,14 @@ func populate_jacket_side() -> void:
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
 		= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
-		= "[b]%s[/b]" % chart_data.header.audio_title_original # TODO: use _locale
+		= "[color=ffaaff][b]%s[/b][/color]" % chart_data.header.audio_title_original # TODO: use _locale
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongArtistPanel/SongArtistText.text \
 		= "[color=ffaaff][b]Artist[/b][/color] %s" % chart_data.header.audio_artist
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/ChartAuthorPanel/ChartAuthorText.text \
 		= "[color=ffaaff][b]Effected By[/b][/color] %s" % chart_data.header.effect_author
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongBpmPanel/SongBpmText.text \
 		= "[color=ffaaff][b]BPM[/b][/color] %s" % \
-		(str(min_bpm as int) if min_bpm == max_bpm else (str(min_bpm as int) + "~" + str(max_bpm as int))) + " BPM"
+		(str(min_bpm as int) if min_bpm == max_bpm else (str(min_bpm as int) + "~" + str(max_bpm as int)))
 	var jacket_filename := chart_data.header.jacket_path
 	var jacket_pth := chart_pth.get_base_dir().path_join(jacket_filename)
 	if FileAccess.file_exists(jacket_pth):
