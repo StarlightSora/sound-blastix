@@ -373,9 +373,9 @@ pub struct Chart {
     pub body: Body,
     pub footer: Footer,
 }
-impl TryFrom<&str> for Chart {
-    type Error = toml::de::Error;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for Chart {
+    type Err = toml::de::Error;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         toml::from_str(value)
     }
 }

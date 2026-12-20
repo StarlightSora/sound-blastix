@@ -15,6 +15,7 @@ func _ready() -> void:
 	)
 	visual = $GameplayVisual
 	visual.core = core
+	visual.on_core_setup_finished()
 
 	core.key_press.connect(
 		func(lane: StringName, state: GameplayCore.InputState) -> void:

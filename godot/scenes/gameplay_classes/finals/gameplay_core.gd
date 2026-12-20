@@ -250,11 +250,13 @@ func inc_play_position_s(dt: float) -> void:
 func _ready() -> void:
 	var current_level_path := GameManagerAutoload.get_level_path() as String
 
+	# FIXME: stop hardcoding this and move this to a config
+	# Also move max FPS to a config
 	timing_offset_inst = TimingOffsets.blank()
-	timing_offset_inst.global_input_offset_ms_down = -17.0
-	timing_offset_inst.global_input_offset_ms_up = -38.0
+	timing_offset_inst.global_input_offset_ms_down = 16.0
+	timing_offset_inst.global_input_offset_ms_up = -16.0
 	key_press.connect(on_key_press)
-	# FIXME: Needs to be dynamically loaded eventually
+
 	load_chart.call_deferred(current_level_path) 
 
 

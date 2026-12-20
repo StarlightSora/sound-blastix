@@ -14,7 +14,9 @@ use crate::ksh_kson_translation::KshKsonTranslator;
 const SONG_DIR: &str = "songs";
 const MIGRATE_DIR: &str = "migrate";
 const SONGS_LOOK_FOR_EXT: [&str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
-const MIGRATE_LOOK_FOR_EXT: [&str; 5] = [".ksh", ".kson", ".ogg", ".mp3", ".wav"];
+const MIGRATE_LOOK_FOR_EXT: [&str; 9] = [
+    ".ksh", ".kson", ".ogg", ".mp3", ".wav", ".png", ".jpg", ".webp", ".bmp",
+];
 
 enum DirAccessFailure {
     MkdirFailure,

@@ -1,0 +1,39 @@
+[gd_resource type="Theme" format=3 uid="uid://x0xhkckunfn1"]
+
+[ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="1_2txvu"]
+[ext_resource type="FontFile" uid="uid://cg0tdk36nxn8q" path="res://fonts/poppins/Poppins-Regular.ttf" id="1_pffve"]
+[ext_resource type="FontFile" uid="uid://b2ayfy2jo3wb5" path="res://fonts/poppins/Poppins-BoldItalic.ttf" id="2_pxxf2"]
+[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="3_7iity"]
+[ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="4_2txvu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2txvu"]
+bg_color = Color(0.8, 0.8, 0.8, 0.49803922)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pxxf2"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+corner_detail = 4
+
+[resource]
+default_font = ExtResource("1_pffve")
+BoxContainer/constants/separation = 2
+GridContainer/constants/h_separation = 2
+GridContainer/constants/v_separation = 2
+MarginContainer/constants/margin_bottom = 4
+MarginContainer/constants/margin_left = 4
+MarginContainer/constants/margin_right = 4
+MarginContainer/constants/margin_top = 4
+ProgressBar/styles/background = SubResource("StyleBoxFlat_2txvu")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_pxxf2")
+RichTextLabel/fonts/bold_font = ExtResource("1_2txvu")
+RichTextLabel/fonts/bold_italics_font = ExtResource("2_pxxf2")
+RichTextLabel/fonts/italics_font = ExtResource("3_7iity")
+RichTextLabel/fonts/mono_font = ExtResource("4_2txvu")
