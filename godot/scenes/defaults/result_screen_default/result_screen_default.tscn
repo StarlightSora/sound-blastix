@@ -193,7 +193,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/normal_font_size = 24
 bbcode_enabled = true
-text = "[color=ffaaff][b]Artist[/b][/color] StarlightSora"
+text = "[color=ffaaff][b]Artist[/b][/color] UNKNOWN"
 scroll_active = false
 vertical_alignment = 1
 resize_font_to_fit = true
@@ -224,7 +224,7 @@ layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.3
 
-[node name="ChartAuthorPanel" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/ChartAuthorPanel" index="0" unique_id=791891563]
+[node name="ChartAuthorText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/ChartAuthorPanel" index="0" unique_id=791891563]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -232,7 +232,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 bbcode_enabled = true
-text = "[color=ffaaff][b]Charted By[/b][/color] StarlightSora"
+text = "[color=ffaaff][b]Effected By[/b][/color] UNKNOWN"
 scroll_active = false
 vertical_alignment = 1
 resize_font_to_fit = true
@@ -339,7 +339,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "StarlightSora"
+text = "Anonymous"
 label_settings = SubResource("LabelSettings_2hopy")
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -482,7 +482,54 @@ maximum_font_size = 24
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="GridContainer" type="GridContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown" index="0" unique_id=288663412]
+[node name="GradeEntryTemplate" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown" index="0" unique_id=433182073]
+visible = false
+layout_mode = 0
+offset_left = 301.0
+offset_right = 586.0
+offset_bottom = 26.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate" index="0" unique_id=1366455802]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate/Key" index="0" unique_id=904861756]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "S-Critical"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate" index="1" unique_id=297386867]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate/Value" index="0" unique_id=1307374269]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GridContainer" type="GridContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown" index="1" unique_id=288663412]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -1,7 +1,19 @@
 extends ResultScreen
 
+var star_difficulty: float = 0.0
+var max_chain: int = 0
+
 func then_boot() -> void:
+	star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(chart_data.header.difficulty_rating)
 	draw_graph()
+	populate_hit_breakdown()
+	populate_end_stats()
+	populate_jacket_side()
+
+func float_sec_to_min_and_sec(float_sec: float) -> Array[float]:
+	var min_ := floorf(float_sec / 60.0)
+	var sec := fmod(float_sec, 60.0)
+	return [min_, sec]
 
 func draw_graph() -> void:
 	var hit_nodes_inst: Control = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/HitNodes
@@ -50,6 +62,9 @@ func draw_graph() -> void:
 					legends_size.x - diff_label_base.size.x,
 					legends_size.y * (0.5 + ofs*i) - (diff_label_base.size.y if i > 0 else 0.0)
 				)
+	var duration_min_sec := float_sec_to_min_and_sec(chart_data.header.duration_s)
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends/DurationLabel.text \
+		= "%01d:%02d" % duration_min_sec
 	var hit_template: Panel = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/HitTemplate
 	for entry in notes_hit_history:
 		var hit_grade_id := judgement_provider._diff_ms_to_hit_grade(entry.diff)
@@ -59,9 +74,99 @@ func draw_graph() -> void:
 		hit_clo.modulate = Color(hit_grade_data.frontend_color, 0.5)
 		hit_nodes_inst.add_child(hit_clo)
 		hit_clo.position = Vector2(
-			hit_nodes_size.x * clamp(entry.orig_time / chart_data.header.duration_s, 0.0, 1.0),
-			hit_nodes_size.y * clamp(0.5 + entry.diff / auto_miss_ms / 2.0, 0.0, 1.0)
+			hit_nodes_size.x * clampf(entry.orig_time / chart_data.header.duration_s, 0.0, 1.0),
+			hit_nodes_size.y * clampf(0.5 + entry.diff / auto_miss_ms / 2.0, 0.0, 1.0)
 		) - hit_template.size / 2.0
+
+func populate_hit_breakdown() -> void:
+	var entry_template: Control = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GradeEntryTemplate
+	var grid_container: GridContainer = $MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer
+	for entry in grid_container.get_children():
+		entry.queue_free()
+	var grade_assocs: Dictionary[StringName, Label] = {}
+	var grade_windows: Array[Array] = judgement_provider._get_hit_grade_timing_windows()
+	var grade_data := judgement_provider._get_all_hit_grade_data()
+	var hit_grades_acu: Dictionary[StringName, int] = {}
+	for entry in grade_windows:
+		match entry[1]:
+			&"F":
+				continue
+			_:
+				var cloned: Control = entry_template.duplicate()
+				cloned.visible = true
+				grid_container.add_child(cloned)
+				cloned.get_node(^"Key/KText").text = grade_data[entry[1]].frontend_ident
+				cloned.get_node(^"Key/KText").modulate = grade_data[entry[1]].frontend_color
+				grade_assocs.set(entry[1], cloned.get_node(^"Value/VText"))
+				hit_grades_acu.set(entry[1], 0)
+	var current_chain := 0
+	for entry in notes_hit_history:
+		var hit_grade_id := judgement_provider._diff_ms_to_hit_grade(entry.diff)
+		var hit_grade_data := grade_data[hit_grade_id]
+		if hit_grade_data.should_keep_chain:
+			current_chain += 1
+		else:
+			current_chain = 0
+		if current_chain > max_chain:
+			max_chain = current_chain 
+		if hit_grade_id == &"F":
+			hit_grade_id = &"E"
+		hit_grades_acu[hit_grade_id] += 1
+	for entry in hit_grades_acu:
+		grade_assocs[entry].text = "%04d" % hit_grades_acu[entry]
+
+## Run after populate_hit_breakdown
+func populate_end_stats() -> void:
+	var score_data := judgement_provider._calculate_score_data(notes_hit_history)
+	# WIP
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName/Value/VText.text = "Anonymous"
+	# WIP
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Value/VText.text = "NoFail"
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value/VText.text = "%04d" % max_chain
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce/Value/VText.text \
+		= "%.3f" % judgement_provider._get_bforce_from_star_difficulty_and_accuracy(
+			star_difficulty,
+			score_data[0],
+		)
+	@warning_ignore("integer_division")
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel/ScoreCounter.text \
+		= "[code]%03d[font_size=38],[color=eeaaff]%03d[/color],[color=eeaaff]%03d[/color][/font_size][/code]" % [
+		floorf(score_data[0] * 100.0) as int,
+		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000_000) / 1_000,
+		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000)
+	]
+	var acc_grade_data := judgement_provider._get_accuracy_grade_entry_from_accuracy(score_data[0] * 100.0)
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel/GradeText.text = acc_grade_data.letter_grade
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel/GradeText.modulate = acc_grade_data.frontend_color
+
+func populate_jacket_side() -> void:
+	var min_bpm: float = INF
+	var max_bpm: float = 0.0
+	for entry in chart_data.footer.var_bpm:
+		var local_bpm := entry.bpm
+		if local_bpm < min_bpm:
+			min_bpm = local_bpm
+		if local_bpm > max_bpm:
+			max_bpm = local_bpm
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
+		= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
+		= "[b]%s[/b]" % chart_data.header.audio_title_original # TODO: use _locale
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongArtistPanel/SongArtistText.text \
+		= "[color=ffaaff][b]Artist[/b][/color] %s" % chart_data.header.audio_artist
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/ChartAuthorPanel/ChartAuthorText.text \
+		= "[color=ffaaff][b]Effected By[/b][/color] %s" % chart_data.header.effect_author
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongBpmPanel/SongBpmText.text \
+		= "[color=ffaaff][b]BPM[/b][/color] %s" % \
+		(str(min_bpm as int) if min_bpm == max_bpm else (str(min_bpm as int) + "~" + str(max_bpm as int))) + " BPM"
+	var jacket_filename := chart_data.header.jacket_path
+	var jacket_pth := chart_pth.get_base_dir().path_join(jacket_filename)
+	if FileAccess.file_exists(jacket_pth):
+		var image_jacket := Image.load_from_file(jacket_pth)
+		var img_tex := ImageTexture.create_from_image(image_jacket)
+		$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = img_tex
+	else:
+		$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
 
 ## TEST CODE
 func _ready() -> void:

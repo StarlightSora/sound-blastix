@@ -4,6 +4,7 @@ var playfield_2d: Node2D
 
 var chart_lookahead_ptr: int = 0  ## next note idx to render
 var alive_notes: Dictionary[GdChartNote, Array] = {}
+var chart_pth: String = ""
 
 var simple_note: PackedScene = load("uid://brj6mcx1314de")
 var note_trail: PackedScene = load("uid://c1c1tpog7h7w5")
@@ -33,46 +34,6 @@ var chain_num: int = 0
 var worst_hit_diff: float = 0.0
 var best_chain: int = 0
 var current_star_difficulty: float = 0.0
-# FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
-func calculate_score_data() -> Array[float]:
-	if notes_hit_history.size() == 0:
-		return [0.0, 0.0, 0.0]
-	var max_score := notes_hit_history.size()*100.0
-	var cur_score := 0.0
-	var hit_grade_all_data := core.judgement_provider._get_all_hit_grade_data()
-	for entry in notes_hit_history:
-		var hit_grade := core.judgement_provider._diff_ms_to_hit_grade(entry.diff)
-		cur_score += hit_grade_all_data[hit_grade].accuracy_percent
-	var accuracy_avg := cur_score/max_score
-	
-	var timing_asc: Array[Dictionary] = notes_hit_history.duplicate()
-	var invalid_timing_window := JudgementProvider.get_invalid_timing_window()
-	var invalid_count: Array[int] = [0] # force GDScript to pass by reference so the closure below can capture it
-	timing_asc.map(func(a: Dictionary) -> Dictionary:
-		if JudgementProvider.is_invalid_timing_window(a.diff):
-			invalid_count[0] += 1
-			a.diff = invalid_timing_window
-			return a
-		else:
-			return a
-	)
-	timing_asc.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a.diff < b.diff
-	)
-	var acu_av := 0.0
-	var valid_size := timing_asc.size() - invalid_count[0]
-	var start_idx := floorf(valid_size * 0.15)
-	var end_idx := ceilf(valid_size * 0.85)
-	for i in range(start_idx, end_idx):
-		acu_av += timing_asc[i].diff
-	var hit_diff_avg := acu_av / maxf(end_idx - start_idx, 1.0)
-	
-	var acu_sd := 0.0
-	for i in range(start_idx, end_idx):
-		acu_sd += (timing_asc[i].diff - hit_diff_avg)*(timing_asc[i].diff - hit_diff_avg)
-	var hit_diff_stdev := sqrt(acu_sd / maxf(end_idx - start_idx, 1.0))
-	
-	return [accuracy_avg, hit_diff_avg, hit_diff_stdev]
 
 
 var dbg_acu_dt := 0.0
@@ -111,7 +72,7 @@ func update_chain_display() -> void:
 	trp_max_chain_counter.text = "%04d" % best_chain
 
 func update_score_display() -> void:
-	var score_data := calculate_score_data()
+	var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
 	var trp_score_counter: RichTextLabel = $MainPanel/TopRightPanel/VBoxContainer/ScorePanel/ScoreCounter
 	var trp_grade_text: Label = $MainPanel/TopRightPanel/VBoxContainer/HeaderContainer/GradeHolder/GradeText
 	@warning_ignore("integer_division")
@@ -176,6 +137,7 @@ func try_exit() -> void:
 				core.judgement_provider,
 				core.current_chart,
 				notes_hit_history,
+				chart_pth,
 			)
 			get_tree().change_scene_to_node(result_screen_node)
 
@@ -385,7 +347,7 @@ func do_hit_feedback(
 			&"diff": hit_diff_ms,
 			&"hit_data": hit_data,
 		})
-		var score_data := calculate_score_data()
+		var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
 		var grade_data: Dictionary[String, Variant] = core.judgement_provider._get_data_of_hit_grade(hit_grade)
 		if grade_data:
 			if grade_data.has("gradient_cpy"): # WIP
@@ -506,7 +468,8 @@ func chart_playback_stopped() -> void:
 	$ChartMusic.stop()
 
 
-func on_chart_pth_loaded(chart_pth: String) -> void:
+func on_chart_pth_loaded(chart_pth_: String) -> void:
+	chart_pth = chart_pth_
 	var audio_filename := core.current_chart.header.audio_path
 	var audio_pth := chart_pth.get_base_dir().path_join(audio_filename)
 	var splitted := audio_filename.split(".")
