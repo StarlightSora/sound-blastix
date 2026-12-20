@@ -28,45 +28,48 @@ const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
 
-var scores_history: Array[float] = []
+var notes_hit_history: Array[Dictionary] = []
 var chain_num: int = 0
 var worst_hit_diff: float = 0.0
 var best_chain: int = 0
 var current_star_difficulty: float = 0.0
 # FIXME: This is EXTREMELY AD-HOC and should be moved to a dedicated module later
 func calculate_score_data() -> Array[float]:
-	if scores_history.size() == 0:
+	if notes_hit_history.size() == 0:
 		return [0.0, 0.0, 0.0]
-	var max_score := scores_history.size()*100.0
+	var max_score := notes_hit_history.size()*100.0
 	var cur_score := 0.0
 	var hit_grade_all_data := core.judgement_provider._get_all_hit_grade_data()
-	for entry in scores_history:
-		var hit_grade := core.judgement_provider._diff_ms_to_hit_grade(entry)
+	for entry in notes_hit_history:
+		var hit_grade := core.judgement_provider._diff_ms_to_hit_grade(entry.diff)
 		cur_score += hit_grade_all_data[hit_grade].accuracy_percent
 	var accuracy_avg := cur_score/max_score
 	
-	var timing_asc := scores_history.duplicate()
+	var timing_asc: Array[Dictionary] = notes_hit_history.duplicate()
 	var invalid_timing_window := JudgementProvider.get_invalid_timing_window()
 	var invalid_count: Array[int] = [0] # force GDScript to pass by reference so the closure below can capture it
-	timing_asc.map(func(a: float) -> float:
-		if JudgementProvider.is_invalid_timing_window(a):
+	timing_asc.map(func(a: Dictionary) -> Dictionary:
+		if JudgementProvider.is_invalid_timing_window(a.diff):
 			invalid_count[0] += 1
-			return invalid_timing_window
+			a.diff = invalid_timing_window
+			return a
 		else:
 			return a
 	)
-	timing_asc.sort()
+	timing_asc.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.diff < b.diff
+	)
 	var acu_av := 0.0
 	var valid_size := timing_asc.size() - invalid_count[0]
 	var start_idx := floorf(valid_size * 0.15)
 	var end_idx := ceilf(valid_size * 0.85)
 	for i in range(start_idx, end_idx):
-		acu_av += timing_asc[i]
+		acu_av += timing_asc[i].diff
 	var hit_diff_avg := acu_av / maxf(end_idx - start_idx, 1.0)
 	
 	var acu_sd := 0.0
 	for i in range(start_idx, end_idx):
-		acu_sd += (timing_asc[i] - hit_diff_avg)*(timing_asc[i] - hit_diff_avg)
+		acu_sd += (timing_asc[i].diff - hit_diff_avg)*(timing_asc[i].diff - hit_diff_avg)
 	var hit_diff_stdev := sqrt(acu_sd / maxf(end_idx - start_idx, 1.0))
 	
 	return [accuracy_avg, hit_diff_avg, hit_diff_stdev]
@@ -164,10 +167,23 @@ func push_hit_history_ball(grade_data: Dictionary) -> void:
 		ball.set_meta(&"tween_inst", tw2)
 		ball.set_meta(&"target_pos_x", target_x)
 
+func try_exit() -> void:
+	if core.current_chart:
+		if core.play_position > core.current_chart.header.duration_s:
+			var result_screen_pck: PackedScene = load("uid://d0opu4tky3jfe")
+			var result_screen_node: ResultScreen = result_screen_pck.instantiate()
+			result_screen_node.inject_data(
+				core.judgement_provider,
+				core.current_chart,
+				notes_hit_history,
+			)
+			get_tree().change_scene_to_node(result_screen_node)
+
 func update_render(delta: float) -> void:
 	dbg_acu_dt += delta
 	dbg_acu_frm += 1
 	if dbg_acu_dt >= 0.05:
+		try_exit()
 		update_dbg_info()
 		update_song_playback_progress()
 		dbg_acu_dt = 0.0
@@ -359,7 +375,16 @@ func do_hit_feedback(
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
 		hit_grade = core.judgement_provider._diff_ms_to_hit_grade(hit_diff_ms)
-		scores_history.push_back(hit_diff_ms)
+		notes_hit_history.push_back({
+			&"orig_time": GdChartHelper.get_play_position_s_from_current_beat(
+				hit_data.note_data.beat,
+				core.current_chart.footer.var_bpm,
+				core.playback_speed,
+				core.timing_offset_inst
+			),
+			&"diff": hit_diff_ms,
+			&"hit_data": hit_data,
+		})
 		var score_data := calculate_score_data()
 		var grade_data: Dictionary[String, Variant] = core.judgement_provider._get_data_of_hit_grade(hit_grade)
 		if grade_data:

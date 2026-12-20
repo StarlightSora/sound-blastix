@@ -25,6 +25,8 @@ corner_detail = 4
 [resource]
 default_font = ExtResource("1_pffve")
 BoxContainer/constants/separation = 2
+GridContainer/constants/h_separation = 2
+GridContainer/constants/v_separation = 2
 MarginContainer/constants/margin_bottom = 4
 MarginContainer/constants/margin_left = 4
 MarginContainer/constants/margin_right = 4

@@ -8,7 +8,7 @@
 [ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="6_h3o5i"]
 [ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="6_poo45"]
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="7_hjpjx"]
-[ext_resource type="FontFile" uid="uid://cewgxaq587gi2" path="res://fonts/poppins/Poppins-MediumItalic.ttf" id="7_jo7f3"]
+[ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="9_poo45"]
 
 [sub_resource type="Environment" id="Environment_je60w"]
 background_mode = 1
@@ -108,8 +108,12 @@ corner_detail = 4
 font = ExtResource("6_h3o5i")
 font_size = 24
 
+[sub_resource type="FontVariation" id="FontVariation_86eq7"]
+base_font = ExtResource("9_poo45")
+variation_embolden = 1.0
+
 [sub_resource type="LabelSettings" id="LabelSettings_ckdts"]
-font = ExtResource("7_jo7f3")
+font = SubResource("FontVariation_86eq7")
 font_size = 24
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u1o27"]
@@ -709,7 +713,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "-"
+text = "MAX"
 label_settings = SubResource("LabelSettings_ckdts")
 horizontal_alignment = 2
 vertical_alignment = 1

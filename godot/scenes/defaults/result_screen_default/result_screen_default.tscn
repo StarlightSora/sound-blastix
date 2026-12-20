@@ -1,0 +1,861 @@
+[gd_scene format=3 uid="uid://d0opu4tky3jfe"]
+
+[ext_resource type="PackedScene" uid="uid://ony3tsvbmggh" path="res://scenes/menu_classes/result_screen.tscn" id="1_i8a5p"]
+[ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="2_2hopy"]
+[ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/result_screen_default/bgstripe.webp" id="2_85ghb"]
+[ext_resource type="Script" uid="uid://hirpv63q3b2o" path="res://scenes/defaults/result_screen_default/result_screen_default.gd" id="2_j6xsa"]
+[ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="3_5tgqu"]
+[ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="4_5tgqu"]
+[ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="5_0353d"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0353d"]
+texture = ExtResource("2_85ghb")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i8a5p"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 2
+
+[sub_resource type="ImageTexture" id="ImageTexture_cgcim"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0353d"]
+
+[sub_resource type="FontVariation" id="FontVariation_6l2nl"]
+base_font = ExtResource("2_2hopy")
+variation_embolden = 1.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_85ghb"]
+font = SubResource("FontVariation_6l2nl")
+font_size = 64
+
+[sub_resource type="FontVariation" id="FontVariation_j6xsa"]
+base_font = ExtResource("3_5tgqu")
+variation_embolden = 0.5
+
+[sub_resource type="LabelSettings" id="LabelSettings_5tgqu"]
+font = ExtResource("4_5tgqu")
+
+[sub_resource type="LabelSettings" id="LabelSettings_2hopy"]
+font = ExtResource("5_0353d")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_85ghb"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+corner_detail = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j6xsa"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="LabelSettings" id="LabelSettings_j6xsa"]
+font_size = 7
+
+[node name="ResultScreen" unique_id=1157048150 instance=ExtResource("1_i8a5p")]
+script = ExtResource("2_j6xsa")
+
+[node name="MainUi" type="Control" parent="." index="0" unique_id=1884419467]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="BgPanel" type="Panel" parent="MainUi" index="0" unique_id=80924930]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_0353d")
+
+[node name="MarginContainer" type="MarginContainer" parent="MainUi" index="1" unique_id=508645814]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="InnerControl" type="Control" parent="MainUi/MarginContainer" index="0" unique_id=1650500817]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl" index="0" unique_id=1985395577]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="JacketPanel" type="VBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer" index="0" unique_id=623515325]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="JacketIcon" type="AspectRatioContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="0" unique_id=1261115590]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.5
+
+[node name="Panel" type="Panel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/JacketIcon" index="0" unique_id=349148851]
+clip_children = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_i8a5p")
+
+[node name="TextureRect" type="TextureRect" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/JacketIcon/Panel" index="0" unique_id=326182172]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ImageTexture_cgcim")
+expand_mode = 2
+
+[node name="DifficultyPanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="1" unique_id=1794062154]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="DifficultyText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/DifficultyPanel" index="0" unique_id=1081033123]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+resource_access_flags = 7
+bbcode_enabled = true
+text = "[b]4.20[/b] [img=22]uid://dkiv6vagb02ls[/img]"
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="SongNamePanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="2" unique_id=1766073527]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="SongNameText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongNamePanel" index="0" unique_id=466522745]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+bbcode_enabled = true
+text = "[b]Song Name Goes Here[/b]"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 24
+metadata/_edit_use_anchors_ = true
+
+[node name="SongArtistPanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="3" unique_id=1791649424]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="SongArtistText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongArtistPanel" index="0" unique_id=937673958]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+bbcode_enabled = true
+text = "[color=ffaaff][b]Artist[/b][/color] StarlightSora"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 24
+metadata/_edit_use_anchors_ = true
+
+[node name="SongBpmPanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="4" unique_id=1115920918]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="SongBpmText" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongBpmPanel" index="0" unique_id=1014297304]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "[color=ffaaff][b]BPM[/b][/color] 123-456"
+scroll_active = false
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="ChartAuthorPanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel" index="5" unique_id=1821925077]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="ChartAuthorPanel" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/ChartAuthorPanel" index="0" unique_id=791891563]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "[color=ffaaff][b]Charted By[/b][/color] StarlightSora"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 16
+metadata/_edit_use_anchors_ = true
+
+[node name="ScoreInfoPanel" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer" index="1" unique_id=945583056]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel" index="0" unique_id=1444915482]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScorePanel" type="Panel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer" index="0" unique_id=1050986523]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+theme_override_styles/panel = SubResource("StyleBoxEmpty_0353d")
+
+[node name="GradeText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel" index="0" unique_id=1884243484]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "MAX"
+label_settings = SubResource("LabelSettings_85ghb")
+vertical_alignment = 1
+
+[node name="ScoreCounter" type="RichTextLabel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/ScorePanel" index="1" unique_id=1202734553]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/mono_font = SubResource("FontVariation_j6xsa")
+theme_override_font_sizes/normal_font_size = 64
+bbcode_enabled = true
+text = "[code]067[font_size=46
+],[color=eeaaff]676[/color],[color=eeaaff]767[/color][/font_size][/code]"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="EndStats" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer" index="1" unique_id=2099358746]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.75
+
+[node name="GridContainer" type="GridContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats" index="0" unique_id=374163309]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 0
+columns = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="PlayerName" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer" index="0" unique_id=1667152929]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName" index="0" unique_id=1072768755]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName/Key" index="0" unique_id=1725669102]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Player"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName" index="1" unique_id=1918549148]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName/Value" index="0" unique_id=1662491777]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "StarlightSora"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="ClearStatus" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer" index="1" unique_id=404611667]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus" index="0" unique_id=1841686670]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Key" index="0" unique_id=368700536]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Clear"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus" index="1" unique_id=1533113287]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Value" index="0" unique_id=1416552236]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "NoFail"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="MaxChain" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer" index="2" unique_id=1021920107]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain" index="0" unique_id=1210648844]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Key" index="0" unique_id=1646352986]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Max Chain"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain" index="1" unique_id=199418152]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value" index="0" unique_id=583441984]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="BForce" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer" index="3" unique_id=1498327856]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce" index="0" unique_id=1813627660]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce/Key" index="0" unique_id=1183516443]
+modulate = Color(1, 0.6666667, 1, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "bForce"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce" index="1" unique_id=71934066]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce/Value" index="0" unique_id=1046220479]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1.234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="HitGradesBreakdown" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer" index="2" unique_id=210863827]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GridContainer" type="GridContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown" index="0" unique_id=288663412]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="GradeEntry" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="0" unique_id=1924169615]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry" index="0" unique_id=1836335717]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry/Key" index="0" unique_id=1583944726]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "S-Critical"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry" index="1" unique_id=1345859235]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry/Value" index="0" unique_id=307637614]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GradeEntry2" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="1" unique_id=201104774]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry2" index="0" unique_id=851350189]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry2/Key" index="0" unique_id=1146319871]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Critical"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry2" index="1" unique_id=1058132238]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry2/Value" index="0" unique_id=2084072835]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GradeEntry3" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="2" unique_id=1045471538]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry3" index="0" unique_id=581948809]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry3/Key" index="0" unique_id=1405035675]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Hit"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry3" index="1" unique_id=631485231]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry3/Value" index="0" unique_id=1829771507]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GradeEntry4" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="3" unique_id=1448407153]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry4" index="0" unique_id=1900145460]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry4/Key" index="0" unique_id=1020311369]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Near"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry4" index="1" unique_id=2077532156]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry4/Value" index="0" unique_id=1710577112]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GradeEntry5" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="4" unique_id=1128814395]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry5" index="0" unique_id=1393510136]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry5/Key" index="0" unique_id=1529754137]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Far"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry5" index="1" unique_id=731576871]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry5/Value" index="0" unique_id=1166176878]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="GradeEntry6" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer" index="5" unique_id=1280322915]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Key" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry6" index="0" unique_id=1474327950]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="KText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry6/Key" index="0" unique_id=418691861]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Error"
+label_settings = SubResource("LabelSettings_5tgqu")
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="Value" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry6" index="1" unique_id=455510050]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VText" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGradesBreakdown/GridContainer/GradeEntry6/Value" index="0" unique_id=531336419]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "1234"
+label_settings = SubResource("LabelSettings_2hopy")
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 24
+
+[node name="HitGraph" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer" index="3" unique_id=460258797]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="HitTemplate" type="Panel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph" index="0" unique_id=772089899]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -101.0
+offset_top = -17.0
+offset_right = -96.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_styles/panel = SubResource("StyleBoxFlat_85ghb")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph" index="1" unique_id=549328053]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="MainBox" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer" index="0" unique_id=1722106853]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GraphBg" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox" index="0" unique_id=1183236226]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Panel" type="Panel" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/GraphBg" index="0" unique_id=1776918401]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_j6xsa")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox" index="1" unique_id=331272164]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+
+[node name="HitNodes" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer" index="0" unique_id=1153103804]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.5
+
+[node name="Legends" type="Control" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer" index="1" unique_id=680248542]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DurationLabel" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends" index="0" unique_id=548884704]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -23.0
+offset_right = 40.0
+grow_vertical = 0
+pivot_offset_ratio = Vector2(0, 1)
+text = "3:14"
+vertical_alignment = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="DiffLabel" type="Label" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer/MainBox/HBoxContainer/Legends" index="1" unique_id=927877406]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -5.5
+offset_bottom = 5.5
+grow_horizontal = 0
+grow_vertical = 2
+pivot_offset_ratio = Vector2(1, 0.5)
+text = "+42"
+label_settings = SubResource("LabelSettings_j6xsa")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FooterBox" type="HBoxContainer" parent="MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/HitGraph/VBoxContainer" index="1" unique_id=968649739]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.15
