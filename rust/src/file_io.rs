@@ -273,6 +273,9 @@ pub struct GdChartFooter {
 impl From<Footer> for Gd<GdChartFooter> {
     fn from(mut value: Footer) -> Self {
         Gd::from_init_fn(|base| {
+            // FIXME: This is bad because it will always end up reversing the resulting array
+            // We call sort_unstable_by as a temporary(?) measure but we need a better approach eventually
+            // to preserve order faithfully
             let mut vfx_ids = Array::new();
             let len = value.vfx_ids.iter().len();
             for _ in 0..len {
@@ -288,6 +291,9 @@ impl From<Footer> for Gd<GdChartFooter> {
                     value.var_sv.pop().expect("Should always exist").into();
                 var_sv.push(&inner);
             }
+            var_sv.sort_unstable_by(|a: &Gd<GdChartVarSv>, b: &Gd<GdChartVarSv>| {
+                a.bind().beat.total_cmp(&b.bind().beat)
+            });
             let mut var_bpm = Array::new();
             let len = value.var_bpm.iter().len();
             for _ in 0..len {
@@ -295,6 +301,9 @@ impl From<Footer> for Gd<GdChartFooter> {
                     value.var_bpm.pop().expect("Should always exist").into();
                 var_bpm.push(&inner);
             }
+            var_bpm.sort_unstable_by(|a: &Gd<GdChartVarBpm>, b: &Gd<GdChartVarBpm>| {
+                a.bind().beat.total_cmp(&b.bind().beat)
+            });
             GdChartFooter {
                 base,
                 var_bpm,
