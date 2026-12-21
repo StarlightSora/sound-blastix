@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://d0opu4tky3jfe"]
 
-[ext_resource type="PackedScene" uid="uid://ony3tsvbmggh" path="res://scenes/menu_classes/result_screen.tscn" id="1_i8a5p"]
+[ext_resource type="PackedScene" uid="uid://ony3tsvbmggh" path="res://scenes/menu_classes/bases/result_screen.tscn" id="1_i8a5p"]
 [ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="2_2hopy"]
-[ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/result_screen_default/bgstripe.webp" id="2_85ghb"]
+[ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/defaults_common/bgstripe.webp" id="2_85ghb"]
 [ext_resource type="Script" uid="uid://hirpv63q3b2o" path="res://scenes/defaults/result_screen_default/result_screen_default.gd" id="2_j6xsa"]
 [ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="3_5tgqu"]
 [ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="4_5tgqu"]

@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://ett45cprl75m"]
+
+[ext_resource type="PackedScene" uid="uid://cc2h5y8rwjngj" path="res://scenes/menu_classes/bases/song_select.tscn" id="1_erfxd"]
+[ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/defaults_common/bgstripe.webp" id="2_x16n3"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4mfjq"]
+texture = ExtResource("2_x16n3")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_x16n3"]
+
+[node name="SongSelect" unique_id=1368127915 instance=ExtResource("1_erfxd")]
+
+[node name="UiMain" type="Control" parent="." index="0" unique_id=483814745]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="BgPanel" type="Panel" parent="UiMain" index="0" unique_id=1821539483]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_4mfjq")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain" index="1" unique_id=761542582]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChartInfoSide" type="Control" parent="UiMain/HBoxContainer" index="0" unique_id=1652242166]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChartListside" type="Control" parent="UiMain/HBoxContainer" index="1" unique_id=1476113132]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=233063248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_x16n3")
+hide_root = true

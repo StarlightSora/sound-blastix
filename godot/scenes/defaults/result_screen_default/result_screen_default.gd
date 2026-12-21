@@ -207,6 +207,6 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
-		if event.is_action_pressed(&"bt_ok"):
+		if event.is_action_pressed(&"menu_ok"):
 			# TODO: Do we need to do some staging logic when we go to the song selector?
 			get_tree().change_scene_to_file("uid://32y2j4p1hqwr")
