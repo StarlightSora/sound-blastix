@@ -10,7 +10,7 @@ func _run() -> void:
 	var pths := GamePathHelper.get_charts_pth(da)
 	var start_time := Time.get_ticks_usec()
 	for pth in pths:
-		print(held.write_cache_from_pth("/".join(GamePathHelper.localize_pth_as_packed(pth, dir)), false))
+		held.write_cache_from_pth("/".join(GamePathHelper.localize_pth_as_packed(pth, dir)), false)
 	for pth in pths:
 		print(held.get_cache_from_pth("/".join(GamePathHelper.localize_pth_as_packed(pth, dir))).to_godot_dict())
 		break
