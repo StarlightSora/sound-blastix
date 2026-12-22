@@ -231,6 +231,30 @@ pub struct GamePathHelper {
 #[godot_api]
 impl GamePathHelper {
     #[func]
+    pub fn localize_pth_as_packed(
+        global_path: GString,
+        reference_path: GString,
+    ) -> PackedStringArray {
+        let mut pck = PackedStringArray::new();
+        let glb_slice = global_path.split("/");
+        let ref_slice = reference_path.split("/");
+        let mut common_depth = 0;
+        for i in 0..ref_slice.len() {
+            if glb_slice[i] == ref_slice[i] {
+                common_depth += 1;
+            } else {
+                break;
+            }
+        }
+        for _ in common_depth..ref_slice.len() {
+            pck.push("..");
+        }
+        for i in common_depth..glb_slice.len() {
+            pck.push(&glb_slice[i]);
+        }
+        pck
+    }
+    #[func]
     pub fn get_abs_game_directory() -> GString {
         let os = Os::singleton();
         if os.has_feature("editor") {

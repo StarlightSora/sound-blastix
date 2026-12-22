@@ -12,6 +12,7 @@ var tree_node: Tree
 var tree_view: Dictionary[StringName, Variant] = {}
 
 # TODO: move to Rust so others can benefit from this?
+# FIXME: localize_pth_as_packed is added to GamePathHelper
 func localize_pth_as_slice(glb_pth: String, ref_pth: String) -> PackedStringArray:
 	var final_slice: PackedStringArray = []
 	var glb_slice := glb_pth.split("/")
