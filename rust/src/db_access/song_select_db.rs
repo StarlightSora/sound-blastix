@@ -96,6 +96,36 @@ impl SsDbCache {
     }
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum FileMetadataFailure {
+    #[error("FileAccess::get_modified_time failed")]
+    TimestampReadError,
+    #[error("FileAccess::get_file_size failed")]
+    FilesizeReadError,
+}
+impl FileMetadataFailure {
+    /// # Errors
+    ///
+    /// if `timestamp` is zero.
+    pub fn raw_timestamp_to_fallible(timestamp: u64) -> Result<u64, Self> {
+        if timestamp == 0 {
+            Err(Self::TimestampReadError)
+        } else {
+            Ok(timestamp)
+        }
+    }
+    /// # Errors
+    ///
+    /// if `filesize` is negative.
+    pub fn raw_filesize_to_fallible(filesize: i64) -> Result<u64, Self> {
+        if filesize < 0 {
+            Err(Self::FilesizeReadError)
+        } else {
+            Ok(filesize.cast_unsigned())
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct SsDbCacheData {
     pub file_hash: [u8; 32],
@@ -148,160 +178,118 @@ impl SongSelectDbHandle {
     }
     #[func]
     #[expect(
-        clippy::too_many_lines,
-        reason = "should prob refactor later to be cleaner"
-    )]
-    #[expect(
         clippy::cast_precision_loss,
         reason = "done on purpose, incoming value should be 1-20 anyway"
     )]
     pub fn write_cache_from_pth(&self, rel_pth: GString, force_write: bool) -> bool {
-        let mut needs_writing = true;
-        let abs_pth = self.make_abs_pth_from_rel_pth(rel_pth.clone());
-        let mut timestamp = None;
-        let mut filesize = None;
-        if let Some(existing) = self.get_cache_from_pth(rel_pth.clone()) {
-            let timestamp_inter = FileAccess::get_modified_time(&abs_pth).cast_signed();
-            if timestamp_inter == 0 {
-                godot_warn!("FileAccess::get_modified_time failed!");
-                return false;
+        let result = (|| -> anyhow::Result<bool> {
+            let mut needs_writing = true;
+            let abs_pth = self.make_abs_pth_from_rel_pth(rel_pth.clone());
+            let mut timestamp = None;
+            let mut filesize = None;
+            if let Some(existing) = self.get_cache_from_pth(rel_pth.clone()) {
+                let timestamp_inter = FileMetadataFailure::raw_timestamp_to_fallible(
+                    FileAccess::get_modified_time(&abs_pth),
+                )?;
+                let filesize_inter =
+                    FileMetadataFailure::raw_filesize_to_fallible(FileAccess::get_size(&abs_pth))?;
+                if timestamp_inter == existing.bind().data().last_updated.cast_unsigned()
+                    && filesize_inter == existing.bind().data().last_size.cast_unsigned()
+                {
+                    needs_writing = false;
+                }
+                timestamp = Some(timestamp_inter);
+                filesize = Some(filesize_inter);
             }
-            let filesize_inter = FileAccess::get_size(&abs_pth);
-            if filesize_inter == -1 {
-                godot_warn!("FileAccess::get_size failed!");
-                return false;
+            if force_write {
+                needs_writing = true;
             }
-            if timestamp_inter == existing.bind().data().last_updated
-                && filesize_inter == existing.bind().data().last_size
-            {
-                needs_writing = false;
-            }
-            timestamp = Some(timestamp_inter);
-            filesize = Some(filesize_inter);
-        }
-        if force_write {
-            needs_writing = true;
-        }
-        if needs_writing {
-            let timestamp =
-                timestamp.unwrap_or_else(|| FileAccess::get_modified_time(&abs_pth).cast_signed());
-            let filesize = filesize.unwrap_or_else(|| FileAccess::get_size(&abs_pth));
-            if timestamp == 0 {
-                godot_warn!("FileAccess::get_modified_time failed!");
-                return false;
-            }
-            if filesize == -1 {
-                godot_warn!("FileAccess::get_size failed!");
-                return false;
-            }
-            match GFile::open(&abs_pth, ModeFlags::READ) {
-                Ok(mut chart_handle) => {
-                    let mut chart_plaintext = String::new();
-                    let _ = chart_handle.read_to_string(&mut chart_plaintext);
-                    let file_hash = DbAccessHelper::str_to_sha256_bytes(&chart_plaintext);
-                    match crate::file_io::Chart::from_str(&chart_plaintext) {
-                        Ok(chart) => {
-                            let result = (|| -> rusqlite::Result<bool> {
-                                let mut min_bpm = f64::MAX;
-                                let mut max_bpm = 0.0;
-                                for entry in chart.footer.var_bpm.iter() {
-                                    if entry.bpm < min_bpm {
-                                        min_bpm = entry.bpm;
-                                    }
-                                    if entry.bpm > max_bpm {
-                                        max_bpm = entry.bpm;
-                                    }
-                                }
-
-                                self.connection.execute(
-                                    &format!(
-                                        "
-                                    INSERT INTO {SONG_SELECT_CACHE_TABLE_NAME} (
-                                        file_hash,
-                                        rel_path,
-                                        jacket_path,
-                                        jacket_artist,
-                                        audio_path,
-                                        audio_title_original,
-                                        audio_artist,
-                                        star_difficulty,
-                                        min_bpm,
-                                        max_bpm,
-                                        last_updated,
-                                        last_size
-                                    ) VALUES (
-                                        ?1, ?2, ?3, ?4, ?5,
-                                        ?6, ?7, ?8, ?9, ?10,
-                                        ?11, ?12
-                                    )
-                                        "
-                                    ),
-                                    (
-                                        file_hash,
-                                        rel_pth.to_string(),
-                                        chart.header.jacket_path,
-                                        chart.header.jacket_artist,
-                                        chart.header.audio_path,
-                                        chart.header.audio_title_original,
-                                        chart.header.audio_artist,
-                                        chart
-                                            .header
-                                            .difficulty_rating
-                                            .map_or_else(|| 0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
-                                        min_bpm,
-                                        max_bpm,
-                                        timestamp,
-                                        filesize,
-                                    ),
-                                )?;
-
-                                Ok(true)
-                            })();
-
-                            match result {
-                                Ok(res) => res,
-                                Err(err) => {
-                                    godot_warn!("SQLite execute failed: {:?}", err);
-                                    false
-                                }
-                            }
-                        }
-                        Err(err) => {
-                            godot_warn!("Chart::from_str failed: {:?}", err);
-                            false
-                        }
+            if needs_writing {
+                let timestamp = timestamp.map_or_else(
+                    || {
+                        FileMetadataFailure::raw_timestamp_to_fallible(
+                            FileAccess::get_modified_time(&abs_pth),
+                        )
+                    },
+                    Ok,
+                )?;
+                let filesize = filesize.map_or_else(
+                    || {
+                        FileMetadataFailure::raw_filesize_to_fallible(FileAccess::get_size(
+                            &abs_pth,
+                        ))
+                    },
+                    Ok,
+                )?;
+                let mut chart_handle = GFile::open(&abs_pth, ModeFlags::READ)?;
+                let mut chart_plaintext = String::new();
+                let _ = chart_handle.read_to_string(&mut chart_plaintext);
+                let file_hash = DbAccessHelper::str_to_sha256_bytes(&chart_plaintext);
+                let chart = crate::file_io::Chart::from_str(&chart_plaintext)?;
+                let mut min_bpm = f64::MAX;
+                let mut max_bpm = 0.0;
+                for entry in chart.footer.var_bpm.iter() {
+                    if entry.bpm < min_bpm {
+                        min_bpm = entry.bpm;
+                    }
+                    if entry.bpm > max_bpm {
+                        max_bpm = entry.bpm;
                     }
                 }
-                Err(err) => {
-                    godot_warn!("File I/O error: {:?}", err);
-                    false
-                }
+                self.connection.execute(
+                    &format!(
+                        "INSERT OR REPLACE INTO {SONG_SELECT_CACHE_TABLE_NAME} (
+                            file_hash, rel_path, jacket_path, jacket_artist, audio_path,
+                            audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
+                            last_updated, last_size
+                        ) VALUES (
+                            ?1, ?2, ?3, ?4, ?5,
+                            ?6, ?7, ?8, ?9, ?10,
+                            ?11, ?12
+                        )"
+                    ),
+                    (
+                        file_hash,
+                        rel_pth.to_string(),
+                        chart.header.jacket_path,
+                        chart.header.jacket_artist,
+                        chart.header.audio_path,
+                        chart.header.audio_title_original,
+                        chart.header.audio_artist,
+                        chart
+                            .header
+                            .difficulty_rating
+                            .map_or_else(|| 0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
+                        min_bpm,
+                        max_bpm,
+                        timestamp.cast_signed(),
+                        filesize.cast_signed(),
+                    ),
+                )?;
+                Ok(true)
+            } else {
+                Ok(false)
             }
-        } else {
-            false
+        })();
+
+        match result {
+            Ok(b) => b,
+            Err(e) => {
+                godot_warn!("Error during write_cache_from_pth: {:?}", e);
+                false
+            }
         }
     }
     #[func]
     pub fn get_cache_from_pth(&self, rel_pth: GString) -> Option<Gd<SsDbCache>> {
         let result = (|| -> rusqlite::Result<Option<Gd<SsDbCache>>> {
             let mut stmt = self.connection.prepare(&format!(
-                "
-            SELECT
-                file_hash,
-                rel_path,
-                jacket_path,
-                jacket_artist,
-                audio_path,
-                audio_title_original,
-                audio_artist,
-                star_difficulty,
-                min_bpm,
-                max_bpm,
-                last_updated,
-                last_size
-            FROM {SONG_SELECT_CACHE_TABLE_NAME}
-            WHERE rel_path = ?1
-            "
+                "SELECT
+                    file_hash, rel_path, jacket_path, jacket_artist, audio_path,
+                    audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
+                    last_updated, last_size
+                FROM {SONG_SELECT_CACHE_TABLE_NAME}
+                WHERE rel_path = ?1"
             ))?;
 
             let path = rel_pth.to_string();
@@ -364,11 +352,13 @@ impl SongSelectDbHandle {
                     jacket_path TEXT NOT NULL,
                     jacket_artist TEXT,
                     audio_path TEXT NOT NULL,
+                    
                     audio_title_original TEXT NOT NULL,
                     audio_artist TEXT,
                     star_difficulty DOUBLE NOT NULL,
                     min_bpm DOUBLE NOT NULL,
                     max_bpm DOUBLE NOT NULL,
+                    
                     last_updated BIGINT NOT NULL,
                     last_size BIGINT NOT NULL
                 )
