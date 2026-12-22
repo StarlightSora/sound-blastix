@@ -61,7 +61,7 @@ mod ss_connection {
 }
 use ss_connection::SsConnection;
 
-use crate::db_access::DbAccessHelper;
+use crate::{db_access::DbAccessHelper, file_io::conv::opt_string_to_gstring};
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
@@ -74,6 +74,23 @@ impl SsDbCache {
     pub fn from_data(data: SsDbCacheData) -> Gd<Self> {
         Gd::from_init_fn(|base| Self { base, data })
     }
+    #[func]
+    pub fn to_godot_dict(&self) -> Dictionary<StringName, Variant> {
+        dict! {
+            "file_hash" => &DbAccessHelper::bytes_to_hex_string(&self.data().file_hash).to_gstring(),
+            "rel_path" => &self.data().rel_path.to_gstring(),
+            "jacket_path" => &self.data().jacket_path.to_gstring(),
+            "jacket_artist" => &opt_string_to_gstring(self.data().jacket_artist.as_ref()),
+            "audio_path" => &self.data().audio_path.to_gstring(),
+            "audio_title_original" => &self.data().audio_title_original.to_gstring(),
+            "audio_artist" => &opt_string_to_gstring(self.data().audio_artist.as_ref()),
+            "star_difficulty" => self.data().star_difficulty,
+            "min_bpm" => self.data().min_bpm,
+            "max_bpm" => self.data().max_bpm,
+            "last_updated" => self.data().last_updated,
+            "last_size" => self.data().last_size,
+        }
+    }
     pub fn data(&self) -> &SsDbCacheData {
         &self.data
     }
@@ -84,10 +101,10 @@ pub struct SsDbCacheData {
     pub file_hash: [u8; 32],
     pub rel_path: String,
     pub jacket_path: String,
-    pub jacket_artist: String,
+    pub jacket_artist: Option<String>,
     pub audio_path: String,
     pub audio_title_original: String,
-    pub audio_artist: String,
+    pub audio_artist: Option<String>,
     pub star_difficulty: f64,
     pub min_bpm: f64,
     pub max_bpm: f64,
@@ -345,10 +362,10 @@ impl SongSelectDbHandle {
                     file_hash BLOB PRIMARY KEY,
                     rel_path TEXT NOT NULL UNIQUE,
                     jacket_path TEXT NOT NULL,
-                    jacket_artist TEXT NOT NULL,
+                    jacket_artist TEXT,
                     audio_path TEXT NOT NULL,
                     audio_title_original TEXT NOT NULL,
-                    audio_artist TEXT NOT NULL,
+                    audio_artist TEXT,
                     star_difficulty DOUBLE NOT NULL,
                     min_bpm DOUBLE NOT NULL,
                     max_bpm DOUBLE NOT NULL,
