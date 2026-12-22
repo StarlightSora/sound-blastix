@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkiv6vagb02ls"
-path="res://.godot/imported/star_15219414_inverted.png-4c69a27475c2bc1ed4f36a89c6c25628.ctex"
+path="res://.godot/imported/star_15219414_inverted.png-ca3b08f004b3303c544dc5a61bb6bb0a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://common_textures/star_15219414_inverted.png"
-dest_files=["res://.godot/imported/star_15219414_inverted.png-4c69a27475c2bc1ed4f36a89c6c25628.ctex"]
+source_file="res://scenes/defaults/defaults_common/star_15219414_inverted.png"
+dest_files=["res://.godot/imported/star_15219414_inverted.png-ca3b08f004b3303c544dc5a61bb6bb0a.ctex"]
 
 [params]
 

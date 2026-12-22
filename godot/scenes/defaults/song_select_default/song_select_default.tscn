@@ -1,0 +1,219 @@
+[gd_scene format=3 uid="uid://ett45cprl75m"]
+
+[ext_resource type="PackedScene" uid="uid://cc2h5y8rwjngj" path="res://scenes/menu_classes/bases/song_select.tscn" id="1_erfxd"]
+[ext_resource type="Script" uid="uid://buwqsb22bxhxp" path="res://scenes/defaults/song_select_default/song_select_default.gd" id="2_x16n3"]
+[ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/defaults_common/bgstripe.webp" id="3_4mfjq"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4mfjq"]
+texture = ExtResource("3_4mfjq")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x16n3"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 2
+
+[sub_resource type="ImageTexture" id="ImageTexture_4mfjq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_x16n3"]
+
+[node name="SongSelect" unique_id=1368127915 instance=ExtResource("1_erfxd")]
+script = ExtResource("2_x16n3")
+
+[node name="UiMain" type="Control" parent="." index="0" unique_id=483814745]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="BgPanel" type="Panel" parent="UiMain" index="0" unique_id=1821539483]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_4mfjq")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain" index="1" unique_id=761542582]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChartInfoSide" type="Control" parent="UiMain/HBoxContainer" index="0" unique_id=1652242166]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="UiMain/HBoxContainer/ChartInfoSide" index="0" unique_id=136675557]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 40
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer" index="0" unique_id=888054383]
+layout_mode = 2
+
+[node name="JacketPanel" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer" index="0" unique_id=2011463510]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="JacketIcon" type="AspectRatioContainer" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="0" unique_id=1302147661]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.5
+
+[node name="Panel" type="Panel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/JacketIcon" index="0" unique_id=549523826]
+clip_children = 2
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_x16n3")
+
+[node name="TextureRect" type="TextureRect" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/JacketIcon/Panel" index="0" unique_id=690739428]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ImageTexture_4mfjq")
+expand_mode = 2
+
+[node name="DifficultyPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="1" unique_id=256402953]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="DifficultyText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel" index="0" unique_id=1969966894]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+resource_access_flags = 7
+bbcode_enabled = true
+text = "[b]4.20[/b] [img=22]uid://dkiv6vagb02ls[/img]"
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="SongNamePanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="2" unique_id=1074152529]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="SongNameText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongNamePanel" index="0" unique_id=194451850]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+bbcode_enabled = true
+text = "[b]Song Name Goes Here[/b]"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 24
+metadata/_edit_use_anchors_ = true
+
+[node name="SongArtistPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="3" unique_id=432334091]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="SongArtistText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongArtistPanel" index="0" unique_id=1108842950]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 24
+bbcode_enabled = true
+text = "[color=ffaaff][b]Artist[/b][/color] UNKNOWN"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 24
+metadata/_edit_use_anchors_ = true
+
+[node name="SongBpmPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="4" unique_id=617960387]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="SongBpmText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongBpmPanel" index="0" unique_id=230036748]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "[color=ffaaff][b]BPM[/b][/color] 123-456"
+scroll_active = false
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="ChartAuthorPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="5" unique_id=854560693]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="ChartAuthorText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/ChartAuthorPanel" index="0" unique_id=1066876977]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "[color=ffaaff][b]Effected By[/b][/color] UNKNOWN"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 16
+metadata/_edit_use_anchors_ = true
+
+[node name="Control" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer" index="1" unique_id=1139358725]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChartListside" type="Control" parent="UiMain/HBoxContainer" index="1" unique_id=1476113132]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.75
+
+[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=233063248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_x16n3")
+allow_search = false
+hide_root = true

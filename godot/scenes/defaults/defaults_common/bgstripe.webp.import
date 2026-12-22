@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cktijxcha33rw"
-path="res://.godot/imported/bgstripe.webp-ea481752a7b41d06f0c0d93c28b3f840.ctex"
+path="res://.godot/imported/bgstripe.webp-33ac238440d13ef128456c1a417c7923.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/defaults/result_screen_default/bgstripe.webp"
-dest_files=["res://.godot/imported/bgstripe.webp-ea481752a7b41d06f0c0d93c28b3f840.ctex"]
+source_file="res://scenes/defaults/defaults_common/bgstripe.webp"
+dest_files=["res://.godot/imported/bgstripe.webp-33ac238440d13ef128456c1a417c7923.ctex"]
 
 [params]
 
