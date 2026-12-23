@@ -1,7 +1,37 @@
-use godot::prelude::*;
+use godot::{classes::FileAccess, prelude::*};
 use sha2::{Digest, Sha256};
 
 pub mod song_select_db;
+
+#[derive(Debug, thiserror::Error)]
+pub enum FileMetadataFailure {
+    #[error("FileAccess::get_modified_time failed")]
+    TimestampReadError,
+    #[error("FileAccess::get_file_size failed")]
+    FilesizeReadError,
+}
+impl FileMetadataFailure {
+    /// # Errors
+    ///
+    /// if `timestamp` is zero.
+    pub fn raw_timestamp_to_fallible(timestamp: u64) -> Result<u64, Self> {
+        if timestamp == 0 {
+            Err(Self::TimestampReadError)
+        } else {
+            Ok(timestamp)
+        }
+    }
+    /// # Errors
+    ///
+    /// if `filesize` is negative.
+    pub fn raw_filesize_to_fallible(filesize: i64) -> Result<u64, Self> {
+        if filesize < 0 {
+            Err(Self::FilesizeReadError)
+        } else {
+            Ok(filesize.cast_unsigned())
+        }
+    }
+}
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
@@ -55,5 +85,15 @@ impl DbAccessHelper {
     /// if `hex::decode` errors.
     pub fn hex_string_to_bytes(string: String) -> Result<Vec<u8>, hex::FromHexError> {
         hex::decode(string)
+    }
+    /// # Errors
+    ///
+    /// if `FileAccess` fails to get tge `timestamp` or `filesize`.
+    pub fn timestamp_filesize_from_pth(abs_pth: &GString) -> anyhow::Result<(u64, u64)> {
+        let timestamp =
+            FileMetadataFailure::raw_timestamp_to_fallible(FileAccess::get_modified_time(abs_pth))?;
+        let filesize =
+            FileMetadataFailure::raw_filesize_to_fallible(FileAccess::get_size(abs_pth))?;
+        Ok((timestamp, filesize))
     }
 }
