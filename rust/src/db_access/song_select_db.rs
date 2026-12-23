@@ -146,80 +146,22 @@ impl SsDbCacheData {
             self.last_size,
         )
     }
-}
-
-#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
-#[godot(via = u32)]
-pub enum CacheWriteResult {
-    #[default]
-    Inserted,
-    Skipped,
-    Failed,
-}
-
-#[derive(Debug, GodotClass)]
-#[class(base=RefCounted, init)]
-pub struct SongSelectDbHandle {
-    base: Base<RefCounted>,
-    connection: SsConnection,
-    ref_dir: GString,
-}
-#[godot_api]
-impl SongSelectDbHandle {
-    #[func]
-    /// `from_directory` should be an absolute path.
-    ///
-    /// Always use this instead of `new` in `GDScript` or else this will panic downstream.
-    pub fn from_dir_pth(from_directory: GString) -> Option<Gd<Self>> {
-        match Self::get_db_connection(from_directory.to_string()) {
-            Ok(conn) => Some(Gd::from_init_fn(|base| Self {
-                base,
-                connection: SsConnection::new(conn),
-                ref_dir: from_directory,
-            })),
-            Err(err) => {
-                godot_warn!("Failed to get DB connection: {:?}", err);
-                None
-            }
-        }
-    }
-    #[func]
-    pub fn get_ref_dir(&self) -> GString {
-        self.ref_dir.clone()
-    }
-    #[func]
-    pub fn make_abs_pth_from_rel_pth(&self, rel_pth: GString) -> GString {
-        self.get_ref_dir().path_join(&rel_pth)
-    }
-    fn does_file_pth_needs_rechecking(
-        &self,
-        abs_pth: GString,
-        rel_pth: GString,
-    ) -> anyhow::Result<(bool, Option<(u64, u64)>)> {
-        if let Some(existing) = self.get_cache_from_pth(rel_pth.clone()) {
-            let (timestamp, filesize) = DbAccessHelper::timestamp_filesize_from_pth(&abs_pth)?;
-            if timestamp == existing.bind().data().last_updated.cast_unsigned()
-                && filesize == existing.bind().data().last_size.cast_unsigned()
-            {
-                Ok((false, Some((timestamp, filesize))))
-            } else {
-                Ok((true, Some((timestamp, filesize))))
-            }
-        } else {
-            Ok((true, None))
-        }
-    }
-    /// This will internally read the contents of the file.
     #[expect(
         clippy::cast_precision_loss,
         reason = "done on purpose, difficulty_rating should be 1..=20 anyway"
     )]
-    fn file_pth_to_dbcache_form(
+    /// This will internally read the contents of the file.
+    ///
+    /// # Errors
+    ///
+    /// If any calls inside the function body fails, which can be
+    /// `GFile::read_to_string` or `Chart::from_str`.
+    pub fn file_pth_to_dbcache_form(
         abs_pth: &GString,
         rel_pth: &GString,
         timestamp: u64,
         filesize: u64,
-    ) -> anyhow::Result<SsDbCacheData> {
+    ) -> anyhow::Result<Self> {
         let mut chart_handle = GFile::open(abs_pth, ModeFlags::READ)?;
         let mut chart_plaintext = String::new();
         let _ = chart_handle.read_to_string(&mut chart_plaintext)?;
@@ -245,7 +187,100 @@ impl SongSelectDbHandle {
         };
         Ok(dbcache_form)
     }
+}
+
+#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
+#[godot(via = u32)]
+pub enum CacheWriteResult {
+    #[default]
+    Inserted,
+    Skipped,
+    Failed,
+}
+
+#[derive(Debug, GodotClass)]
+#[class(base=RefCounted, init)]
+pub struct SongSelectDbHandle {
+    base: Base<RefCounted>,
+    connection: SsConnection,
+    ref_dir: GString,
+}
+#[godot_api]
+impl SongSelectDbHandle {
     #[func]
+    #[must_use]
+    /// `from_directory` should be an absolute path.
+    ///
+    /// Always use this instead of `new` in `GDScript` or else this will panic downstream.
+    pub fn from_dir_pth(from_directory: GString) -> Option<Gd<Self>> {
+        match Self::get_db_connection(from_directory.to_string()) {
+            Ok(conn) => Some(Gd::from_init_fn(|base| Self {
+                base,
+                connection: SsConnection::new(conn),
+                ref_dir: from_directory,
+            })),
+            Err(err) => {
+                godot_warn!("Failed to get DB connection: {:?}", err);
+                None
+            }
+        }
+    }
+    #[func]
+    #[must_use]
+    pub fn get_ref_dir(&self) -> GString {
+        self.ref_dir.clone()
+    }
+    #[func]
+    #[must_use]
+    pub fn make_abs_pth_from_rel_pth(&self, rel_pth: GString) -> GString {
+        self.get_ref_dir().path_join(&rel_pth)
+    }
+    /// # Errors
+    ///
+    /// If `DbAccessHelper::timestamp_filesize_from_pth` fails.
+    pub fn does_file_pth_needs_rechecking(
+        &self,
+        abs_pth: GString,
+        rel_pth: GString,
+    ) -> anyhow::Result<(bool, Option<(u64, u64)>)> {
+        if let Some(existing) = self.get_cache_from_pth(rel_pth.clone()) {
+            let (timestamp, filesize) = DbAccessHelper::timestamp_filesize_from_pth(&abs_pth)?;
+            if timestamp == existing.bind().data().last_updated.cast_unsigned()
+                && filesize == existing.bind().data().last_size.cast_unsigned()
+            {
+                Ok((false, Some((timestamp, filesize))))
+            } else {
+                Ok((true, Some((timestamp, filesize))))
+            }
+        } else {
+            Ok((true, None))
+        }
+    }
+    /// # Errors
+    ///
+    /// If `connection.execute` fails.
+    pub fn connection_execute_insert(
+        connection: &Connection,
+        dbcache_form: SsDbCacheData,
+    ) -> anyhow::Result<CacheWriteResult> {
+        connection.execute(
+            &format!(
+                "INSERT OR REPLACE INTO {SONG_SELECT_CACHE_TABLE_NAME} (
+                    file_hash, rel_path, jacket_path, jacket_artist, audio_path,
+                    audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
+                    last_updated, last_size
+                ) VALUES (
+                    ?1, ?2, ?3, ?4, ?5,
+                    ?6, ?7, ?8, ?9, ?10,
+                    ?11, ?12
+                )"
+            ),
+            dbcache_form.deconstruct(),
+        )?;
+        Ok(CacheWriteResult::Inserted)
+    }
+    #[func]
+    #[must_use]
     pub fn write_cache_from_pth(&self, rel_pth: GString, force_write: bool) -> CacheWriteResult {
         let result = (|| -> anyhow::Result<CacheWriteResult> {
             let needs_writing;
@@ -260,23 +295,10 @@ impl SongSelectDbHandle {
             if needs_writing {
                 let (timestamp, filesize) = timestamp_filesize
                     .map_or_else(|| DbAccessHelper::timestamp_filesize_from_pth(&abs_pth), Ok)?;
-                let dbcache_form =
-                    Self::file_pth_to_dbcache_form(&abs_pth, &rel_pth, timestamp, filesize)?;
-                self.connection.execute(
-                    &format!(
-                        "INSERT OR REPLACE INTO {SONG_SELECT_CACHE_TABLE_NAME} (
-                            file_hash, rel_path, jacket_path, jacket_artist, audio_path,
-                            audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
-                            last_updated, last_size
-                        ) VALUES (
-                            ?1, ?2, ?3, ?4, ?5,
-                            ?6, ?7, ?8, ?9, ?10,
-                            ?11, ?12
-                        )"
-                    ),
-                    dbcache_form.deconstruct(),
+                let dbcache_form = SsDbCacheData::file_pth_to_dbcache_form(
+                    &abs_pth, &rel_pth, timestamp, filesize,
                 )?;
-                Ok(CacheWriteResult::Inserted)
+                Self::connection_execute_insert(&self.connection, dbcache_form)
             } else {
                 Ok(CacheWriteResult::Skipped)
             }
@@ -291,6 +313,7 @@ impl SongSelectDbHandle {
         }
     }
     #[func]
+    #[must_use]
     pub fn get_cache_from_pth(&self, rel_pth: GString) -> Option<Gd<SsDbCache>> {
         let result = (|| -> rusqlite::Result<Option<Gd<SsDbCache>>> {
             let mut stmt = self.connection.prepare(&format!(
