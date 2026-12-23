@@ -5,7 +5,7 @@ use std::{
 };
 
 use godot::{classes::file_access::ModeFlags, prelude::*};
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 const SONG_SELECT_CACHE_FILE_NAME: &str = "song_select_cache.db3";
 const SONG_SELECT_CACHE_TABLE_NAME: &str = "ss_cache";
@@ -349,37 +349,32 @@ impl SongSelectDbHandle {
     pub fn get_cache_from_pth(&self, rel_pth: GString) -> anyhow::Result<Option<SsDbCacheData>> {
         let mut stmt = self.connection.prepare(&format!(
             "SELECT
-                    file_hash, rel_path, jacket_path, jacket_artist, audio_path,
-                    audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
-                    last_updated, last_size
-                FROM {SONG_SELECT_CACHE_TABLE_NAME}
-                WHERE rel_path = ?1"
+                file_hash, rel_path, jacket_path, jacket_artist, audio_path,
+                audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
+                last_updated, last_size
+            FROM {SONG_SELECT_CACHE_TABLE_NAME}
+            WHERE rel_path = ?1"
         ))?;
-        let path = rel_pth.to_string();
-        let mut rows = stmt.query_map([&path], |row| {
-            Ok(SsDbCacheData {
-                file_hash: row.get(0)?,
-                rel_path: row.get(1)?,
-                jacket_path: row.get(2)?,
-                jacket_artist: row.get(3)?,
-                audio_path: row.get(4)?,
-                audio_title_original: row.get(5)?,
-                audio_artist: row.get(6)?,
-                star_difficulty: row.get(7)?,
-                min_bpm: row.get(8)?,
-                max_bpm: row.get(9)?,
-                last_updated: row.get(10)?,
-                last_size: row.get(11)?,
+        let result = stmt
+            .query_row([rel_pth.to_string()], |row| {
+                Ok(SsDbCacheData {
+                    file_hash: row.get(0)?,
+                    rel_path: row.get(1)?,
+                    jacket_path: row.get(2)?,
+                    jacket_artist: row.get(3)?,
+                    audio_path: row.get(4)?,
+                    audio_title_original: row.get(5)?,
+                    audio_artist: row.get(6)?,
+                    star_difficulty: row.get(7)?,
+                    min_bpm: row.get(8)?,
+                    max_bpm: row.get(9)?,
+                    last_updated: row.get(10)?,
+                    last_size: row.get(11)?,
+                })
             })
-        })?;
-        let Some(first) = rows.next() else {
-            return Ok(None);
-        };
-        let first = first?;
-        if rows.next().transpose()?.is_some() {
-            godot_warn!("get_cache_from_pth returned multiple entries for {path}");
-        }
-        Ok(Some(first))
+            .optional()?;
+
+        Ok(result)
     }
     /// # Errors
     ///
