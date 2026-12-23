@@ -146,6 +146,22 @@ impl SsDbCacheData {
             self.last_size,
         )
     }
+    pub fn to_godot_dict(self) -> Dictionary<StringName, Variant> {
+        dict! {
+            "file_hash" => &DbAccessHelper::bytes_to_hex_string(&self.file_hash).to_gstring(),
+            "rel_path" => self.rel_path,
+            "jacket_path" => self.jacket_path,
+            "jacket_artist" => self.jacket_artist.unwrap_or_default(),
+            "audio_path" => self.audio_path,
+            "audio_title_original" => self.audio_title_original,
+            "audio_artist" => self.audio_artist.unwrap_or_default(),
+            "star_difficulty" => self.star_difficulty,
+            "min_bpm" => self.min_bpm,
+            "max_bpm" => self.max_bpm,
+            "last_updated" => self.last_updated,
+            "last_size" => self.last_size,
+        }
+    }
     #[expect(
         clippy::cast_precision_loss,
         reason = "done on purpose, difficulty_rating should be 1..=20 anyway"
@@ -243,10 +259,10 @@ impl SongSelectDbHandle {
         abs_pth: GString,
         rel_pth: GString,
     ) -> anyhow::Result<(bool, Option<(u64, u64)>)> {
-        if let Some(existing) = self.get_cache_from_pth(rel_pth.clone()) {
+        if let Some(existing) = self.get_cache_from_pth(rel_pth.clone())? {
             let (timestamp, filesize) = DbAccessHelper::timestamp_filesize_from_pth(&abs_pth)?;
-            if timestamp == existing.bind().data().last_updated.cast_unsigned()
-                && filesize == existing.bind().data().last_size.cast_unsigned()
+            if timestamp == existing.last_updated.cast_unsigned()
+                && filesize == existing.last_size.cast_unsigned()
             {
                 Ok((false, Some((timestamp, filesize))))
             } else {
@@ -259,7 +275,7 @@ impl SongSelectDbHandle {
     /// # Errors
     ///
     /// If `connection.execute` fails.
-    pub fn connection_execute_insert(
+    fn connection_execute_insert(
         connection: &Connection,
         dbcache_form: SsDbCacheData,
     ) -> anyhow::Result<CacheWriteResult> {
@@ -314,50 +330,56 @@ impl SongSelectDbHandle {
     }
     #[func]
     #[must_use]
-    pub fn get_cache_from_pth(&self, rel_pth: GString) -> Option<Gd<SsDbCache>> {
-        let result = (|| -> rusqlite::Result<Option<Gd<SsDbCache>>> {
-            let mut stmt = self.connection.prepare(&format!(
-                "SELECT
+    /// Will be an empty dictionary if the operation failed, or no cache for the given `rel_pth` existed.
+    pub fn get_cache_from_pth_into_dict(
+        &self,
+        rel_pth: GString,
+    ) -> Dictionary<StringName, Variant> {
+        match self.get_cache_from_pth(rel_pth) {
+            Ok(o) => o.map_or_else(Dictionary::new, SsDbCacheData::to_godot_dict),
+            Err(e) => {
+                godot_warn!("get_cache_from_pth failed: {e:#}");
+                Dictionary::new()
+            }
+        }
+    }
+    /// # Errors
+    ///
+    /// If `Statement::query_map` fails, or DB values are of incorrect types.
+    pub fn get_cache_from_pth(&self, rel_pth: GString) -> anyhow::Result<Option<SsDbCacheData>> {
+        let mut stmt = self.connection.prepare(&format!(
+            "SELECT
                     file_hash, rel_path, jacket_path, jacket_artist, audio_path,
                     audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
                     last_updated, last_size
                 FROM {SONG_SELECT_CACHE_TABLE_NAME}
                 WHERE rel_path = ?1"
-            ))?;
-            let path = rel_pth.to_string();
-            let mut rows = stmt.query_map([&path], |row| {
-                Ok(SsDbCacheData {
-                    file_hash: row.get(0)?,
-                    rel_path: row.get(1)?,
-                    jacket_path: row.get(2)?,
-                    jacket_artist: row.get(3)?,
-                    audio_path: row.get(4)?,
-                    audio_title_original: row.get(5)?,
-                    audio_artist: row.get(6)?,
-                    star_difficulty: row.get(7)?,
-                    min_bpm: row.get(8)?,
-                    max_bpm: row.get(9)?,
-                    last_updated: row.get(10)?,
-                    last_size: row.get(11)?,
-                })
-            })?;
-            let Some(first) = rows.next() else {
-                return Ok(None);
-            };
-            let first = first?;
-            if rows.next().transpose()?.is_some() {
-                godot_warn!("get_cache_from_pth returned multiple entries for {path}");
-            }
-            Ok(Some(SsDbCache::from_data(first)))
-        })();
-
-        match result {
-            Ok(cache) => cache,
-            Err(err) => {
-                godot_warn!("get_cache_from_pth failed: {err}");
-                None
-            }
+        ))?;
+        let path = rel_pth.to_string();
+        let mut rows = stmt.query_map([&path], |row| {
+            Ok(SsDbCacheData {
+                file_hash: row.get(0)?,
+                rel_path: row.get(1)?,
+                jacket_path: row.get(2)?,
+                jacket_artist: row.get(3)?,
+                audio_path: row.get(4)?,
+                audio_title_original: row.get(5)?,
+                audio_artist: row.get(6)?,
+                star_difficulty: row.get(7)?,
+                min_bpm: row.get(8)?,
+                max_bpm: row.get(9)?,
+                last_updated: row.get(10)?,
+                last_size: row.get(11)?,
+            })
+        })?;
+        let Some(first) = rows.next() else {
+            return Ok(None);
+        };
+        let first = first?;
+        if rows.next().transpose()?.is_some() {
+            godot_warn!("get_cache_from_pth returned multiple entries for {path}");
         }
+        Ok(Some(first))
     }
     /// # Errors
     ///
