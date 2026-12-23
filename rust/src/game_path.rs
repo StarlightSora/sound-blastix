@@ -296,7 +296,7 @@ impl GamePathHelper {
                         Ok(()) => (),
                         Err(_) => return None,
                     }
-                    let mut found_charts_pth: Array<GString> = Array::new();
+                    let mut found_charts_pth = PackedStringArray::new();
                     Self::recurse_dir(
                         da.clone(),
                         &mut found_charts_pth,
@@ -308,7 +308,7 @@ impl GamePathHelper {
                 }
             },
             |da| {
-                let mut found_charts_pth: Array<GString> = Array::new();
+                let mut found_charts_pth = PackedStringArray::new();
                 Self::recurse_dir(
                     da.clone(),
                     &mut found_charts_pth,
@@ -339,7 +339,8 @@ impl GamePathHelper {
                 )
                 .map(|target_da| {
                     let mut jobs = VecDeque::new();
-                    for entry in files_list_from.iter_shared() {
+                    for idx in 0..files_list_from.len() {
+                        let entry = &files_list_from[idx];
                         let mut rel_pth = entry.trim_prefix(&from_da.get_current_dir_ex().done());
                         let file_ext = rel_pth.split(".").to_vec();
                         let file_ext = file_ext.last();
@@ -357,7 +358,7 @@ impl GamePathHelper {
                                     _ => (),
                                 }
                                 jobs.push_back((
-                                    entry,
+                                    entry.clone(),
                                     target_da.get_current_dir().path_join(&rel_pth),
                                 ));
                             }
@@ -375,23 +376,23 @@ impl GamePathHelper {
         })
     }
     #[func]
-    pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> Array<GString> {
+    pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> PackedStringArray {
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
                     match Self::to_dir(&mut da, SONG_DIR) {
                         Ok(()) => (),
-                        Err(_) => return Array::new(),
+                        Err(_) => return PackedStringArray::new(),
                     }
-                    let mut found_charts_pth: Array<GString> = Array::new();
+                    let mut found_charts_pth = PackedStringArray::new();
                     Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
                     found_charts_pth
                 } else {
-                    Array::new()
+                    PackedStringArray::new()
                 }
             },
             |da| {
-                let mut found_charts_pth: Array<GString> = Array::new();
+                let mut found_charts_pth = PackedStringArray::new();
                 Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
                 found_charts_pth
             },
@@ -415,7 +416,7 @@ impl GamePathHelper {
     }
     fn recurse_dir(
         from: Gd<DirAccess>,
-        list: &mut Array<GString>,
+        list: &mut PackedStringArray,
         look_for_ext: std::slice::Iter<&str>,
     ) {
         let ps = ProjectSettings::singleton();

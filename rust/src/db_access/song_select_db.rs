@@ -142,6 +142,15 @@ pub struct SsDbCacheData {
     pub last_size: i64,
 }
 
+#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
+#[godot(via = u32)]
+pub enum CacheWriteResult {
+    #[default]
+    Inserted,
+    Skipped,
+    Failed,
+}
+
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
 pub struct SongSelectDbHandle {
@@ -181,8 +190,8 @@ impl SongSelectDbHandle {
         clippy::cast_precision_loss,
         reason = "done on purpose, incoming value should be 1-20 anyway"
     )]
-    pub fn write_cache_from_pth(&self, rel_pth: GString, force_write: bool) -> bool {
-        let result = (|| -> anyhow::Result<bool> {
+    pub fn write_cache_from_pth(&self, rel_pth: GString, force_write: bool) -> CacheWriteResult {
+        let result = (|| -> anyhow::Result<CacheWriteResult> {
             let mut needs_writing = true;
             let abs_pth = self.make_abs_pth_from_rel_pth(rel_pth.clone());
             let mut timestamp = None;
@@ -266,9 +275,9 @@ impl SongSelectDbHandle {
                         filesize.cast_signed(),
                     ),
                 )?;
-                Ok(true)
+                Ok(CacheWriteResult::Inserted)
             } else {
-                Ok(false)
+                Ok(CacheWriteResult::Skipped)
             }
         })();
 
@@ -276,7 +285,7 @@ impl SongSelectDbHandle {
             Ok(b) => b,
             Err(e) => {
                 godot_warn!("Error during write_cache_from_pth: {:?}", e);
-                false
+                CacheWriteResult::Failed
             }
         }
     }
