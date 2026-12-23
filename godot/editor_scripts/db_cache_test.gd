@@ -13,6 +13,8 @@ func _run() -> void:
 		held.write_cache_from_pth("/".join(GamePathHelper.localize_pth_as_packed(pth, dir)), false)
 	for pth in pths:
 		held.get_cache_from_pth_into_dict("/".join(GamePathHelper.localize_pth_as_packed(pth, dir)))
+	
+	held.get_all_pths_into_arr()
 		
 	var end_time := Time.get_ticks_usec()
 	print("took %d usec" % (end_time - start_time))

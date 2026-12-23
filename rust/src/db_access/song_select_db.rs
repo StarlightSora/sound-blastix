@@ -213,6 +213,14 @@ pub enum CacheWriteResult {
     Skipped,
     Failed,
 }
+#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
+#[godot(via = u32)]
+pub enum BulkCacheWriteResult {
+    #[default]
+    Committed,
+    NothingToCommit,
+    AbortedFromFailure,
+}
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
@@ -330,6 +338,96 @@ impl SongSelectDbHandle {
     }
     #[func]
     #[must_use]
+    /// NOTE: If this fails in the middle of execution,
+    /// then *all* writes will be cancelled!
+    pub fn bulk_write_cache_from_pth_array(
+        &mut self,
+        rel_pths: PackedStringArray,
+        force_write: bool,
+    ) -> BulkCacheWriteResult {
+        let result = (|| -> anyhow::Result<BulkCacheWriteResult> {
+            let mut to_actually_write = Vec::new();
+            // Not sure if the memory overhead of this is worth it?
+            // Most entries will be ignored when the cache is already populated!
+            //to_actually_write.reserve(rel_pths.len());
+            for i in 0..rel_pths.len() {
+                let rel_pth = &rel_pths[i];
+                let needs_writing;
+                let abs_pth = self.make_abs_pth_from_rel_pth(rel_pth.clone());
+                let mut timestamp_filesize = None;
+                if force_write {
+                    needs_writing = true;
+                } else {
+                    (needs_writing, timestamp_filesize) =
+                        self.does_file_pth_needs_rechecking(abs_pth.clone(), rel_pth.clone())?;
+                }
+                if needs_writing {
+                    to_actually_write.push((abs_pth, rel_pth, timestamp_filesize));
+                }
+            }
+            if to_actually_write.is_empty() {
+                return Ok(BulkCacheWriteResult::NothingToCommit);
+            }
+            let tx = self.connection.transaction()?;
+            for entry in to_actually_write.iter() {
+                let (timestamp, filesize) = entry
+                    .2
+                    .map_or_else(|| DbAccessHelper::timestamp_filesize_from_pth(&entry.0), Ok)?;
+                let dbcache_form = SsDbCacheData::file_pth_to_dbcache_form(
+                    &entry.0, entry.1, timestamp, filesize,
+                )?;
+                Self::connection_execute_insert(&tx, dbcache_form)?;
+            }
+            tx.commit()?;
+            Ok(BulkCacheWriteResult::Committed)
+        })();
+
+        match result {
+            Ok(b) => b,
+            Err(e) => {
+                godot_warn!("Error during bulk_write_cache_from_pth_array: {e:#}");
+                BulkCacheWriteResult::AbortedFromFailure
+            }
+        }
+    }
+    #[func]
+    #[must_use]
+    pub fn get_all_pths_into_arr(&self) -> PackedStringArray {
+        match self.get_all_pths() {
+            Ok(o) => {
+                let mut pck = PackedStringArray::new();
+                let len = o.len();
+                pck.resize(len);
+                for i in 0..len {
+                    let entry = &o[i];
+                    pck[i] = entry.to_gstring();
+                }
+                pck
+            }
+            Err(e) => {
+                godot_warn!("get_all_pths_into_arr failed: {e:#}");
+                PackedStringArray::new()
+            }
+        }
+    }
+    /// # Errors
+    ///
+    /// If `rusqlite` fails for any reason.
+    pub fn get_all_pths(&self) -> anyhow::Result<Vec<String>> {
+        let mut stmt = self.connection.prepare(&format!(
+            "SELECT rel_path FROM {SONG_SELECT_CACHE_TABLE_NAME}"
+        ))?;
+        let mapped_rows = stmt.query_map([], |row| row.get(0))?;
+        let mut pths = Vec::new();
+        let (sz_lower, sz_upper) = mapped_rows.size_hint();
+        pths.reserve(sz_upper.unwrap_or(sz_lower));
+        for entry in mapped_rows {
+            pths.push(entry?);
+        }
+        Ok(pths)
+    }
+    #[func]
+    #[must_use]
     /// Will be an empty dictionary if the operation failed, or no cache for the given `rel_pth` existed.
     pub fn get_cache_from_pth_into_dict(
         &self,
@@ -399,12 +497,12 @@ impl SongSelectDbHandle {
                     
                     audio_title_original TEXT NOT NULL,
                     audio_artist TEXT,
-                    star_difficulty DOUBLE NOT NULL,
-                    min_bpm DOUBLE NOT NULL,
-                    max_bpm DOUBLE NOT NULL,
+                    star_difficulty REAL NOT NULL,
+                    min_bpm REAL NOT NULL,
+                    max_bpm REAL NOT NULL,
                     
-                    last_updated BIGINT NOT NULL,
-                    last_size BIGINT NOT NULL
+                    last_updated INTEGER NOT NULL,
+                    last_size INTEGER NOT NULL
                 )
                 "
             ),
