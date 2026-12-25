@@ -11,28 +11,6 @@ var tree_node: Tree
 ## }>
 var tree_view: Dictionary[StringName, Variant] = {}
 
-# TODO: move to Rust so others can benefit from this?
-# FIXME: localize_pth_as_packed is added to GamePathHelper
-func localize_pth_as_slice(glb_pth: String, ref_pth: String) -> PackedStringArray:
-	var final_slice: PackedStringArray = []
-	var glb_slice := glb_pth.split("/")
-	var ref_slice := ref_pth.split("/")
-	var common_depth := -1
-	for i in ref_slice.size():
-		if glb_slice[i] == ref_slice[i]:
-			common_depth = i
-			continue
-		else:
-			break
-	for i in range(common_depth + 1, ref_slice.size()):
-		final_slice.push_back("..")
-	for i in range(common_depth + 1, glb_slice.size()):
-		final_slice.push_back(glb_slice[i])
-	return final_slice
-
-func localize_pth_as_string(glb_pth: String, ref_pth: String) -> String:
-	return "/".join(localize_pth_as_slice(glb_pth, ref_pth))
-
 func get_or_make_tree_node(slice: PackedStringArray, idx: int, focus: Dictionary) -> Dictionary:
 	if idx >= slice.size():
 		return focus
@@ -77,7 +55,7 @@ func rescan() -> void:
 	tree_view.set(&"children", { })
 	var first := false
 	for chart_entry in charts_list:
-		var localized_slice := localize_pth_as_slice(chart_entry, ref_pth)
+		var localized_slice := GamePathHelper.localize_pth_as_parts(chart_entry, ref_pth)
 		var tree_view_entry: Dictionary = get_or_make_tree_node(localized_slice, 0, tree_view)
 		tree_view_entry[&"data"].set(&"abs_pth", chart_entry)
 		if not first:

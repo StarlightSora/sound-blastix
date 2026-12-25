@@ -12,7 +12,7 @@ func _run() -> void:
 	var pths := GamePathHelper.get_charts_pth(da)
 	#var pths_local := held.get_all_pths_into_arr()
 	for pth in pths:
-		held.write_cache_from_pth("/".join(GamePathHelper.localize_pth_as_packed(pth, dir)), false)
+		held.write_cache_from_pth(GamePathHelper.localize_pth_as_gstring(pth, dir), false)
 	#for pth in pths_local:
 	#	held.get_cache_from_pth_into_dict(pth)
 		

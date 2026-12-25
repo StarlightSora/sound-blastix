@@ -231,7 +231,7 @@ pub struct GamePathHelper {
 #[godot_api]
 impl GamePathHelper {
     #[func]
-    pub fn localize_pth_as_packed(
+    pub fn localize_pth_as_parts(
         global_path: GString,
         reference_path: GString,
     ) -> PackedStringArray {
@@ -253,6 +253,26 @@ impl GamePathHelper {
             pck.push(&glb_slice[i]);
         }
         pck
+    }
+    #[func]
+    pub fn localize_pth_as_gstring(global_path: GString, reference_path: GString) -> GString {
+        "/".to_gstring()
+            .join(&Self::localize_pth_as_parts(global_path, reference_path))
+    }
+    #[func]
+    pub fn localize_pths_as_packed(
+        global_paths: PackedStringArray,
+        reference_path: GString,
+    ) -> PackedStringArray {
+        let mut conv = PackedStringArray::new();
+        for i in 0..global_paths.len() {
+            let pth = &global_paths[i];
+            conv.push(&Self::localize_pth_as_gstring(
+                pth.clone(),
+                reference_path.clone(),
+            ));
+        }
+        conv
     }
     #[func]
     pub fn get_abs_game_directory() -> GString {

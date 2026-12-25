@@ -195,7 +195,7 @@ impl SsDbCacheData {
             star_difficulty: chart
                 .header
                 .difficulty_rating
-                .map_or_else(|| 0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
+                .map_or(0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
             min_bpm,
             max_bpm,
             last_updated: timestamp.cast_signed(),
@@ -484,6 +484,9 @@ impl SongSelectDbHandle {
             }
         }
     }
+    /// # Errors
+    ///
+    /// If `rustqlite` fails to call `execute`.
     pub fn clear_cache(&self) -> rusqlite::Result<BulkCacheWriteResult> {
         self.connection
             .execute(&format!("DELETE FROM {SONG_SELECT_CACHE_TABLE_NAME};"), [])?;
