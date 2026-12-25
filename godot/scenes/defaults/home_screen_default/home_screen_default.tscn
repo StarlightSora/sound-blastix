@@ -31,6 +31,7 @@ base_font = ExtResource("5_y887r")
 
 [sub_resource type="LabelSettings" id="LabelSettings_y887r"]
 font = SubResource("FontVariation_jtgiu")
+font_size = 12
 font_color = Color(0.75, 0.75, 0.75, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_4tv2d"]
@@ -131,7 +132,7 @@ texture = SubResource("GradientTexture1D_g30dr")
 [node name="Tagline" type="Control" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer" index="1" unique_id=1463253097]
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 0.25
+size_flags_stretch_ratio = 0.15
 
 [node name="Label" type="Label" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/Tagline" index="0" unique_id=2043367774]
 layout_mode = 1
