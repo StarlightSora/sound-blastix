@@ -413,7 +413,7 @@ impl SongSelectDbHandle {
     /// # Errors
     ///
     /// If `rusqlite` fails for any reason.
-    pub fn get_all_pths(&self) -> anyhow::Result<Vec<String>> {
+    pub fn get_all_pths(&self) -> rusqlite::Result<Vec<String>> {
         let mut stmt = self.connection.prepare(&format!(
             "SELECT rel_path FROM {SONG_SELECT_CACHE_TABLE_NAME}"
         ))?;
@@ -473,6 +473,21 @@ impl SongSelectDbHandle {
             .optional()?;
 
         Ok(result)
+    }
+    #[func]
+    pub fn clear_cache_gd(&self) -> BulkCacheWriteResult {
+        match self.clear_cache() {
+            Ok(o) => o,
+            Err(e) => {
+                godot_warn!("clear cache failed: {e:#}");
+                BulkCacheWriteResult::AbortedFromFailure
+            }
+        }
+    }
+    pub fn clear_cache(&self) -> rusqlite::Result<BulkCacheWriteResult> {
+        self.connection
+            .execute(&format!("DELETE FROM {SONG_SELECT_CACHE_TABLE_NAME};"), [])?;
+        Ok(BulkCacheWriteResult::Committed)
     }
     /// # Errors
     ///
