@@ -199,6 +199,28 @@ minimum_font_size = 8
 maximum_font_size = 16
 metadata/_edit_use_anchors_ = true
 
+[node name="ChartPathPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="6" unique_id=493688581]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.2
+
+[node name="ChartPathText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/ChartPathPanel" index="0" unique_id=1207262201]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/default_color = Color(0.8, 0.8, 0.8, 1)
+bbcode_enabled = true
+text = "migrate/some/folder/exh.sbc"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 4
+maximum_font_size = 10
+metadata/_edit_use_anchors_ = true
+
 [node name="Control" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer" index="1" unique_id=1139358725]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -208,16 +230,52 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.75
 
-[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=233063248]
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=804897063]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="SearchBar" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="0" unique_id=141862819]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar" index="0" unique_id=2059919362]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer" index="0" unique_id=1891179186]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="Top" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer" index="0" unique_id=1007088605]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SearchMain" type="LineEdit" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top" index="0" unique_id=2030221281]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+placeholder_text = "Search..."
+metadata/_edit_use_anchors_ = true
+
+[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="1" unique_id=233063248]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_x16n3")
 allow_search = false
 hide_root = true
+auto_tooltip = false
 
 [node name="StatusMargin" type="MarginContainer" parent="UiMain" index="2" unique_id=1833705363]
 layout_mode = 1

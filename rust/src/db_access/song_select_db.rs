@@ -58,42 +58,7 @@ mod ss_connection {
 }
 use ss_connection::SsConnection;
 
-use crate::{
-    chart_helpers::GdChartHelper, db_access::DbAccessHelper, file_io::conv::opt_string_to_gstring,
-};
-
-#[derive(Debug, GodotClass)]
-#[class(base=RefCounted, init)]
-pub struct SsDbCache {
-    base: Base<RefCounted>,
-    data: SsDbCacheData,
-}
-#[godot_api]
-impl SsDbCache {
-    pub fn from_data(data: SsDbCacheData) -> Gd<Self> {
-        Gd::from_init_fn(|base| Self { base, data })
-    }
-    #[func]
-    pub fn to_godot_dict(&self) -> Dictionary<StringName, Variant> {
-        dict! {
-            "file_hash" => &DbAccessHelper::bytes_to_hex_string(&self.data().file_hash).to_gstring(),
-            "rel_path" => &self.data().rel_path.to_gstring(),
-            "jacket_path" => &self.data().jacket_path.to_gstring(),
-            "jacket_artist" => &opt_string_to_gstring(self.data().jacket_artist.as_ref()),
-            "audio_path" => &self.data().audio_path.to_gstring(),
-            "audio_title_original" => &self.data().audio_title_original.to_gstring(),
-            "audio_artist" => &opt_string_to_gstring(self.data().audio_artist.as_ref()),
-            "star_difficulty" => self.data().star_difficulty,
-            "min_bpm" => self.data().min_bpm,
-            "max_bpm" => self.data().max_bpm,
-            "last_updated" => self.data().last_updated,
-            "last_size" => self.data().last_size,
-        }
-    }
-    pub fn data(&self) -> &SsDbCacheData {
-        &self.data
-    }
-}
+use crate::{chart_helpers::GdChartHelper, db_access::DbAccessHelper};
 
 #[derive(Debug, Default)]
 pub struct SsDbCacheData {
@@ -148,6 +113,22 @@ impl SsDbCacheData {
     }
     pub fn to_godot_dict(self) -> Dictionary<StringName, Variant> {
         dict! {
+            "file_hash" => &DbAccessHelper::bytes_to_hex_string(&self.file_hash).to_gstring(),
+            "rel_path" => self.rel_path,
+            "jacket_path" => self.jacket_path,
+            "jacket_artist" => self.jacket_artist.unwrap_or_default(),
+            "audio_path" => self.audio_path,
+            "audio_title_original" => self.audio_title_original,
+            "audio_artist" => self.audio_artist.unwrap_or_default(),
+            "star_difficulty" => self.star_difficulty,
+            "min_bpm" => self.min_bpm,
+            "max_bpm" => self.max_bpm,
+            "last_updated" => self.last_updated,
+            "last_size" => self.last_size,
+        }
+    }
+    pub fn to_godot_vdict(self) -> VarDictionary {
+        vdict! {
             "file_hash" => &DbAccessHelper::bytes_to_hex_string(&self.file_hash).to_gstring(),
             "rel_path" => self.rel_path,
             "jacket_path" => self.jacket_path,
@@ -473,6 +454,61 @@ impl SongSelectDbHandle {
             .optional()?;
 
         Ok(result)
+    }
+    #[func]
+    #[must_use]
+    /// Will be an empty dictionary if the operation failed.
+    pub fn get_all_cache_into_dict(&self) -> Dictionary<GString, VarDictionary> {
+        match self.get_all_cache() {
+            Ok(o) => {
+                let mut dict = Dictionary::new();
+                for entry in o {
+                    dict.get_or_insert(&entry.0, &SsDbCacheData::to_godot_vdict(entry.1));
+                }
+                dict
+            }
+            Err(e) => {
+                godot_warn!("get_all_cache failed: {e:#}");
+                Dictionary::new()
+            }
+        }
+    }
+    /// # Errors
+    ///
+    /// If `Statement::query_map` fails, or DB values are of incorrect types.
+    pub fn get_all_cache(&self) -> anyhow::Result<Vec<(String, SsDbCacheData)>> {
+        let mut stmt = self.connection.prepare(&format!(
+            "SELECT
+                rel_path, file_hash, rel_path, jacket_path, jacket_artist,
+                audio_path, audio_title_original, audio_artist, star_difficulty, min_bpm,
+                max_bpm, last_updated, last_size
+            FROM {SONG_SELECT_CACHE_TABLE_NAME}"
+        ))?;
+        let result = stmt.query_map([], |row| {
+            Ok((
+                row.get(0)?,
+                SsDbCacheData {
+                    file_hash: row.get(1)?,
+                    rel_path: row.get(2)?,
+                    jacket_path: row.get(3)?,
+                    jacket_artist: row.get(4)?,
+                    audio_path: row.get(5)?,
+                    audio_title_original: row.get(6)?,
+                    audio_artist: row.get(7)?,
+                    star_difficulty: row.get(8)?,
+                    min_bpm: row.get(9)?,
+                    max_bpm: row.get(10)?,
+                    last_updated: row.get(11)?,
+                    last_size: row.get(12)?,
+                },
+            ))
+        })?;
+        let mut vecified = Vec::new();
+        for entry in result {
+            vecified.push(entry?);
+        }
+
+        Ok(vecified)
     }
     #[func]
     pub fn clear_cache_gd(&self) -> BulkCacheWriteResult {
