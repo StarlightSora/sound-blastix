@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Sound Blastix"
-config/version="indev"
-run/main_scene="uid://ett45cprl75m"
+config/version="0.0.0"
+run/main_scene="uid://bf3o1gyikxv21"
 config/features=PackedStringArray("4.8", "Mobile")
 run/max_fps=240
 config/icon="res://icon.svg"

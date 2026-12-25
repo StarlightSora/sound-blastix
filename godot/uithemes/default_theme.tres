@@ -6,8 +6,69 @@
 [ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="3_7iity"]
 [ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="4_2txvu"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7iity"]
+bg_color = Color(0.35, 0.35, 0.35, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ro07y"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.75)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 6
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dleat"]
+bg_color = Color(0.15, 0.15, 0.15, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vsiqy"]
+bg_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edesi"]
+bg_color = Color(0.1, 0.1, 0.1, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y887r"]
+bg_color = Color(0.05, 0.05, 0.05, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 3
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2txvu"]
-bg_color = Color(0.8, 0.8, 0.8, 0.49803922)
+bg_color = Color(0.3, 0.3, 0.3, 0.49803922)
 corner_radius_top_left = 32
 corner_radius_top_right = 32
 corner_radius_bottom_right = 32
@@ -15,7 +76,7 @@ corner_radius_bottom_left = 32
 corner_detail = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pxxf2"]
-bg_color = Color(1, 1, 1, 1)
+bg_color = Color(0.7, 0.7, 0.7, 1)
 corner_radius_top_left = 32
 corner_radius_top_right = 32
 corner_radius_bottom_right = 32
@@ -25,12 +86,18 @@ corner_detail = 4
 [resource]
 default_font = ExtResource("1_pffve")
 BoxContainer/constants/separation = 2
+Button/styles/disabled = SubResource("StyleBoxFlat_7iity")
+Button/styles/focus = SubResource("StyleBoxFlat_ro07y")
+Button/styles/hover = SubResource("StyleBoxFlat_dleat")
+Button/styles/normal = SubResource("StyleBoxFlat_vsiqy")
+Button/styles/pressed = SubResource("StyleBoxFlat_edesi")
 GridContainer/constants/h_separation = 2
 GridContainer/constants/v_separation = 2
 MarginContainer/constants/margin_bottom = 4
 MarginContainer/constants/margin_left = 4
 MarginContainer/constants/margin_right = 4
 MarginContainer/constants/margin_top = 4
+Panel/styles/panel = SubResource("StyleBoxFlat_y887r")
 ProgressBar/styles/background = SubResource("StyleBoxFlat_2txvu")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_pxxf2")
 RichTextLabel/fonts/bold_font = ExtResource("1_2txvu")

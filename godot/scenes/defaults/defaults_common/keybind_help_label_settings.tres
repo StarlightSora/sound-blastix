@@ -1,0 +1,8 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://ck02lsgwwlu7s"]
+
+[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="1_fyk8u"]
+
+[resource]
+line_spacing = 0.0
+font = ExtResource("1_fyk8u")
+font_size = 12
