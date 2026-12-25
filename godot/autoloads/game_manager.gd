@@ -97,6 +97,7 @@ func get_next_batch_size_hint(this_dt_usec: int, this_batch_size: int) -> int:
 func migrate_kson_charts() -> bool:
 	if _migration_iterator:
 		return false
+	is_busy = true
 	_migration_iterator = GamePathHelper.migrate_ksh_kson_folder(null, null)
 	var batch_size := 2
 	var max_size := _migration_iterator.get_starting_size()
@@ -135,6 +136,7 @@ func migrate_kson_charts() -> bool:
 			1.0
 		)
 	_migration_iterator = null
+	is_busy = false
 	return true
 
 ## async
