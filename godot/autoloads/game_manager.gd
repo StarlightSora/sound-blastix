@@ -1,27 +1,68 @@
 
 extends Node
 
-# var settings := Dictionary({})
+signal busy_status_changed(is_busy: bool)
+signal task_output_message(channel_ident: StringName, channel_variant: ChannelVariant, message: String, progress_hint: float)
 
+enum ChannelVariant {
+	VRB,
+	OUT,
+	WRN,
+	ERR,
+}
+
+# var settings := Dictionary({})
+const PROGRESS_IRRELEVANT = -1.0
 const TARGET_PROCESSING_TIME_USEC = 66667
 const SLIDING_WINDOW_MAX_SIZE = 15
 const SONGS_FOLDER = "songs"
 const TEST_LEVEL = "songs/test_pack/calibration/calibration.sbc"
-var _selected_level: String
-
-var recent_processing_usecs: PackedInt64Array = PackedInt64Array()
-var recent_processing_batches: PackedInt32Array = PackedInt32Array()
 var chart_pths: PackedStringArray
 
+var is_busy: bool = true:
+	set(a):
+		is_busy = a
+		busy_status_changed.emit(a)
+
+var _selected_level: String
+var _migration_iterator: KshKsonMigrationIterator
+var _recent_processing_usecs: PackedInt64Array = PackedInt64Array()
+var _recent_processing_batches: PackedInt32Array = PackedInt32Array()
+
 func _ready() -> void:
-	print("Loaded Game Manager")
+	task_output_message.emit(
+		&"ready", 
+		ChannelVariant.OUT,
+		"Initializing",
+		0.0
+	)
+	print("Loading Game Manager")
 	# load the test level
 	# set_level_path(GamePathHelper.get_abs_game_directory().path_join(TEST_LEVEL))
 	var ss_db_handle := acquire_ss_db_handle()
 	if ss_db_handle:
-		await rescan_for_songs(ss_db_handle)
+		task_output_message.emit(
+			&"ready", 
+			ChannelVariant.OUT,
+			"Invoke rescan_for_charts",
+			0.5
+		)
+		await rescan_for_charts(ss_db_handle)
 	else:
 		push_warning("Failed to acquire SongSelectDbHandle")
+		task_output_message.emit(
+			&"ready", 
+			ChannelVariant.ERR,
+			"Failed to acquire SongSelectDbHandle",
+			PROGRESS_IRRELEVANT
+		)
+	task_output_message.emit(
+		&"ready", 
+		ChannelVariant.OUT,
+		"Ready!",
+		1.0
+	)
+	is_busy = false
 
 # TODO: maybe level path validation before loading?
 func set_level_path(level_path: String) -> void:
@@ -32,15 +73,15 @@ func get_level_path() -> String:
 
 
 func clear_recent_processing_history() -> void:
-	recent_processing_usecs.clear()
-	recent_processing_batches.clear()
+	_recent_processing_usecs.clear()
+	_recent_processing_batches.clear()
 
 func get_next_batch_size_hint(this_dt_usec: int, this_batch_size: int) -> int:
-	recent_processing_usecs.push_back(this_dt_usec)
-	recent_processing_batches.push_back(this_batch_size)
-	var processing_history_size := recent_processing_usecs.size()
-	var sliced_usecs := recent_processing_usecs.slice(maxi(0, processing_history_size - SLIDING_WINDOW_MAX_SIZE))
-	var sliced_batches := recent_processing_batches.slice(maxi(0, processing_history_size - SLIDING_WINDOW_MAX_SIZE))
+	_recent_processing_usecs.push_back(this_dt_usec)
+	_recent_processing_batches.push_back(this_batch_size)
+	var processing_history_size := _recent_processing_usecs.size()
+	var sliced_usecs := _recent_processing_usecs.slice(maxi(0, processing_history_size - SLIDING_WINDOW_MAX_SIZE))
+	var sliced_batches := _recent_processing_batches.slice(maxi(0, processing_history_size - SLIDING_WINDOW_MAX_SIZE))
 	sliced_usecs.sort()
 	sliced_batches.sort()
 	var sliced_usecs_accum := 0
@@ -53,7 +94,51 @@ func get_next_batch_size_hint(this_dt_usec: int, this_batch_size: int) -> int:
 	return ceili(TARGET_PROCESSING_TIME_USEC as float / (usec_calc / batch_calc))
 
 ## async
-func rescan_for_songs(ss_db_handle: SongSelectDbHandle) -> bool:
+func migrate_kson_charts() -> bool:
+	if _migration_iterator:
+		return false
+	_migration_iterator = GamePathHelper.migrate_ksh_kson_folder(null, null)
+	var batch_size := 2
+	var max_size := _migration_iterator.get_starting_size()
+	while not _migration_iterator.is_empty():
+		var t0 := Time.get_ticks_usec()
+		for _i in range(batch_size):
+			var result := _migration_iterator.advance()
+			match result:
+				0:
+					pass
+				1:
+					break
+				2:
+					push_warning("KshKsonMigrationIterator.advance failed")
+					task_output_message.emit(
+						&"migrate_kson_charts", 
+						ChannelVariant.ERR,
+						"KshKsonMigrationIterator.advance failed",
+						PROGRESS_IRRELEVANT
+					)
+		var t1 := Time.get_ticks_usec()
+		var dt := t1 - t0
+		batch_size = get_next_batch_size_hint(dt, batch_size)
+		task_output_message.emit(
+			&"rescan_for_charts",
+			ChannelVariant.OUT,
+			"Migrating file " + str(max_size - _migration_iterator.get_size()) + "/" + str(max_size),
+			_migration_iterator.progress()
+		)
+		if not _migration_iterator.is_empty():
+			await get_tree().process_frame
+	task_output_message.emit(
+			&"rescan_for_charts",
+			ChannelVariant.OUT,
+			"Migration complete",
+			1.0
+		)
+	_migration_iterator = null
+	return true
+
+## async
+func rescan_for_charts(ss_db_handle: SongSelectDbHandle) -> bool:
 	var songs_folder_da := GamePathHelper.get_dir_access_of_game_directory()
 	songs_folder_da.change_dir(SONGS_FOLDER)
 	chart_pths = GamePathHelper.localize_pths_as_packed(
@@ -70,10 +155,21 @@ func rescan_for_songs(ss_db_handle: SongSelectDbHandle) -> bool:
 		var sliced := chart_pths.slice(slice_start, slice_end)
 		if ss_db_handle.bulk_write_cache_from_pth_array(sliced, false) == 2:
 			push_warning("bulk_write_cache_from_pth_array failed")
+			task_output_message.emit(
+				&"rescan_for_charts", 
+				ChannelVariant.ERR,
+				"bulk_write_cache_from_pth_array failed",
+				PROGRESS_IRRELEVANT
+			)
 		var t1 := Time.get_ticks_usec()
 		var dt := t1 - t0
 		var next_batch_size := get_next_batch_size_hint(dt, batch_size)
-		print("Updating song select cache " + str(slice_end) + "/" + str(max_size) + " (batch size " + str(slice_end - slice_start) + ", took " + str(dt) + "us)")
+		task_output_message.emit(
+			&"rescan_for_charts",
+			ChannelVariant.OUT,
+			"Updating cache " + str(slice_end) + "/" + str(max_size) + " charts scanned",
+			slice_end as float / max_size as float
+		)
 		slice_start = slice_end
 		slice_end = mini(slice_end + next_batch_size, max_size)
 		if slice_start < max_size:
@@ -82,7 +178,12 @@ func rescan_for_songs(ss_db_handle: SongSelectDbHandle) -> bool:
 			break
 	# TODO: Clear stale entries
 	clear_recent_processing_history()
-	print("Song select cache updated")
+	task_output_message.emit(
+		&"rescan_for_charts", 
+		ChannelVariant.OUT,
+		"Complete",
+		1.0
+	)
 	return true
 
 ## Nullable (fallible

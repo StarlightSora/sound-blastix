@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://kmwrelr1hpxo"]
+
+[ext_resource type="Script" uid="uid://dysh77vn2u63r" path="res://scenes/menu_classes/bases/home_screen.gd" id="1_rpsea"]
+
+[node name="HomeScreen" type="Node" unique_id=672085295]
+script = ExtResource("1_rpsea")

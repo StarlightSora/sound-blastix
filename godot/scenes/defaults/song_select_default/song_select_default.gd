@@ -43,9 +43,10 @@ func rescan() -> void:
 	if old_root:
 		old_root.free()
 	var root := tree_node.create_item()
-	var charts_dir := DirAccess.open(GamePathHelper.get_abs_game_directory().path_join(SONGS_FOLDER))
+	var charts_pth := GamePathHelper.get_abs_game_directory().path_join(SONGS_FOLDER)
+	var charts_dir := DirAccess.open(charts_pth)
 	var ref_pth := charts_dir.get_current_dir()
-	var charts_list := GamePathHelper.get_charts_pth(charts_dir)
+	var charts_list := SongSelectDbHandle.from_dir_pth(charts_pth).get_all_pths_into_arr() #GamePathHelper.get_charts_pth(charts_dir)
 	tree_view.clear()
 	tree_view.set(&"data", {
 		&"item": root,
@@ -54,14 +55,15 @@ func rescan() -> void:
 	root.set_meta(&"view_slice", PackedStringArray())
 	tree_view.set(&"children", { })
 	var first := false
-	for chart_entry in charts_list:
-		var localized_slice := GamePathHelper.localize_pth_as_parts(chart_entry, ref_pth)
+	for chart_entry_local in charts_list:
+		var localized_slice := chart_entry_local.split("/")
+		var chart_entry_global := charts_pth.path_join(chart_entry_local)
 		var tree_view_entry: Dictionary = get_or_make_tree_node(localized_slice, 0, tree_view)
-		tree_view_entry[&"data"].set(&"abs_pth", chart_entry)
+		tree_view_entry[&"data"].set(&"abs_pth", chart_entry_global)
 		if not first:
 			first = true
-			chart_data = GdChartData.from_cfg_path(chart_entry)
-			chart_pth = chart_entry
+			chart_data = GdChartData.from_cfg_path(chart_entry_global)
+			chart_pth = chart_entry_global
 			if chart_data:
 				display_chart_info()
 			else:
@@ -120,5 +122,8 @@ func _input(event: InputEvent) -> void:
 			# TODO: Should be switch to change_scene_to_node?
 			if chart_data and chart_pth:
 				GameManagerAutoload.set_level_path(chart_pth)
-				print("working...")
+				print("switching to GameplayMain...")
 				get_tree().change_scene_to_file("uid://eeo52ar1xcsx")
+		elif event.is_action_pressed(&"menu_back"):
+			print("Switching to HomeScreen...")
+			get_tree().change_scene_to_file("uid://bf3o1gyikxv21")
