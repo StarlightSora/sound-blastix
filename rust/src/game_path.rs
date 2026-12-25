@@ -14,9 +14,14 @@ use crate::ksh_kson_translation::KshKsonTranslator;
 const SONG_DIR: &str = "songs";
 const MIGRATE_DIR: &str = "migrate";
 const SONGS_LOOK_FOR_EXT: [&str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
-const MIGRATE_LOOK_FOR_EXT: [&str; 9] = [
+const MIGRATE_LOOK_FOR_EXT_FULL: [&str; 9] = [
     ".ksh", ".kson", ".ogg", ".mp3", ".wav", ".png", ".jpg", ".webp", ".bmp",
 ];
+const MIGRATE_LOOK_FOR_EXT_CHARTS_ONLY: [&str; 2] = [".ksh", ".kson"];
+const MIGRATE_LOOK_FOR_EXT_ALL_MEDIA: [&str; 7] =
+    [".ogg", ".mp3", ".wav", ".png", ".jpg", ".webp", ".bmp"];
+const MIGRATE_LOOK_FOR_EXT_IMAGES_ONLY: [&str; 4] = [".png", ".jpg", ".webp", ".bmp"];
+const MIGRATE_LOOK_FOR_EXT_AUDIO_ONLY: [&str; 3] = [".ogg", ".mp3", ".wav"];
 
 enum DirAccessFailure {
     MkdirFailure,
@@ -35,6 +40,17 @@ pub enum MigrationIteratorResult {
     SerdeFailure,
     LockFailure,
     UnknownFileExt,
+}
+
+#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
+#[godot(via = u32)]
+pub enum MigrationMode {
+    #[default]
+    Full,
+    ChartsOnly,
+    AllMedia,
+    ImagesOnly,
+    AudioOnly,
 }
 
 #[derive(Debug, GodotClass)]
@@ -308,7 +324,15 @@ impl GamePathHelper {
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,
+        migration_mode: MigrationMode,
     ) -> Option<Gd<KshKsonMigrationIterator>> {
+        let migrate_look_for_iter = match migration_mode {
+            MigrationMode::Full => MIGRATE_LOOK_FOR_EXT_FULL.iter(),
+            MigrationMode::ChartsOnly => MIGRATE_LOOK_FOR_EXT_CHARTS_ONLY.iter(),
+            MigrationMode::AllMedia => MIGRATE_LOOK_FOR_EXT_ALL_MEDIA.iter(),
+            MigrationMode::ImagesOnly => MIGRATE_LOOK_FOR_EXT_IMAGES_ONLY.iter(),
+            MigrationMode::AudioOnly => MIGRATE_LOOK_FOR_EXT_AUDIO_ONLY.iter(),
+        };
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
@@ -320,7 +344,7 @@ impl GamePathHelper {
                     Self::recurse_dir(
                         da.clone(),
                         &mut found_charts_pth,
-                        MIGRATE_LOOK_FOR_EXT.iter(),
+                        migrate_look_for_iter.clone(),
                     );
                     Some((found_charts_pth, da))
                 } else {
@@ -332,7 +356,7 @@ impl GamePathHelper {
                 Self::recurse_dir(
                     da.clone(),
                     &mut found_charts_pth,
-                    MIGRATE_LOOK_FOR_EXT.iter(),
+                    migrate_look_for_iter.clone(),
                 );
                 Some((found_charts_pth, da))
             },
