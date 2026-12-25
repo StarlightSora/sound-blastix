@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/defaults_common/bgstripe.webp" id="3_ifc1h"]
 [ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="4_4tv2d"]
 [ext_resource type="FontFile" uid="uid://3li6a3sks7im" path="res://fonts/poppins/Poppins-SemiBold.ttf" id="5_w6xoj"]
+[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="5_y887r"]
 [ext_resource type="LabelSettings" uid="uid://ck02lsgwwlu7s" path="res://scenes/defaults/defaults_common/keybind_help_label_settings.tres" id="6_g30dr"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4tv2d"]
@@ -18,8 +19,28 @@ base_font = ExtResource("4_4tv2d")
 variation_embolden = 1.0
 variation_transform = Transform2D(1, 0.25, 0, 1, 0, 0)
 
+[sub_resource type="Gradient" id="Gradient_g30dr"]
+offsets = PackedFloat32Array(0.25, 0.5, 0.75)
+colors = PackedColorArray(0.6666667, 1, 1, 1, 1, 1, 1, 1, 1, 0.6666667, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_g30dr"]
+gradient = SubResource("Gradient_g30dr")
+
+[sub_resource type="FontVariation" id="FontVariation_jtgiu"]
+base_font = ExtResource("5_y887r")
+
+[sub_resource type="LabelSettings" id="LabelSettings_y887r"]
+font = SubResource("FontVariation_jtgiu")
+font_color = Color(0.75, 0.75, 0.75, 1)
+
 [sub_resource type="LabelSettings" id="LabelSettings_4tv2d"]
 font = ExtResource("5_w6xoj")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pxxf2"]
+texture = ExtResource("3_ifc1h")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(0.1, 0.1, 0.1, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_g30dr"]
 
@@ -81,6 +102,7 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Title" type="RichTextLabel" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/TitleCtrl" index="0" unique_id=669495208]
+clip_children = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -97,12 +119,39 @@ horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
 
-[node name="VersionCtrl" type="Control" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer" index="1" unique_id=1463253097]
+[node name="TextureRect" type="TextureRect" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/TitleCtrl/Title" index="2" unique_id=110571874]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture1D_g30dr")
+
+[node name="Tagline" type="Control" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer" index="1" unique_id=1463253097]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.25
 
-[node name="Version" type="Label" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/VersionCtrl" index="0" unique_id=2043367774]
+[node name="Label" type="Label" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/Tagline" index="0" unique_id=2043367774]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "≈ Blast Your Rhythm ≈"
+label_settings = SubResource("LabelSettings_y887r")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="VersionCtrl" type="Control" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer" index="2" unique_id=1327709836]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.25
+
+[node name="Version" type="Label" parent="UIMain/MainMargin/VBoxContainer/Header/VBoxContainer/VersionCtrl" index="0" unique_id=147541947]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -176,7 +225,121 @@ grow_vertical = 2
 disabled = true
 text = "Options (TODO)"
 
-[node name="StatusMargin" type="MarginContainer" parent="UIMain" index="2" unique_id=1795377341]
+[node name="Popup" type="Control" parent="UIMain" index="2" unique_id=928487847]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="PopupCurtain" type="Panel" parent="UIMain/Popup" index="0" unique_id=1771130570]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_pxxf2")
+metadata/_edit_use_anchors_ = true
+
+[node name="PopupCenter" type="Control" parent="UIMain/Popup" index="1" unique_id=850547887]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -275.0
+offset_top = -175.0
+offset_right = 275.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+metadata/_edit_use_anchors_ = true
+
+[node name="Panel" type="Panel" parent="UIMain/Popup/PopupCenter" index="0" unique_id=1835306971]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="UIMain/Popup/PopupCenter" index="1" unique_id=1983047834]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UIMain/Popup/PopupCenter/MarginContainer" index="0" unique_id=241158371]
+layout_mode = 2
+
+[node name="Body" type="Control" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer" index="0" unique_id=1843766617]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RichTextLabel" type="RichTextLabel" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer/Body" index="0" unique_id=242248755]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "This option will migrate all [code].ksh[/code]/[code].kson[/code] charts and their associated files (i.e. [code].jpg[/code], [code].ogg[/code]) inside [code]migrate/[/code] (if this folder doesn't exist, make it manually and put your charts there) will be migrated to [code]songs/migrate/[/code].
+This process may take a while (usually [b]several minutes[/b] on modern SSDs; slower on HDDs), and needs a [b]few gigabytes of space[/b], depending on how big your chart collection is.
+
+If this is the [b]first time[/b] you are running this procedure, or if you obtained new charts to migrate, use [code]Migrate All[/code].
+If you simply need to update the migrated [code].sbc[/code] charts into a newer standard, prefer using [code]Charts Only[/code].
+
+[b][i]Do not close the game while this operation runs![/i][/b] If you do, you will need to start the procedure again from the beginning."
+horizontal_alignment = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="Footer" type="Control" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer" index="1" unique_id=1178798459]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer/Footer" index="0" unique_id=147121604]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="All" type="Button" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer/Footer/HBoxContainer" index="0" unique_id=1377548135]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Migrate All"
+
+[node name="Selective" type="Button" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer/Footer/HBoxContainer" index="1" unique_id=245478679]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Charts Only"
+
+[node name="Cancel" type="Button" parent="UIMain/Popup/PopupCenter/MarginContainer/VBoxContainer/Footer/HBoxContainer" index="2" unique_id=1888050769]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel
+"
+
+[node name="StatusMargin" type="MarginContainer" parent="UIMain" index="3" unique_id=1795377341]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -185,10 +348,12 @@ anchor_bottom = 1.0
 offset_top = -50.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 metadata/_edit_use_anchors_ = true
 
 [node name="StatusBar" type="Control" parent="UIMain/StatusMargin" index="0" unique_id=784923086]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="QuitTooltip" type="Label" parent="UIMain/StatusMargin/StatusBar" index="0" unique_id=216503365]
 layout_mode = 1
@@ -202,6 +367,7 @@ offset_top = -23.0
 grow_horizontal = 0
 grow_vertical = 0
 pivot_offset_ratio = Vector2(1, 1)
+mouse_filter = 1
 text = "[ALT + F4] Quit"
 label_settings = ExtResource("6_g30dr")
 horizontal_alignment = 2
@@ -215,6 +381,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 1
 text = "Output goes here..."
 label_settings = SubResource("LabelSettings_g30dr")
 vertical_alignment = 2

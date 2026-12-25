@@ -61,11 +61,11 @@ corner_detail = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y887r"]
 bg_color = Color(0.05, 0.05, 0.05, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 3
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2txvu"]
 bg_color = Color(0.3, 0.3, 0.3, 0.49803922)

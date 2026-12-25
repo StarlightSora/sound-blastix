@@ -228,10 +228,12 @@ anchor_bottom = 1.0
 offset_top = -50.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 metadata/_edit_use_anchors_ = true
 
 [node name="StatusBar" type="Control" parent="UiMain/StatusMargin" index="0" unique_id=141463896]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="QuitTooltip" type="Label" parent="UiMain/StatusMargin/StatusBar" index="0" unique_id=1091701169]
 layout_mode = 1

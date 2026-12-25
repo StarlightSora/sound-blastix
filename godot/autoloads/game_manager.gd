@@ -94,12 +94,12 @@ func get_next_batch_size_hint(this_dt_usec: int, this_batch_size: int) -> int:
 	return ceili(TARGET_PROCESSING_TIME_USEC as float / (usec_calc / batch_calc))
 
 ## async
-func migrate_kson_charts() -> bool:
+func migrate_kson_charts(migration_mode: int) -> bool:
 	if _migration_iterator:
 		return false
 	is_busy = true
 	clear_recent_processing_history()
-	_migration_iterator = GamePathHelper.migrate_ksh_kson_folder(null, null)
+	_migration_iterator = GamePathHelper.migrate_ksh_kson_folder(null, null, migration_mode)
 	var batch_size := 2
 	var max_size := _migration_iterator.get_starting_size()
 	while not _migration_iterator.is_empty():
@@ -172,7 +172,7 @@ func rescan_for_charts(ss_db_handle: SongSelectDbHandle) -> bool:
 		task_output_message.emit(
 			&"rescan_for_charts",
 			ChannelVariant.OUT,
-			"Updating cache " + str(slice_end) + "/" + str(max_size) + " charts scanned",
+			"Updating cache " + str(slice_end) + "/" + str(max_size),
 			slice_end as float / max_size as float
 		)
 		slice_start = slice_end
