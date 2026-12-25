@@ -503,7 +503,7 @@ impl SongSelectDbHandle {
                     
                     last_updated INTEGER NOT NULL,
                     last_size INTEGER NOT NULL
-                )
+                ) STRICT
                 "
             ),
             [],
