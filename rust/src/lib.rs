@@ -8,6 +8,8 @@ pub mod game_path;
 pub mod hit_data;
 pub mod ksh_kson_translation;
 
+extern crate godot_toml;
+
 struct MainRustExt;
 
 #[gdextension]
