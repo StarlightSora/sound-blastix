@@ -15,7 +15,7 @@ hex = "0.4.3"
 sha2 = "0.11.3"
 anyhow = "1.0.105"
 thiserror = "2.0.21"
-godot-toml = { git = "https://github.com/StarlightSora/godot-toml.git", version = "0.1.0" }
+godot-toml = { version = "0.1" }
 
 
 [lib]

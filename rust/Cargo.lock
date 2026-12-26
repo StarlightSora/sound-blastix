@@ -199,7 +199,8 @@ dependencies = [
 [[package]]
 name = "godot-toml"
 version = "0.1.0"
-source = "git+https://github.com/StarlightSora/godot-toml.git#bcd97191a57375f3a6173036e30398f4919ba974"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af0dc137ff86cf7601d5ec7f05e9871b0071a112fb38183e064512b0e3a6d7aa"
 dependencies = [
  "godot",
  "thiserror 2.0.24",
