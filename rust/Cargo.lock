@@ -199,9 +199,10 @@ dependencies = [
 [[package]]
 name = "godot-toml"
 version = "0.1.0"
-source = "git+https://github.com/StarlightSora/godot-toml.git#1af4259d02b75c5ef7a5e9ce0dc73c263af78838"
+source = "git+https://github.com/StarlightSora/godot-toml.git#bcd97191a57375f3a6173036e30398f4919ba974"
 dependencies = [
  "godot",
+ "thiserror 2.0.24",
  "toml",
 ]
 
