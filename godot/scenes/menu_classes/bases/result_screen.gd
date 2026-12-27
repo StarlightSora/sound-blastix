@@ -6,7 +6,7 @@ extends Node
 ## Array<T<StringName, Variant>>
 ##
 ## where T: Dictionary, and has the following fields:
-## 
+##
 ## &"orig_time": float
 ##
 ## &"diff": float
@@ -16,6 +16,7 @@ extends Node
 ## Needs to be set before _ready; call inject_data
 @export var notes_hit_history: Array[Dictionary]
 @export var chart_pth: String
+
 
 func inject_data(
 	judgement_provider_: JudgementProvider,
@@ -28,6 +29,7 @@ func inject_data(
 	notes_hit_history = notes_hit_history_
 	chart_pth = chart_pth_
 	return self
+
 
 ## This should be call_deferred in _ready
 func then_boot() -> void:

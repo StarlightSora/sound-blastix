@@ -11,7 +11,8 @@ var search_box: LineEdit
 ##    &"data": Dictionary<StringName, Variant>,
 ##    &"children": Dictionary<StringName, Dictionary<String, TreeItem or RecursiveSelf>>,
 ## }>
-var tree_view: Dictionary[StringName, Variant] = {}
+var tree_view: Dictionary[StringName, Variant] = { }
+
 
 ## TODO: we prob want a more proper song selector instead of relying on Tree
 func get_or_make_tree_node(slice: PackedStringArray, idx: int, focus: Dictionary) -> Dictionary:
@@ -22,13 +23,12 @@ func get_or_make_tree_node(slice: PackedStringArray, idx: int, focus: Dictionary
 		var new_tree_item: TreeItem = focus[&"data"][&"item"].create_child()
 		new_tree_item.set_text(0, next_ident)
 		new_tree_item.set_meta(&"view_slice", slice.slice(0, idx + 1))
-		focus[&"children"].set(next_ident, {
-			&"data": {
-				&"item": new_tree_item,
-			},
-			&"children": { }
-		})
+		focus[&"children"].set(
+			next_ident,
+			{ &"data": { &"item": new_tree_item }, &"children": { } },
+		)
 	return get_or_make_tree_node(slice, idx + 1, focus[&"children"][next_ident])
+
 
 ## return value can be an empty dictionary if not found;
 ## check with Dictionary.is_empty()
@@ -40,6 +40,7 @@ func get_tree_view_entry(slice: PackedStringArray, idx: int, focus: Dictionary) 
 		return get_tree_view_entry(slice, idx + 1, focus[&"children"][next_ident])
 	else:
 		return { }
+
 
 func rescan() -> void:
 	var old_root := tree_node.get_root()
@@ -54,11 +55,7 @@ func rescan() -> void:
 	# FIXME: This causes a slight lag spike. maybe because we convert it to a vdict before receiving?
 	#var charts_data_dict := db_handle.get_all_cache_into_dict()
 	tree_view.clear()
-	tree_view.set(&"data", {
-		&"item": root,
-		&"abs_pth": ref_pth,
-		&"rel_pth": ""
-	})
+	tree_view.set(&"data", { &"item": root, &"abs_pth": ref_pth, &"rel_pth": "" })
 	root.set_meta(&"view_slice", PackedStringArray())
 	tree_view.set(&"children", { })
 	var first := false
@@ -79,8 +76,11 @@ func rescan() -> void:
 			else:
 				push_warning("GdChartData.from_cfg_path failed")
 
+
 func display_chart_info() -> void:
-	var star_difficulty := JudgementProvider.get_star_difficulty_from_kson_difficulty(chart_data.header.difficulty_rating)
+	var star_difficulty := JudgementProvider.get_star_difficulty_from_kson_difficulty(
+		chart_data.header.difficulty_rating
+	)
 	var min_bpm: float = INF
 	var max_bpm: float = 0.0
 	for entry in chart_data.footer.var_bpm:
@@ -90,18 +90,22 @@ func display_chart_info() -> void:
 		if local_bpm > max_bpm:
 			max_bpm = local_bpm
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
-		= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
+			= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
-		= "[color=ffaaff][b]%s[/b][/color]" % chart_data.header.audio_title_original # TODO: use _locale
+			= "[color=ffaaff][b]%s[/b][/color]" % chart_data.header.audio_title_original # TODO: use _locale
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongArtistPanel/SongArtistText.text \
-		= "[color=ffaaff][b]Artist[/b][/color] %s" % chart_data.header.audio_artist
+			= "[color=ffaaff][b]Artist[/b][/color] %s" % chart_data.header.audio_artist
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/ChartAuthorPanel/ChartAuthorText.text \
-		= "[color=ffaaff][b]Effected By[/b][/color] %s" % chart_data.header.effect_author
+			= "[color=ffaaff][b]Effected By[/b][/color] %s" % chart_data.header.effect_author
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/ChartPathPanel/ChartPathText.text \
-		= chart_pth_rel
+			= chart_pth_rel
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongBpmPanel/SongBpmText.text \
-		= "[color=ffaaff][b]BPM[/b][/color] %s" % \
-		(str(min_bpm as int) if min_bpm == max_bpm else (str(min_bpm as int) + "~" + str(max_bpm as int)))
+			= "[color=ffaaff][b]BPM[/b][/color] %s" % \
+			(
+				str(min_bpm as int) if min_bpm == max_bpm else (
+					str(min_bpm as int) + "~" + str(max_bpm as int)
+				)
+			)
 	var jacket_filename := chart_data.header.jacket_path
 	var jacket_pth := chart_pth.get_base_dir().path_join(jacket_filename)
 	if FileAccess.file_exists(jacket_pth):
@@ -110,6 +114,7 @@ func display_chart_info() -> void:
 		$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = img_tex
 	else:
 		$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
+
 
 func _on_cell_selected() -> void:
 	var item := tree_node.get_selected()
@@ -124,10 +129,11 @@ func _on_cell_selected() -> void:
 		else:
 			push_warning("GdChartData.from_cfg_path failed")
 
+
 func _on_search_box_text_changed(_changed_to: String) -> void:
 	# TODO: This UI needs a refactor to be a shallow list or something instead
 	pass
-		
+
 
 func _ready() -> void:
 	tree_node = $UiMain/HBoxContainer/ChartListside/VBoxContainer/ChartTree
@@ -135,6 +141,7 @@ func _ready() -> void:
 	call_deferred(&"rescan")
 	tree_node.cell_selected.connect(_on_cell_selected)
 	search_box.text_changed.connect(_on_search_box_text_changed)
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:

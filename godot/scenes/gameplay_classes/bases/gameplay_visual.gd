@@ -1,10 +1,12 @@
 class_name GameplayVisual
 extends Node
 
-var core: GameplayCore  ## Must be set externally ASAP!
+var core: GameplayCore ## Must be set externally ASAP!
+
 
 func on_core_setup_finished() -> void:
 	pass
+
 
 @warning_ignore("unused_parameter")
 ## (float) -> void
@@ -21,7 +23,9 @@ func handle_input(lane: StringName, state: GameplayCore.InputState) -> void:
 @warning_ignore("unused_parameter")
 ## (StringName, GameplayCore.InputState, NoteHitData) -> void
 func do_hit_feedback(
-	lane: StringName, state: GameplayCore.InputState, hit_data: NoteHitData
+	lane: StringName,
+	state: GameplayCore.InputState,
+	hit_data: NoteHitData,
 ) -> void:
 	pass
 

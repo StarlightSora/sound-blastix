@@ -27,10 +27,9 @@ That said, you still need `rustup` so you can run `cargo build`.
 PRs largely written by artificial intelligence are not accepted.
 
 For code formatting, we use `cargo fmt` for Rust,
-and [`gdtoolkit`](https://github.com/Scony/godot-gdscript-toolkit) for GDScript.
-(TODO: subject to change; probably should migrate to [`gdscript-formatter`](https://github.com/GDQuest/GDScript-formatter))
+and [`GDScript-formatter`](https://github.com/GDQuest/GDScript-formatter) for GDScript.
 
-This is *not strictly required* at the moment (especially for GDScript), but it is highly recommended.
+Make sure to configure your editor to run the formatter on save.
 
 You should read the Project Architecture section of the readme to get a feel
 on what kind of code is preferrably written in GDScript or Rust.
@@ -95,6 +94,8 @@ func asdf(a: int, b: int) -> int:
 signal my_signal # Bad
 signal my_singal(my_parameter: int, my_other_parameter: Resource) # Good
 ```
+
+**Note**: We do not enforce the use of the linter at the moment (as it raises some false positives from Rust bindings).
 
 ### Rust
 

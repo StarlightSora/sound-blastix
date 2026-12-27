@@ -17,16 +17,16 @@ enum SlamDirection {
 	RIGHT,
 }
 
-@export var current_chart: GdChartData = null  ## Nullable
+@export var current_chart: GdChartData = null ## Nullable
 @export var current_ch_pth: String = "" ## Can be an empty string
 
 @export var is_playing: bool = false
 @export var playback_speed: float = 1.0
 @export var timing_offset_inst: TimingOffsets
 
-@export var play_position: float = 0.0  ## Can be negative
-@export var play_beat: float = 0.0  ## READ-ONLY
-@export var play_scroll: float = 0.0  ## READ-ONLY
+@export var play_position: float = 0.0 ## Can be negative
+@export var play_beat: float = 0.0 ## READ-ONLY
+@export var play_scroll: float = 0.0 ## READ-ONLY
 
 var judgement_provider: JudgementProvider ## Set externally
 
@@ -78,44 +78,45 @@ func clear_chart() -> void:
 
 func calculate_vis_diff_time_ms(hit_beat: float) -> float:
 	return (
-			play_position
-			- (
-				GdChartHelper
-				. get_play_position_s_from_current_beat(
-					hit_beat,
-					current_chart.footer.var_bpm,
-					playback_speed,
-					timing_offset_inst,
-				)
+		play_position
+		- (
+			GdChartHelper.get_play_position_s_from_current_beat(
+				hit_beat,
+				current_chart.footer.var_bpm,
+				playback_speed,
+				timing_offset_inst,
 			)
-		) * 1000.0
+		)
+	) * 1000.0
+
 
 func calculate_vis_diff_time_ms_with_sv(hit_beat: float) -> float:
 	return (
-			play_scroll
-			- (
-				GdChartHelper
-				. get_scroll_position_from_current_beat(
-					hit_beat,
-					current_chart.footer.var_bpm,
-					current_chart.footer.var_sv,
-					playback_speed,
-					timing_offset_inst,
-				)
+		play_scroll
+		- (
+			GdChartHelper.get_scroll_position_from_current_beat(
+				hit_beat,
+				current_chart.footer.var_bpm,
+				current_chart.footer.var_sv,
+				playback_speed,
+				timing_offset_inst,
 			)
-		) * 1000.0
+		)
+	) * 1000.0
+
 
 func calculate_hit_diff_time_ms_down(hit_beat: float) -> float:
 	return GdChartHelper.undilate_offset_time(
-		calculate_vis_diff_time_ms(hit_beat)\
-			+ timing_offset_inst.get_input_offset_ms_down(playback_speed),
+		calculate_vis_diff_time_ms(hit_beat) \
+				+ timing_offset_inst.get_input_offset_ms_down(playback_speed),
 		playback_speed,
 	)
 
+
 func calculate_hit_diff_time_ms_up(hit_beat: float) -> float:
 	return GdChartHelper.undilate_offset_time(
-		calculate_vis_diff_time_ms(hit_beat)\
-			+ timing_offset_inst.get_input_offset_ms_up(playback_speed),
+		calculate_vis_diff_time_ms(hit_beat) \
+				+ timing_offset_inst.get_input_offset_ms_up(playback_speed),
 		playback_speed,
 	)
 
@@ -153,7 +154,9 @@ func try_judge(lane: StringName, state: InputState) -> void:
 	elif state == InputState.UP:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 1:
-				var diff_time_ms: float = calculate_hit_diff_time_ms_up(next_hit.note_data.beat + next_hit.note_data.hold)
+				var diff_time_ms: float = calculate_hit_diff_time_ms_up(
+					next_hit.note_data.beat + next_hit.note_data.hold
+				)
 				next_hit.was_let_go_offset_ms = diff_time_ms
 				next_hit.interacted_as = 2
 				next_hit.held_started = 2
@@ -236,10 +239,17 @@ func on_key_press(lane: StringName, state: InputState) -> void:
 func set_play_position_s(t: float) -> void:
 	play_position = t
 	play_beat = GdChartHelper.get_current_beat_from_play_position_s(
-		play_position, current_chart.footer.var_bpm, playback_speed, timing_offset_inst
+		play_position,
+		current_chart.footer.var_bpm,
+		playback_speed,
+		timing_offset_inst,
 	)
 	play_scroll = GdChartHelper.get_scroll_position_from_current_beat(
-		play_beat, current_chart.footer.var_bpm, current_chart.footer.var_sv, playback_speed, timing_offset_inst
+		play_beat,
+		current_chart.footer.var_bpm,
+		current_chart.footer.var_sv,
+		playback_speed,
+		timing_offset_inst,
 	)
 
 
@@ -257,7 +267,7 @@ func _ready() -> void:
 	timing_offset_inst.global_input_offset_ms_up = -16.0
 	key_press.connect(on_key_press)
 
-	load_chart.call_deferred(current_level_path) 
+	load_chart.call_deferred(current_level_path)
 
 
 var _last_dt: float = 0.0
@@ -272,17 +282,23 @@ func _process(delta: float) -> void:
 			var next_hit: NoteHitData = hit_history_data[lane][hit_history_ptrs[lane]]
 			if next_hit.note_data.hold > 0.0:
 				if next_hit.held_started == 0:
-					var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
+					var diff_time_ms: float = calculate_hit_diff_time_ms_down(
+						next_hit.note_data.beat
+					)
 					if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 						try_judge(lane, InputState.NONE)
 				else:
-					var diff_time_ms: float = calculate_hit_diff_time_ms_up(next_hit.note_data.beat + next_hit.note_data.hold)
+					var diff_time_ms: float = calculate_hit_diff_time_ms_up(
+						next_hit.note_data.beat + next_hit.note_data.hold
+					)
 					if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 						try_judge(lane, InputState.NONE)
 			else:
 				match lane:
 					&"ll", &"lr":
-						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
+						var diff_time_ms: float = calculate_hit_diff_time_ms_down(
+							next_hit.note_data.beat
+						)
 						if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 							try_judge(lane, InputState.NONE)
 						elif diff_time_ms > 0.0:
@@ -291,7 +307,9 @@ func _process(delta: float) -> void:
 							elif lane == &"lr" and current_slam_direction == SlamDirection.RIGHT:
 								try_judge(lane, InputState.DOWN)
 					_:
-						var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
+						var diff_time_ms: float = calculate_hit_diff_time_ms_down(
+							next_hit.note_data.beat
+						)
 						if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 							try_judge(lane, InputState.NONE)
 	_last_dt = delta

@@ -2,8 +2,8 @@ extends GameplayVisual
 
 var playfield_2d: Node2D
 
-var chart_lookahead_ptr: int = 0  ## next note idx to render
-var alive_notes: Dictionary[GdChartNote, Array] = {}
+var chart_lookahead_ptr: int = 0 ## next note idx to render
+var alive_notes: Dictionary[GdChartNote, Array] = { }
 var chart_pth: String = ""
 
 var simple_note: PackedScene = load("uid://brj6mcx1314de")
@@ -28,29 +28,31 @@ const base_scroll_speed_px_per_sec: float = 4000.0 #1500.0
 const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
-
 var notes_hit_history: Array[Dictionary] = []
 var chain_num: int = 0
 var worst_hit_diff: float = 0.0
 var best_chain: int = 0
 var current_star_difficulty: float = 0.0
 
-
 var dbg_acu_dt := 0.0
 var dbg_acu_frm := 0
+
+
 func update_dbg_info() -> void:
 	dbg_time.text = "Time: %.3f" % core.play_position \
-		+ "\nBeat: %.2f" % core.play_beat \
-		+ "\nScroll: %.3f" % core.play_scroll \
-		+ "\nFPS: %.0f" % (dbg_acu_frm as float / dbg_acu_dt)
+			+ "\nBeat: %.2f" % core.play_beat \
+			+ "\nScroll: %.3f" % core.play_scroll \
+			+ "\nFPS: %.0f" % (dbg_acu_frm as float / dbg_acu_dt)
+
 
 func update_song_playback_progress() -> void:
 	var cur_m_s := float_sec_to_min_and_sec(core.play_position)
 	var tgt_m_s := float_sec_to_min_and_sec(core.current_chart.header.duration_s)
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ProgressHolder/ProgressText.text \
-		= "%01d:%02d / %01d:%02d" % [cur_m_s[0], cur_m_s[1], tgt_m_s[0], tgt_m_s[1]]
+			= "%01d:%02d / %01d:%02d" % [cur_m_s[0], cur_m_s[1], tgt_m_s[0], tgt_m_s[1]]
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ProgressHolder/ProgressBar.value \
-		= 100.0 * core.play_position / core.current_chart.header.duration_s
+			= 100.0 * core.play_position / core.current_chart.header.duration_s
+
 
 func update_chain_display() -> void:
 	var center_chain_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/ChainInd/ChainLabel
@@ -65,11 +67,15 @@ func update_chain_display() -> void:
 	if worst_hit_diff >= core.judgement_provider._get_timing_for_auto_miss_ms():
 		center_chain_ind.modulate = Color(0.75, 0.75, 0.75)
 	else:
-		center_chain_ind.modulate = core.judgement_provider._get_data_of_hit_grade(
-			core.judgement_provider._diff_ms_to_hit_grade(worst_hit_diff)
-		).frontend_color
+		center_chain_ind.modulate = core \
+				.judgement_provider \
+				._get_data_of_hit_grade(core.judgement_provider._diff_ms_to_hit_grade(
+			worst_hit_diff
+		)) \
+				.frontend_color
 	var trp_max_chain_counter: Label = $MainPanel/TopRightPanel/VBoxContainer/FooterContainer/MaxChain/HBoxContainer/Value/TextFg
 	trp_max_chain_counter.text = "%04d" % best_chain
+
 
 func update_score_display() -> void:
 	var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
@@ -79,16 +85,22 @@ func update_score_display() -> void:
 	trp_score_counter.text = "[code]%03d[font_size=38],[color=eeaaff]%03d[/color],[color=eeaaff]%03d[/color][/font_size][/code]" % [
 		floorf(score_data[0] * 100.0) as int,
 		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000_000) / 1_000,
-		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000)
+		(floorf(score_data[0] * 100.0 * 1_000_000.0) as int % 1_000),
 	]
-	var acc_grade_data := core.judgement_provider._get_accuracy_grade_entry_from_accuracy(score_data[0] * 100.0)
+	var acc_grade_data := core.judgement_provider._get_accuracy_grade_entry_from_accuracy(
+		score_data[0] * 100.0
+	)
 	trp_grade_text.text = acc_grade_data.letter_grade
 	trp_grade_text.modulate = acc_grade_data.frontend_color
-	
+
 
 func update_bforce(acc: float) -> void:
 	$MainPanel/TopRightPanel/VBoxContainer/FooterContainer/BForce/HBoxContainer/Value/TextFg.text \
-		= "%.3f" % core.judgement_provider._get_bforce_from_star_difficulty_and_accuracy(current_star_difficulty, acc)
+			= "%.3f" % core.judgement_provider._get_bforce_from_star_difficulty_and_accuracy(
+		current_star_difficulty,
+		acc,
+	)
+
 
 func push_hit_history_ball(grade_data: Dictionary) -> void:
 	var hit_history_bar: Control = $MainPanel/ErrorBar/HitHistory
@@ -119,14 +131,12 @@ func push_hit_history_ball(grade_data: Dictionary) -> void:
 		if ball.has_meta(&"tween_inst"):
 			ball.get_meta(&"tween_inst").kill()
 		var tw2 := (
-			create_tween()
-			. set_trans(Tween.TRANS_CIRC)
-			. set_ease(Tween.EASE_IN_OUT)
-			. bind_node(ball)
+			create_tween().set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_IN_OUT).bind_node(ball)
 		)
 		tw2.tween_property(ball, ^"position", Vector2(target_x, 0.0), 0.1)
 		ball.set_meta(&"tween_inst", tw2)
 		ball.set_meta(&"target_pos_x", target_x)
+
 
 func try_exit() -> void:
 	if core.current_chart:
@@ -141,6 +151,7 @@ func try_exit() -> void:
 			)
 			get_tree().change_scene_to_node(result_screen_node)
 
+
 func update_render(delta: float) -> void:
 	dbg_acu_dt += delta
 	dbg_acu_frm += 1
@@ -154,7 +165,9 @@ func update_render(delta: float) -> void:
 		var notes_list := core.current_chart.body.notes
 		if chart_lookahead_ptr < notes_list.size():
 			var next_note: GdChartNote = notes_list[chart_lookahead_ptr]
-			var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(next_note.beat))
+			var ahead_time := -GdChartHelper.ms_to_s(
+				core.calculate_vis_diff_time_ms_with_sv(next_note.beat)
+			)
 			if ahead_time <= get_lookahead_sec():
 				assert(next_note)
 				var note_inst: Variant = make_note(next_note)
@@ -165,7 +178,9 @@ func update_render(delta: float) -> void:
 		else:
 			break
 	for note_data: GdChartNote in alive_notes.keys():
-		var ahead_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(note_data.beat + note_data.hold))
+		var ahead_time := -GdChartHelper.ms_to_s(
+			core.calculate_vis_diff_time_ms_with_sv(note_data.beat + note_data.hold)
+		)
 		var note_inst_arr := alive_notes[note_data]
 		if ahead_time < get_bottom_playfield_sec():
 			remove_note(note_data, note_inst_arr)
@@ -184,6 +199,7 @@ func get_scroll_speed_px_per_sec() -> float:
 func get_lookahead_sec() -> float:
 	return judgement_px as float / get_scroll_speed_px_per_sec()
 
+
 func get_bottom_playfield_sec() -> float:
 	return (judgement_px - bottom_of_playfield_px) as float / get_scroll_speed_px_per_sec()
 
@@ -193,13 +209,17 @@ func float_sec_to_min_and_sec(float_sec: float) -> Array[float]:
 	var sec := fmod(float_sec, 60.0)
 	return [min_, sec]
 
+
 func make_error_bars() -> void:
 	var bars_holder := $MainPanel/ErrorBar/EBCanvas/BarsHolder
 	var panel_template := $MainPanel/ErrorBar/PanelTemplate
 	for entry: Node in bars_holder.get_children():
 		entry.queue_free()
 	# Clone so we don't screw with the upstream array's order (since we reverse here)
-	var grade_windows: Array[Array] = core.judgement_provider._get_hit_grade_timing_windows().duplicate()
+	var grade_windows: Array[Array] = core \
+			.judgement_provider \
+			._get_hit_grade_timing_windows() \
+			.duplicate()
 	var grade_data := core.judgement_provider._get_all_hit_grade_data()
 	var auto_miss_ms := core.judgement_provider._get_timing_for_auto_miss_ms()
 	grade_windows.reverse()
@@ -212,11 +232,12 @@ func make_error_bars() -> void:
 			panel.visible = true
 			bars_holder.add_child(panel)
 			panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			panel.set_deferred(&"size", Vector2(
-				bars_holder.size.x * timing_window / auto_miss_ms,
-				panel.size.y,
-			))
+			panel.set_deferred(
+				&"size",
+				Vector2(bars_holder.size.x * timing_window / auto_miss_ms, panel.size.y),
+			)
 			panel.self_modulate = entry_data.frontend_color
+
 
 func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
 	var maybe := alive_notes.erase(note_data)
@@ -225,9 +246,10 @@ func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
 	for node: Node in note_arr:
 		node.queue_free()
 
+
 ## (GdChartNote) -> Array<Control or Node3D>?
 func make_note(note_data: GdChartNote) -> Variant:
-	var new_parent: Control = lane_nodes[note_data.lane]  ## Nullable
+	var new_parent: Control = lane_nodes[note_data.lane] ## Nullable
 	if new_parent:
 		match note_data.lane:
 			&"a", &"b", &"c", &"d", &"fm":
@@ -249,8 +271,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 					new_parent.add_child(note_inst)
 					var note_length_sec_with_sv := (
 						(
-							GdChartHelper
-							. get_scroll_position_from_current_beat(
+							GdChartHelper.get_scroll_position_from_current_beat(
 								note_data.beat + note_data.hold,
 								core.current_chart.footer.var_bpm,
 								core.current_chart.footer.var_sv,
@@ -259,8 +280,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 							)
 						)
 						- (
-							GdChartHelper
-							. get_scroll_position_from_current_beat(
+							GdChartHelper.get_scroll_position_from_current_beat(
 								note_data.beat,
 								core.current_chart.footer.var_bpm,
 								core.current_chart.footer.var_sv,
@@ -301,7 +321,9 @@ func make_note(note_data: GdChartNote) -> Variant:
 
 ## (GdChartNote, Array<Control or Node3D>) -> void
 func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> void:
-	var delta_time := -GdChartHelper.ms_to_s(core.calculate_vis_diff_time_ms_with_sv(note_data.beat))
+	var delta_time := -GdChartHelper.ms_to_s(
+		core.calculate_vis_diff_time_ms_with_sv(note_data.beat)
+	)
 	for note_inst: Node in note_inst_arr:
 		if note_inst is Control:
 			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
@@ -314,7 +336,9 @@ func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> voi
 # TODO: Move these ad-hoc node reference bindings to be inherent of this class instead so we don't waste CPU cycles
 # re-binding every time this is called
 func do_hit_feedback(
-	lane: StringName, _state: GameplayCore.InputState, hit_data: NoteHitData
+	lane: StringName,
+	_state: GameplayCore.InputState,
+	hit_data: NoteHitData,
 ) -> void:
 	var feedback_arr: Array[Variant] = hit_feedback_nodes.get(lane)
 	if feedback_arr:
@@ -326,10 +350,9 @@ func do_hit_feedback(
 		if feedback_arr[1]:
 			feedback_arr[1].kill()
 		feedback_arr[1] = (
-			create_tween()
-			. set_trans(Tween.TRANS_EXPO)
-			. set_ease(Tween.EASE_IN_OUT)
-			. bind_node(feedback_obj)
+			create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN_OUT).bind_node(
+				feedback_obj
+			)
 		)
 		var hit_grade: StringName
 		var hit_diff_ms: float
@@ -338,18 +361,22 @@ func do_hit_feedback(
 		else:
 			hit_diff_ms = hit_data.was_hit_offset_ms
 		hit_grade = core.judgement_provider._diff_ms_to_hit_grade(hit_diff_ms)
-		notes_hit_history.push_back({
-			&"orig_time": GdChartHelper.get_play_position_s_from_current_beat(
-				hit_data.note_data.beat,
-				core.current_chart.footer.var_bpm,
-				core.playback_speed,
-				core.timing_offset_inst
-			),
-			&"diff": hit_diff_ms,
-			&"hit_data": hit_data,
-		})
+		notes_hit_history.push_back(
+			{
+				&"orig_time": GdChartHelper.get_play_position_s_from_current_beat(
+					hit_data.note_data.beat,
+					core.current_chart.footer.var_bpm,
+					core.playback_speed,
+					core.timing_offset_inst,
+				),
+				&"diff": hit_diff_ms,
+				&"hit_data": hit_data,
+			}
+		)
 		var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
-		var grade_data: Dictionary[String, Variant] = core.judgement_provider._get_data_of_hit_grade(hit_grade)
+		var grade_data: Dictionary[String, Variant] = core \
+				.judgement_provider \
+				._get_data_of_hit_grade(hit_grade)
 		if grade_data:
 			if grade_data.has("gradient_cpy"): # WIP
 				feedback_arr[2].visible = true
@@ -358,7 +385,10 @@ func do_hit_feedback(
 				feedback_arr[2].visible = false
 			feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
 			feedback_arr[1].tween_property(
-				feedback_obj, ^"modulate", Color(grade_data.frontend_color, 0.0), 0.25
+				feedback_obj,
+				^"modulate",
+				Color(grade_data.frontend_color, 0.0),
+				0.25,
 			)
 			match lane:
 				&"ll", &"lr":
@@ -384,13 +414,15 @@ func do_hit_feedback(
 		var is_missed := hit_pos_ratio < 0.0 or hit_pos_ratio > 1.0
 		if is_missed:
 			new_bar.modulate = Color(1.0, 0.5, 0.5)
-		var tw := (
-			create_tween()
-			. set_trans(Tween.TRANS_QUAD)
-			. set_ease(Tween.EASE_OUT)
-			. bind_node(new_bar)
+		var tw := (create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).bind_node(
+				new_bar
+			))
+		tw.tween_property(
+			new_bar,
+			^"modulate",
+			Color(new_bar.modulate.r, new_bar.modulate.g, new_bar.modulate.b, 0.0),
+			1.0,
 		)
-		tw.tween_property(new_bar, ^"modulate", Color(new_bar.modulate.r, new_bar.modulate.g, new_bar.modulate.b, 0.0), 1.0)
 		tw.tween_callback(new_bar.queue_free)
 		var center_hit_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel
 		if abs(hit_diff_ms) < core.judgement_provider._get_timing_for_close_enough_to_center_ms():
@@ -402,16 +434,16 @@ func do_hit_feedback(
 				center_hit_ind.text = "Late" if is_late else "Early"
 			else:
 				center_hit_ind.text = ("+" if is_late else "-") \
-					+ str(roundf(abs(hit_diff_ms)) as int) + "ms"
+						+ str(roundf(abs(hit_diff_ms)) as int) + "ms"
 			if is_missed:
 				center_hit_ind.modulate = Color(1.0, 0.5, 0.5)
 			elif is_late:
 				center_hit_ind.modulate = Color(1.0, 0.75, 1.0)
 			else:
 				center_hit_ind.modulate = Color(0.75, 1.0, 1.0)
-		
+
 		push_hit_history_ball(grade_data)
-		
+
 		if grade_data.should_keep_chain:
 			chain_num += 1
 		else:
@@ -421,7 +453,7 @@ func do_hit_feedback(
 		update_chain_display()
 		update_score_display()
 		update_bforce(score_data[0])
-		
+
 		# Debug crap
 		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
 			score_data[0] * 100.0,
@@ -448,21 +480,30 @@ func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> 
 	match direction:
 		GameplayCore.SlamDirection.NONE:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 0.0), 0.25
+				current_camera,
+				^"rotation_degrees",
+				Vector3(-25.5, 0.0, 0.0),
+				0.25,
 			)
 		GameplayCore.SlamDirection.LEFT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, -3.0), 0.25
+				current_camera,
+				^"rotation_degrees",
+				Vector3(-25.5, 0.0, -3.0),
+				0.25,
 			)
 		GameplayCore.SlamDirection.RIGHT:
 			_cam_tween.tween_property(
-				current_camera, ^"rotation_degrees", Vector3(-25.5, 0.0, 3.0), 0.25
+				current_camera,
+				^"rotation_degrees",
+				Vector3(-25.5, 0.0, 3.0),
+				0.25,
 			)
 
 
 func chart_playback_started() -> void:
 	$ChartMusic.pitch_scale = core.playback_speed
-	$ChartMusic.play()  # TODO: How the heck are we going to load songs in a relative path to the config file?
+	$ChartMusic.play() # TODO: How the heck are we going to load songs in a relative path to the config file?
 
 
 func chart_playback_stopped() -> void:
@@ -494,12 +535,13 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 		var img_tex := ImageTexture.create_from_image(image_jacket)
 		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = img_tex
 	else:
-		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
+		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture \
+				= PlaceholderTexture2D.new()
 	# TODO: What about audio_title_translated?
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/SongNameHolder/SongNameText.text \
-		= core.current_chart.header.audio_title_original
+			= core.current_chart.header.audio_title_original
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/SongArtistHolder/SongArtistText.text \
-		= core.current_chart.header.audio_artist
+			= core.current_chart.header.audio_artist
 	var min_bpm := INF
 	var max_bpm := 0.0
 	for entry in core.current_chart.footer.var_bpm:
@@ -509,11 +551,17 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 		if local_bpm > max_bpm:
 			max_bpm = local_bpm
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo/HBoxContainer/BPM/BPMText.text \
-		= (str(min_bpm as int) if min_bpm == max_bpm else (str(min_bpm as int) + "~" + str(max_bpm as int))) + " BPM"
+			= (
+		str(min_bpm as int)
+		if min_bpm == max_bpm
+		else (str(min_bpm as int) + "~" + str(max_bpm as int))
+	) + " BPM"
 	update_song_playback_progress()
-	current_star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(core.current_chart.header.difficulty_rating)
+	current_star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(
+		core.current_chart.header.difficulty_rating
+	)
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
-		= "[b]%.2f[/b] [img=11]uid://dkiv6vagb02ls[/img]" % current_star_difficulty
+			= "[b]%.2f[/b] [img=11]uid://dkiv6vagb02ls[/img]" % current_star_difficulty
 	update_bforce(0.0)
 
 
@@ -535,48 +583,41 @@ func on_core_setup_finished() -> void:
 		&"lr": $PlayFieldSubVP/PlayField2D/Control/Lanes/SL_R,
 	}
 	hit_feedback_nodes = {
-		&"a":
-		[
+		&"a": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_A/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_A/HitRect/SubViewport/SCrit,
 		],
-		&"b":
-		[
+		&"b": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_B/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_B/HitRect/SubViewport/SCrit,
 		],
-		&"c":
-		[
+		&"c": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_C/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_C/HitRect/SubViewport/SCrit,
 		],
-		&"d":
-		[
+		&"d": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_D/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/BT_D/HitRect/SubViewport/SCrit,
 		],
-		&"ll":
-		[
+		&"ll": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_L/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_L/HitRect/SubViewport/SCrit,
 		],
-		&"lr":
-		[
+		&"lr": [
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_R/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/Lanes_Visual/SL_R/HitRect/SubViewport/SCrit,
 		],
-		&"fm":
-		[
+		&"fm": [
 			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect,
 			null,
 			$PlayFieldSubVP/PlayField2D/Control/FX_M_Visual/HitRect/SubViewport/SCrit,
-		]
+		],
 	}
 	make_error_bars()
 	worst_hit_diff = 0.0
