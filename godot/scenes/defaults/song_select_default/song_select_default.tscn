@@ -21,8 +21,6 @@ corner_detail = 2
 
 [sub_resource type="ImageTexture" id="ImageTexture_4mfjq"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_x16n3"]
-
 [node name="SongSelect" unique_id=1368127915 instance=ExtResource("1_erfxd")]
 script = ExtResource("2_x16n3")
 
@@ -63,10 +61,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_bottom = 20
 
 [node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer" index="0" unique_id=888054383]
 layout_mode = 2
@@ -225,12 +223,11 @@ metadata/_edit_use_anchors_ = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ChartListside" type="Control" parent="UiMain/HBoxContainer" index="1" unique_id=1476113132]
+[node name="ChartListSide" type="Control" parent="UiMain/HBoxContainer" index="1" unique_id=1476113132]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.75
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=804897063]
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListSide" index="0" unique_id=804897063]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -238,11 +235,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SearchBar" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="0" unique_id=141862819]
+[node name="SearchBar" type="Control" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer" index="0" unique_id=141862819]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar" index="0" unique_id=2059919362]
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar" index="0" unique_id=2059919362]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -250,16 +247,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer" index="0" unique_id=1891179186]
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar/VBoxContainer" index="0" unique_id=1891179186]
 layout_mode = 2
 size_flags_vertical = 3
 metadata/_edit_use_anchors_ = true
 
-[node name="Top" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer" index="0" unique_id=1007088605]
+[node name="Top" type="Control" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer" index="0" unique_id=1007088605]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SearchMain" type="LineEdit" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top" index="0" unique_id=2030221281]
+[node name="SearchMain" type="LineEdit" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top" index="0" unique_id=2030221281]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -269,13 +266,16 @@ grow_vertical = 2
 placeholder_text = "Search..."
 metadata/_edit_use_anchors_ = true
 
-[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="1" unique_id=233063248]
+[node name="ScrollContainer" type="ScrollContainer" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer" index="1" unique_id=818439626]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("StyleBoxEmpty_x16n3")
-allow_search = false
-hide_root = true
-auto_tooltip = false
+
+[node name="DirFileFolderList" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListSide/VBoxContainer/ScrollContainer" index="0" unique_id=1326108332]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
 
 [node name="StatusMargin" type="MarginContainer" parent="UiMain" index="2" unique_id=1833705363]
 layout_mode = 1
