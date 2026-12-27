@@ -19,6 +19,12 @@ var dir_file_folder_list: VBoxContainer
 var file_folder_button_template: PackedScene = load("uid://doy6mio7uqwet")
 
 
+func get_display_difficulty_text(display_difficulty_text: String) -> String:
+	if not display_difficulty_text:
+		return "No Difficulty"
+	return display_difficulty_text
+
+
 func get_or_make_tree_node(slice: PackedStringArray, idx: int, focus: Dictionary) -> Dictionary:
 	var slice_size := slice.size()
 	if idx >= slice_size:
@@ -97,7 +103,9 @@ func reload_right_view() -> void:
 		return
 	if not current_look_pth_slice.is_empty():
 		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
-		to_parent.set_display_name("↑ Parent Directory ↑")
+		to_parent.set_display_name(
+			"↖ " + current_look_pth_slice.get(current_look_pth_slice.size() - 1)
+		)
 		to_parent.pressed.connect(
 			func() -> void:
 				if rrv_busy:
@@ -108,7 +116,7 @@ func reload_right_view() -> void:
 		dir_file_folder_list.add_child(to_parent)
 	else:
 		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
-		to_parent.set_display_name("« Root Directory »")
+		to_parent.set_display_name("※ Root Directory")
 		dir_file_folder_list.add_child(to_parent)
 	var acu_time := 0
 	for key: String in tree_node[&"children"]:
@@ -124,7 +132,19 @@ func reload_right_view() -> void:
 				first_entry_ekey = ekey
 		var node_button: Button = file_folder_button_template.instantiate().bootstrap()
 		if value[&"data"][&"is_chart"]:
-			node_button.set_display_name(key) # TODO
+			var asdf := current_look_pth_slice.duplicate()
+			asdf.append(key)
+			var pth_asdf := "/".join(asdf)
+			node_button.set_display_name(
+				get_display_difficulty_text(charts_data_dict[pth_asdf][&"difficulty_text"])
+			)
+			node_button.mouse_entered.connect(
+				func() -> void:
+					chart_data = GdChartData.from_cfg_path(value[&"data"][&"abs_pth"])
+					chart_pth = value[&"data"][&"abs_pth"]
+					chart_pth_rel = pth_asdf
+					display_chart_info(),
+			)
 		elif is_non_recursive and first_entry_ekey:
 			var asdf := current_look_pth_slice.duplicate()
 			asdf.append(key)
@@ -137,22 +157,12 @@ func reload_right_view() -> void:
 						value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
 					)
 					chart_pth = value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
-					chart_pth_rel = "/".join(asdf)
+					chart_pth_rel = pth_asdf
 					display_chart_info(),
 			)
 		else:
 			node_button.set_display_name("→ " + key)
-		if value[&"data"][&"is_chart"]:
-			node_button.mouse_entered.connect(
-				func() -> void:
-					chart_data = GdChartData.from_cfg_path(value[&"data"][&"abs_pth"])
-					chart_pth = value[&"data"][&"abs_pth"]
-					var asdf := current_look_pth_slice.duplicate()
-					asdf.append(key)
-					chart_pth_rel = "/".join(asdf)
-					display_chart_info(),
-			)
-		else:
+		if not value[&"data"][&"is_chart"]:
 			node_button.pressed.connect(
 				func() -> void:
 					if rrv_busy:

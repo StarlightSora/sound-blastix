@@ -57,6 +57,10 @@ func _get_bforce_from_star_difficulty_and_accuracy(
 	)
 
 
+func _get_star_difficulty_color(star_difficulty: float) -> Color:
+	return self.get_star_difficulty_color_default(star_difficulty)
+
+
 ## TODO: This should be moved to Rust.
 func _calculate_score_data(notes_hit_history: Array[Dictionary]) -> Array[float]:
 	if notes_hit_history.size() == 0:

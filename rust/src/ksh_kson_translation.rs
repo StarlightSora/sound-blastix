@@ -165,6 +165,12 @@ impl KshKsonTranslator {
                 chart_version: crate::file_io::CURRENT_CHART_VERSION.to_string(),
                 effect_author: Some(input.meta.chart_author),
                 difficulty_rating: Some(i64::from(input.meta.level)),
+                difficulty_text: Some(match input.meta.difficulty {
+                    0 => "Easy".to_string(),
+                    1 => "Normal".to_string(),
+                    2 => "Hard".to_string(),
+                    _ => "Insane".to_string(),
+                }),
             },
             crate::file_io::HeaderOffsetsSection {
                 start_offset_ms: 0.0,

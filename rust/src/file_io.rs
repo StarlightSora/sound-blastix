@@ -11,7 +11,7 @@ use serde::Serialize;
 pub const HOLD_DEFAULT: f64 = 0.0;
 pub const HIT_LENIENCY_DEFAULT: f64 = 1.0;
 pub const SCORE_MULT_DEFAULT: f64 = 1.0;
-pub const CURRENT_CHART_VERSION: &str = "0.1.1";
+pub const CURRENT_CHART_VERSION: &str = "0.1.2";
 pub const DEFAULT_AUDIO_TITLE: &str = "UNTITLED";
 pub const DEFAULT_AUDIO_LOCALE: &str = "en-US";
 
@@ -170,6 +170,8 @@ pub struct GdChartHeader {
     pub effect_author: GString,
     #[export]
     pub difficulty_rating: i64,
+    #[export]
+    pub difficulty_text: GString,
 }
 impl From<Header> for Gd<GdChartHeader> {
     fn from(value: Header) -> Self {
@@ -199,6 +201,7 @@ impl From<Header> for Gd<GdChartHeader> {
             effect_author: conv::opt_string_to_gstring(value.effect_author.as_ref()),
             jacket_artist: conv::opt_string_to_gstring(value.jacket_artist.as_ref()),
             difficulty_rating: conv::opt_t_to_defaultable_t(value.difficulty_rating, 0),
+            difficulty_text: conv::opt_string_to_gstring(value.difficulty_text.as_ref()),
         })
     }
 }
@@ -473,6 +476,8 @@ pub struct Header {
     /// This field is meant as a temporary measure until a just-in-time difficulty calculation module is made.
     /// It will be deprecated in the future.
     pub difficulty_rating: Option<i64>,
+    /// The supposed difficulty of the chart, in a human-readable way (i.e. "Easy", "Hard").
+    pub difficulty_text: Option<String>,
 }
 impl From<&GdChartHeader> for Header {
     fn from(value: &GdChartHeader) -> Self {
@@ -499,6 +504,7 @@ impl From<&GdChartHeader> for Header {
             jacket_artist: conv::gstring_to_opt_string(&value.jacket_artist),
             effect_author: conv::gstring_to_opt_string(&value.effect_author),
             difficulty_rating: conv::defaultable_t_to_opt_t(value.difficulty_rating, 0),
+            difficulty_text: conv::gstring_to_opt_string(&value.difficulty_text),
         }
     }
 }
@@ -523,6 +529,7 @@ pub struct HeaderMetaSection {
     pub chart_version: String,
     pub effect_author: Option<String>,
     pub difficulty_rating: Option<i64>,
+    pub difficulty_text: Option<String>,
 }
 
 impl Header {
@@ -546,6 +553,7 @@ impl Header {
             jacket_path: jacket_section.jacket_path,
             jacket_artist: jacket_section.jacket_artist,
             difficulty_rating: meta_section.difficulty_rating,
+            difficulty_text: meta_section.difficulty_text,
         }
     }
 }
@@ -565,6 +573,7 @@ impl Default for Header {
             effect_author: None,
             jacket_artist: None,
             difficulty_rating: None,
+            difficulty_text: None,
         }
     }
 }
