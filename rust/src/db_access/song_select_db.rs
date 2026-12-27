@@ -205,6 +205,9 @@ pub enum BulkCacheWriteResult {
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
+/// # TODO:
+///
+/// We still don't have logic to purge stale cache
 pub struct SongSelectDbHandle {
     base: Base<RefCounted>,
     connection: SsConnection,
