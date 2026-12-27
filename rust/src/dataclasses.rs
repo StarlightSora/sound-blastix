@@ -3,6 +3,8 @@ use std::collections::HashMap;
 use godot::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::db_access::DbAccessHelper;
+
 #[derive(GodotClass, Debug)]
 #[class(base=Resource, init)]
 pub struct JudgementProviderFromRs {
@@ -13,6 +15,24 @@ pub struct JudgementProviderFromRs {
 #[godot_api]
 impl JudgementProviderFromRs {
     const INVALID_TIMING_WINDOW: f64 = 16_777_216.0;
+    const STAR_DIFFICULTY_COLOR_MAP: [Color; 13] = [
+        Color::from_rgb(1.0, 1.0, 1.0),
+        Color::from_rgb(0.5, 0.75, 1.0),
+        Color::from_rgb(0.5, 1.0, 0.85),
+        Color::from_rgb(0.5, 1.0, 0.5),
+        Color::from_rgb(1.0, 1.0, 0.5),
+        Color::from_rgb(1.0, 0.75, 0.5),
+        Color::from_rgb(1.0, 0.5, 0.5),
+        Color::from_rgb(1.0, 0.5, 0.75),
+        Color::from_rgb(1.0, 0.5, 1.0),
+        Color::from_rgb(0.75, 0.5, 1.0),
+        Color::from_rgb(0.5, 0.5, 1.0),
+        Color::from_rgb(0.25, 0.25, 0.5),
+        Color::from_rgb(0.0, 0.0, 0.0),
+    ];
+    const STAR_DIFFICULTY_POS_MAP: [f32; 13] = [
+        0.0, 1.0, 2.0, 2.5, 3.5, 4.0, 4.5, 5.25, 6.0, 6.5, 7.0, 8.0, 10.0,
+    ];
     #[func(virtual)]
     pub fn write_toml_string(&mut self, toml_string: GString) -> bool {
         self.write_toml_string_default(toml_string)
@@ -41,6 +61,24 @@ impl JudgementProviderFromRs {
         diff_ms.abs() >= (Self::INVALID_TIMING_WINDOW - 1.0)
     }
 
+    #[func(virtual)]
+    /// Gets the color of the given star difficulty.
+    pub fn get_star_difficulty_color(&self, star_difficulty: f64) -> Color {
+        self.get_star_difficulty_color_default(star_difficulty)
+    }
+    #[func]
+    /// # Panics
+    ///
+    /// It should not panic; proven at compile time.
+    #[expect(clippy::cast_possible_truncation, reason = "Intended downcast")]
+    pub fn get_star_difficulty_color_default(&self, star_difficulty: f64) -> Color {
+        DbAccessHelper::interpolate_color_from_slices(
+            &Self::STAR_DIFFICULTY_COLOR_MAP,
+            &Self::STAR_DIFFICULTY_POS_MAP,
+            star_difficulty as f32,
+        )
+        .expect("These two arrays are known to be is_none() == false at comptime")
+    }
     #[func(virtual)]
     /// `StringName` identifiers supported by the standard:
     /// `&"S"`, `&"A"`, `&"B"`, `&"C"`, `&"D"`, `&"E"`, `&"F"`

@@ -205,6 +205,8 @@ func populate_jacket_side() -> void:
 			max_bpm = local_bpm
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
 			= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.modulate \
+			= judgement_provider._get_star_difficulty_color(star_difficulty)
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
 			= "[color=ffaaff][b]%s[/b][/color]" % chart_data.header.audio_title_original # TODO: use _locale
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongArtistPanel/SongArtistText.text \
