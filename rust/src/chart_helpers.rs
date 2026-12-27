@@ -75,6 +75,35 @@ pub struct GdChartHelper {
 impl GdChartHelper {
     #[func]
     #[must_use]
+    pub fn get_min_max_bpm(var_bpm: Array<Gd<GdChartVarBpm>>) -> Array<f64> {
+        let mut min_bpm = f64::MAX;
+        let mut max_bpm = 0.0;
+        for entry in var_bpm.iter_shared() {
+            if entry.bind().bpm < min_bpm {
+                min_bpm = entry.bind().bpm;
+            }
+            if entry.bind().bpm > max_bpm {
+                max_bpm = entry.bind().bpm;
+            }
+        }
+        array![min_bpm, max_bpm]
+    }
+    #[must_use]
+    pub fn min_max_bpm(var_bpm: &[crate::file_io::VarBpm]) -> (f64, f64) {
+        let mut min_bpm = f64::MAX;
+        let mut max_bpm = 0.0;
+        for entry in var_bpm.iter() {
+            if entry.bpm < min_bpm {
+                min_bpm = entry.bpm;
+            }
+            if entry.bpm > max_bpm {
+                max_bpm = entry.bpm;
+            }
+        }
+        (min_bpm, max_bpm)
+    }
+    #[func]
+    #[must_use]
     pub fn ms_to_s(ms: f64) -> f64 {
         ms / 1000.0
     }

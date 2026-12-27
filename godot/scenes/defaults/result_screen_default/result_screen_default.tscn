@@ -7,7 +7,7 @@
 [ext_resource type="FontFile" uid="uid://4n04w1pvkvqc" path="res://fonts/nova_mono/NovaMono-Regular.ttf" id="3_5tgqu"]
 [ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="4_5tgqu"]
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="5_0353d"]
-[ext_resource type="FontFile" uid="uid://bxg3uqusam3or" path="res://fonts/poppins/Poppins-Italic.ttf" id="8_6v8l4"]
+[ext_resource type="LabelSettings" uid="uid://ck02lsgwwlu7s" path="res://scenes/defaults/defaults_common/keybind_help_label_settings.tres" id="8_6v8l4"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0353d"]
 texture = ExtResource("2_85ghb")
@@ -57,10 +57,6 @@ corner_detail = 2
 
 [sub_resource type="LabelSettings" id="LabelSettings_j6xsa"]
 font_size = 7
-
-[sub_resource type="LabelSettings" id="LabelSettings_6v8l4"]
-font = ExtResource("8_6v8l4")
-font_size = 12
 
 [node name="ResultScreen" unique_id=1157048150 instance=ExtResource("1_i8a5p")]
 script = ExtResource("2_j6xsa")
@@ -1037,8 +1033,8 @@ offset_bottom = -2.0
 grow_horizontal = 0
 grow_vertical = 0
 pivot_offset_ratio = Vector2(1, 1)
-text = "Press [ENTER] to return to song select!"
-label_settings = SubResource("LabelSettings_6v8l4")
+text = "[ENTER] Song Select"
+label_settings = ExtResource("8_6v8l4")
 horizontal_alignment = 2
 vertical_alignment = 2
 metadata/_edit_use_anchors_ = true

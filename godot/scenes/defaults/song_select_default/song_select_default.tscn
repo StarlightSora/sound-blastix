@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cc2h5y8rwjngj" path="res://scenes/menu_classes/bases/song_select.tscn" id="1_erfxd"]
 [ext_resource type="Script" uid="uid://buwqsb22bxhxp" path="res://scenes/defaults/song_select_default/song_select_default.gd" id="2_x16n3"]
 [ext_resource type="Texture2D" uid="uid://cktijxcha33rw" path="res://scenes/defaults/defaults_common/bgstripe.webp" id="3_4mfjq"]
+[ext_resource type="LabelSettings" uid="uid://ck02lsgwwlu7s" path="res://scenes/defaults/defaults_common/keybind_help_label_settings.tres" id="4_yd6hf"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4mfjq"]
 texture = ExtResource("3_4mfjq")
@@ -198,6 +199,28 @@ minimum_font_size = 8
 maximum_font_size = 16
 metadata/_edit_use_anchors_ = true
 
+[node name="ChartPathPanel" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel" index="6" unique_id=493688581]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.2
+
+[node name="ChartPathText" type="RichTextLabel" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/ChartPathPanel" index="0" unique_id=1207262201]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/default_color = Color(0.8, 0.8, 0.8, 1)
+bbcode_enabled = true
+text = "migrate/some/folder/exh.sbc"
+scroll_active = false
+vertical_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 4
+maximum_font_size = 10
+metadata/_edit_use_anchors_ = true
+
 [node name="Control" type="Control" parent="UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer" index="1" unique_id=1139358725]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -207,13 +230,84 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.75
 
-[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=233063248]
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside" index="0" unique_id=804897063]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="SearchBar" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="0" unique_id=141862819]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar" index="0" unique_id=2059919362]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer" index="0" unique_id=1891179186]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="Top" type="Control" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer" index="0" unique_id=1007088605]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SearchMain" type="LineEdit" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top" index="0" unique_id=2030221281]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+placeholder_text = "Search..."
+metadata/_edit_use_anchors_ = true
+
+[node name="ChartTree" type="Tree" parent="UiMain/HBoxContainer/ChartListside/VBoxContainer" index="1" unique_id=233063248]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_x16n3")
 allow_search = false
 hide_root = true
+auto_tooltip = false
+
+[node name="StatusMargin" type="MarginContainer" parent="UiMain" index="2" unique_id=1833705363]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="StatusBar" type="Control" parent="UiMain/StatusMargin" index="0" unique_id=141463896]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="QuitTooltip" type="Label" parent="UiMain/StatusMargin/StatusBar" index="0" unique_id=1091701169]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -23.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset_ratio = Vector2(1, 1)
+text = "[ENTER] Play
+[ESC] Home Screen"
+label_settings = ExtResource("4_yd6hf")
+horizontal_alignment = 2
+vertical_alignment = 2
+metadata/_edit_use_anchors_ = true

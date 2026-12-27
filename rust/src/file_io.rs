@@ -15,7 +15,7 @@ pub const CURRENT_CHART_VERSION: &str = "0.1.1";
 pub const DEFAULT_AUDIO_TITLE: &str = "UNTITLED";
 pub const DEFAULT_AUDIO_LOCALE: &str = "en-US";
 
-mod conv {
+pub mod conv {
     use super::*;
 
     pub fn opt_string_to_gstring(opt_string: Option<&String>) -> GString {

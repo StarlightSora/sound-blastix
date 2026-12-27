@@ -14,9 +14,14 @@ use crate::ksh_kson_translation::KshKsonTranslator;
 const SONG_DIR: &str = "songs";
 const MIGRATE_DIR: &str = "migrate";
 const SONGS_LOOK_FOR_EXT: [&str; 1] = [".sbc"]; // as in "Sound Blastex Chart" (TOML)
-const MIGRATE_LOOK_FOR_EXT: [&str; 9] = [
+const MIGRATE_LOOK_FOR_EXT_FULL: [&str; 9] = [
     ".ksh", ".kson", ".ogg", ".mp3", ".wav", ".png", ".jpg", ".webp", ".bmp",
 ];
+const MIGRATE_LOOK_FOR_EXT_CHARTS_ONLY: [&str; 2] = [".ksh", ".kson"];
+const MIGRATE_LOOK_FOR_EXT_ALL_MEDIA: [&str; 7] =
+    [".ogg", ".mp3", ".wav", ".png", ".jpg", ".webp", ".bmp"];
+const MIGRATE_LOOK_FOR_EXT_IMAGES_ONLY: [&str; 4] = [".png", ".jpg", ".webp", ".bmp"];
+const MIGRATE_LOOK_FOR_EXT_AUDIO_ONLY: [&str; 3] = [".ogg", ".mp3", ".wav"];
 
 enum DirAccessFailure {
     MkdirFailure,
@@ -35,6 +40,17 @@ pub enum MigrationIteratorResult {
     SerdeFailure,
     LockFailure,
     UnknownFileExt,
+}
+
+#[derive(Debug, Clone, Default, Var, Export, GodotConvert)]
+#[godot(via = u32)]
+pub enum MigrationMode {
+    #[default]
+    Full,
+    ChartsOnly,
+    AllMedia,
+    ImagesOnly,
+    AudioOnly,
 }
 
 #[derive(Debug, GodotClass)]
@@ -231,6 +247,50 @@ pub struct GamePathHelper {
 #[godot_api]
 impl GamePathHelper {
     #[func]
+    pub fn localize_pth_as_parts(
+        global_path: GString,
+        reference_path: GString,
+    ) -> PackedStringArray {
+        let mut pck = PackedStringArray::new();
+        let glb_slice = global_path.split("/");
+        let ref_slice = reference_path.split("/");
+        let mut common_depth = 0;
+        for i in 0..ref_slice.len() {
+            if glb_slice[i] == ref_slice[i] {
+                common_depth += 1;
+            } else {
+                break;
+            }
+        }
+        for _ in common_depth..ref_slice.len() {
+            pck.push("..");
+        }
+        for i in common_depth..glb_slice.len() {
+            pck.push(&glb_slice[i]);
+        }
+        pck
+    }
+    #[func]
+    pub fn localize_pth_as_gstring(global_path: GString, reference_path: GString) -> GString {
+        "/".to_gstring()
+            .join(&Self::localize_pth_as_parts(global_path, reference_path))
+    }
+    #[func]
+    pub fn localize_pths_as_packed(
+        global_paths: PackedStringArray,
+        reference_path: GString,
+    ) -> PackedStringArray {
+        let mut conv = PackedStringArray::new();
+        for i in 0..global_paths.len() {
+            let pth = &global_paths[i];
+            conv.push(&Self::localize_pth_as_gstring(
+                pth.clone(),
+                reference_path.clone(),
+            ));
+        }
+        conv
+    }
+    #[func]
     pub fn get_abs_game_directory() -> GString {
         let os = Os::singleton();
         if os.has_feature("editor") {
@@ -264,7 +324,15 @@ impl GamePathHelper {
     pub fn migrate_ksh_kson_folder(
         da: Option<Gd<DirAccess>>,
         target_da: Option<Gd<DirAccess>>,
+        migration_mode: MigrationMode,
     ) -> Option<Gd<KshKsonMigrationIterator>> {
+        let migrate_look_for_iter = match migration_mode {
+            MigrationMode::Full => MIGRATE_LOOK_FOR_EXT_FULL.iter(),
+            MigrationMode::ChartsOnly => MIGRATE_LOOK_FOR_EXT_CHARTS_ONLY.iter(),
+            MigrationMode::AllMedia => MIGRATE_LOOK_FOR_EXT_ALL_MEDIA.iter(),
+            MigrationMode::ImagesOnly => MIGRATE_LOOK_FOR_EXT_IMAGES_ONLY.iter(),
+            MigrationMode::AudioOnly => MIGRATE_LOOK_FOR_EXT_AUDIO_ONLY.iter(),
+        };
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
@@ -272,11 +340,11 @@ impl GamePathHelper {
                         Ok(()) => (),
                         Err(_) => return None,
                     }
-                    let mut found_charts_pth: Array<GString> = Array::new();
+                    let mut found_charts_pth = PackedStringArray::new();
                     Self::recurse_dir(
                         da.clone(),
                         &mut found_charts_pth,
-                        MIGRATE_LOOK_FOR_EXT.iter(),
+                        migrate_look_for_iter.clone(),
                     );
                     Some((found_charts_pth, da))
                 } else {
@@ -284,11 +352,11 @@ impl GamePathHelper {
                 }
             },
             |da| {
-                let mut found_charts_pth: Array<GString> = Array::new();
+                let mut found_charts_pth = PackedStringArray::new();
                 Self::recurse_dir(
                     da.clone(),
                     &mut found_charts_pth,
-                    MIGRATE_LOOK_FOR_EXT.iter(),
+                    migrate_look_for_iter.clone(),
                 );
                 Some((found_charts_pth, da))
             },
@@ -315,7 +383,8 @@ impl GamePathHelper {
                 )
                 .map(|target_da| {
                     let mut jobs = VecDeque::new();
-                    for entry in files_list_from.iter_shared() {
+                    for idx in 0..files_list_from.len() {
+                        let entry = &files_list_from[idx];
                         let mut rel_pth = entry.trim_prefix(&from_da.get_current_dir_ex().done());
                         let file_ext = rel_pth.split(".").to_vec();
                         let file_ext = file_ext.last();
@@ -333,7 +402,7 @@ impl GamePathHelper {
                                     _ => (),
                                 }
                                 jobs.push_back((
-                                    entry,
+                                    entry.clone(),
                                     target_da.get_current_dir().path_join(&rel_pth),
                                 ));
                             }
@@ -351,23 +420,23 @@ impl GamePathHelper {
         })
     }
     #[func]
-    pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> Array<GString> {
+    pub fn get_charts_pth(da: Option<Gd<DirAccess>>) -> PackedStringArray {
         da.map_or_else(
             || {
                 if let Some(mut da) = Self::get_dir_access_of_game_directory() {
                     match Self::to_dir(&mut da, SONG_DIR) {
                         Ok(()) => (),
-                        Err(_) => return Array::new(),
+                        Err(_) => return PackedStringArray::new(),
                     }
-                    let mut found_charts_pth: Array<GString> = Array::new();
+                    let mut found_charts_pth = PackedStringArray::new();
                     Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
                     found_charts_pth
                 } else {
-                    Array::new()
+                    PackedStringArray::new()
                 }
             },
             |da| {
-                let mut found_charts_pth: Array<GString> = Array::new();
+                let mut found_charts_pth = PackedStringArray::new();
                 Self::recurse_dir(da, &mut found_charts_pth, SONGS_LOOK_FOR_EXT.iter());
                 found_charts_pth
             },
@@ -391,7 +460,7 @@ impl GamePathHelper {
     }
     fn recurse_dir(
         from: Gd<DirAccess>,
-        list: &mut Array<GString>,
+        list: &mut PackedStringArray,
         look_for_ext: std::slice::Iter<&str>,
     ) {
         let ps = ProjectSettings::singleton();
