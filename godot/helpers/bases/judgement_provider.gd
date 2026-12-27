@@ -57,6 +57,47 @@ func _get_bforce_from_star_difficulty_and_accuracy(
 	)
 
 
+const STAR_DIFFICULTY_COLOR_MAP: PackedColorArray = [
+	Color(1.0, 1.0, 1.0),
+	Color(0.5, 0.75, 1.0),
+	Color(0.5, 1.0, 0.85),
+	Color(0.5, 1.0, 0.5),
+	Color(1.0, 1.0, 0.5),
+	Color(1.0, 0.75, 0.5),
+	Color(1.0, 0.5, 0.5),
+	Color(1.0, 0.5, 0.75),
+	Color(1.0, 0.5, 1.0),
+	Color(0.75, 0.5, 1.0),
+	Color(0.5, 0.5, 1.0),
+	Color(0.25, 0.25, 0.5),
+	Color(0.0, 0.0, 0.0),
+]
+const STAR_DIFFICULTY_POS_MAP: PackedFloat32Array = [
+	0.0,
+	1.0,
+	2.0,
+	2.5,
+	3.5,
+	4.0,
+	4.5,
+	5.25,
+	6.0,
+	6.5,
+	7.0,
+	8.0,
+	10.0,
+]
+
+
+## TODO: This should be moved to Rust.
+func _get_star_difficulty_color(star_difficulty: float) -> Color:
+	return DbAccessHelper.interpolate_color(
+		STAR_DIFFICULTY_COLOR_MAP,
+		STAR_DIFFICULTY_POS_MAP,
+		star_difficulty,
+	)
+
+
 ## TODO: This should be moved to Rust.
 func _calculate_score_data(notes_hit_history: Array[Dictionary]) -> Array[float]:
 	if notes_hit_history.size() == 0:

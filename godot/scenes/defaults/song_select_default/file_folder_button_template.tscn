@@ -5,6 +5,13 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pxxf2"]
 bg_color = Color(0.05, 0.05, 0.05, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_bottom_left = 10
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4htux"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
 border_width_left = 8
 border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 10
@@ -37,7 +44,8 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(35, 0)
 mouse_filter = 2
 
-[node name="Bg" type="Panel" parent="MainHolder" unique_id=1961691067]
+[node name="BgBack" type="Panel" parent="MainHolder" unique_id=1927306827]
+clip_children = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,6 +54,26 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pxxf2")
+metadata/_edit_use_anchors_ = true
+
+[node name="JacketPreview" type="TextureRect" parent="MainHolder/BgBack" unique_id=877446685]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 5
+
+[node name="BgHighlight" type="Panel" parent="MainHolder" unique_id=1961691067]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4htux")
 metadata/_edit_use_anchors_ = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MainHolder" unique_id=1464785081]

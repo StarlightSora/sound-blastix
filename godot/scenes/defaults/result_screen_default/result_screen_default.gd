@@ -163,8 +163,9 @@ func populate_end_stats() -> void:
 			.frontend_color
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/MaxChain/Value/VText.text \
 			= ("%04d" % max_chain) + (
-		(" ([color=%s][b]UC[/b][/color])") % [worst_grade_data_col.to_html(false)] if ultimate_chain
-		== max_chain else ""
+		(" ([color=%s][b]UC[/b][/color])") % [worst_grade_data_col.to_html(false)]
+		if ultimate_chain == max_chain
+		else ""
 	)
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/BForce/Value/VText.text \
 			= "%.3f" % judgement_provider._get_bforce_from_star_difficulty_and_accuracy(
@@ -213,9 +214,9 @@ func populate_jacket_side() -> void:
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/JacketPanel/SongBpmPanel/SongBpmText.text \
 			= "[color=ffaaff][b]BPM[/b][/color] %s" % \
 			(
-				str(min_bpm as int) if min_bpm == max_bpm else (
-					str(min_bpm as int) + "~" + str(max_bpm as int)
-				)
+				str(min_bpm as int)
+				if min_bpm == max_bpm
+				else (str(min_bpm as int) + "~" + str(max_bpm as int))
 			)
 	var jacket_filename := chart_data.header.jacket_path
 	var jacket_pth := chart_pth.get_base_dir().path_join(jacket_filename)
@@ -234,5 +235,7 @@ func _ready() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.is_action_pressed(&"menu_ok"):
-			# TODO: Do we need to do some staging logic when we go to the song selector?
-			get_tree().change_scene_to_file("uid://ett45cprl75m")
+			var song_select_pck: PackedScene = load("uid://ett45cprl75m")
+			var song_select_node: SongSelect = song_select_pck.instantiate()
+			song_select_node.inject_data(judgement_provider)
+			get_tree().change_scene_to_node(song_select_node)

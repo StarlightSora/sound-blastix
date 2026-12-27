@@ -1,6 +1,7 @@
 extends SongSelect
 
 const SONGS_FOLDER = "songs"
+const TARGET_PROCESSING_TIME_USEC_PER_FRAME: int = 66666
 
 var current_look_pth_slice: PackedStringArray = PackedStringArray()
 var chart_data: GdChartData
@@ -12,7 +13,9 @@ var search_box: LineEdit
 ##    &"children": Dictionary<StringName, Dictionary<String, TreeItem or RecursiveSelf>>,
 ## }>
 var tree_view: Dictionary[StringName, Variant] = { }
+var charts_data_dict: Dictionary
 
+var dir_file_folder_list: VBoxContainer
 var file_folder_button_template: PackedScene = load("uid://doy6mio7uqwet")
 
 
@@ -46,7 +49,7 @@ func rescan() -> void:
 	var db_handle := SongSelectDbHandle.from_dir_pth(charts_pth)
 	var charts_list := db_handle.get_all_pths_into_arr() #GamePathHelper.get_charts_pth(charts_dir)
 	# FIXME: This causes a slight lag spike. maybe because we convert it to a vdict before receiving?
-	#var charts_data_dict := db_handle.get_all_cache_into_dict()
+	charts_data_dict = db_handle.get_all_cache_into_dict()
 	tree_view.clear()
 	tree_view.set(&"data", { &"is_chart": false })
 	tree_view.set(&"children", { })
@@ -71,8 +74,22 @@ func rescan() -> void:
 	reload_right_view()
 
 
+var reload_right_view_job_id := 0
+
+
+# async
+var rrv_busy: bool = false
+
+
 func reload_right_view() -> void:
-	for child in %DirFileFolderList.get_children():
+	reload_right_view_job_id += 1
+	rrv_busy = true
+	await get_tree().process_frame
+	#var db_handle := SongSelectDbHandle.from_dir_pth(
+	#	GamePathHelper.get_abs_game_directory().path_join(SONGS_FOLDER)
+	#)
+	var rld_jid_cache := reload_right_view_job_id
+	for child in dir_file_folder_list.get_children():
 		child.queue_free()
 	var tree_node := get_tree_view_entry(current_look_pth_slice, 0, tree_view)
 	if tree_node.is_empty():
@@ -83,23 +100,75 @@ func reload_right_view() -> void:
 		to_parent.set_display_name("↑ Parent Directory ↑")
 		to_parent.pressed.connect(
 			func() -> void:
-				current_look_pth_slice = current_look_pth_slice.slice(0, -2)
+				if rrv_busy:
+					return
+				current_look_pth_slice = current_look_pth_slice.slice(0, -1)
 				reload_right_view(),
 		)
-		%DirFileFolderList.add_child(to_parent)
+		dir_file_folder_list.add_child(to_parent)
+	else:
+		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
+		to_parent.set_display_name("« Root Directory »")
+		dir_file_folder_list.add_child(to_parent)
+	var acu_time := 0
 	for key: String in tree_node[&"children"]:
+		var t0 := Time.get_ticks_usec()
 		var value: Dictionary = tree_node[&"children"][key]
+		var is_non_recursive: bool = true
+		var first_entry_ekey: String = ""
+		for ekey: String in tree_node[&"children"][key][&"children"]:
+			if not tree_node[&"children"][key][&"children"][ekey][&"data"][&"is_chart"]:
+				is_non_recursive = false
+				break
+			elif not first_entry_ekey:
+				first_entry_ekey = ekey
 		var node_button: Button = file_folder_button_template.instantiate().bootstrap()
-		node_button.set_display_name(key)
 		if value[&"data"][&"is_chart"]:
-			pass
+			node_button.set_display_name(key) # TODO
+		elif is_non_recursive and first_entry_ekey:
+			var asdf := current_look_pth_slice.duplicate()
+			asdf.append(key)
+			asdf.append(first_entry_ekey)
+			var pth_asdf := "/".join(asdf)
+			node_button.set_display_name(charts_data_dict[pth_asdf][&"audio_title_original"])
+			node_button.mouse_entered.connect(
+				func() -> void:
+					chart_data = GdChartData.from_cfg_path(
+						value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
+					)
+					chart_pth = value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
+					chart_pth_rel = "/".join(asdf)
+					display_chart_info(),
+			)
+		else:
+			node_button.set_display_name("→ " + key)
+		if value[&"data"][&"is_chart"]:
+			node_button.mouse_entered.connect(
+				func() -> void:
+					chart_data = GdChartData.from_cfg_path(value[&"data"][&"abs_pth"])
+					chart_pth = value[&"data"][&"abs_pth"]
+					var asdf := current_look_pth_slice.duplicate()
+					asdf.append(key)
+					chart_pth_rel = "/".join(asdf)
+					display_chart_info(),
+			)
 		else:
 			node_button.pressed.connect(
 				func() -> void:
+					if rrv_busy:
+						return
 					current_look_pth_slice.push_back(key)
 					reload_right_view(),
 			)
-		%DirFileFolderList.add_child(node_button)
+		dir_file_folder_list.add_child(node_button)
+		var t1 := Time.get_ticks_usec()
+		acu_time += (t1 - t0)
+		if rld_jid_cache != reload_right_view_job_id:
+			break
+		if acu_time > TARGET_PROCESSING_TIME_USEC_PER_FRAME:
+			acu_time -= TARGET_PROCESSING_TIME_USEC_PER_FRAME
+			await get_tree().process_frame
+	rrv_busy = false
 
 
 func display_chart_info() -> void:
@@ -116,6 +185,8 @@ func display_chart_info() -> void:
 			max_bpm = local_bpm
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
 			= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
+	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.modulate \
+			= judgement_provider._get_star_difficulty_color(star_difficulty)
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
 			= "[color=ffaaff][b]%s[/b][/color]" % chart_data.header.audio_title_original # TODO: use _locale
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongArtistPanel/SongArtistText.text \
@@ -141,14 +212,23 @@ func display_chart_info() -> void:
 		$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
 
 
+func then_boot() -> void:
+	rescan()
+
+
 func _on_search_box_text_changed(_changed_to: String) -> void:
 	# TODO: This UI needs a refactor to be a shallow list or something instead
 	pass
 
 
 func _ready() -> void:
+	judgement_provider = JudgementProvider.new()
+	judgement_provider._write_toml_string(
+		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
+	)
+	dir_file_folder_list = $UiMain/HBoxContainer/ChartListSide/VBoxContainer/ScrollContainer/DirFileFolderList
 	search_box = $UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top/SearchMain
-	call_deferred(&"rescan")
+	call_deferred(&"then_boot")
 	search_box.text_changed.connect(_on_search_box_text_changed)
 
 
