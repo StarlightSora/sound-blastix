@@ -535,7 +535,8 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 		var img_tex := ImageTexture.create_from_image(image_jacket)
 		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = img_tex
 	else:
-		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture = PlaceholderTexture2D.new()
+		$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/JacketIcon/Panel/TextureRect.texture \
+				= PlaceholderTexture2D.new()
 	# TODO: What about audio_title_translated?
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/SongNameHolder/SongNameText.text \
 			= core.current_chart.header.audio_title_original
@@ -551,9 +552,9 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 			max_bpm = local_bpm
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo/HBoxContainer/BPM/BPMText.text \
 			= (
-		str(min_bpm as int) if min_bpm == max_bpm else (
-			str(min_bpm as int) + "~" + str(max_bpm as int)
-		)
+		str(min_bpm as int)
+		if min_bpm == max_bpm
+		else (str(min_bpm as int) + "~" + str(max_bpm as int))
 	) + " BPM"
 	update_song_playback_progress()
 	current_star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(
