@@ -19,19 +19,19 @@ func _ready() -> void:
 
 	core.key_press.connect(
 		func(lane: StringName, state: GameplayCore.InputState) -> void:
-			visual.handle_input(lane, state)
+			visual.handle_input(lane, state),
 	)
 	core.note_judged.connect(
 		func(lane: StringName, state: GameplayCore.InputState, hit_data: NoteHitData) -> void:
-			visual.do_hit_feedback(lane, state, hit_data)
+			visual.do_hit_feedback(lane, state, hit_data),
 	)
 	core.active_slam_direction_changed.connect(
 		func(direction: GameplayCore.SlamDirection) -> void:
-			visual.on_active_slam_direction_changed(direction)
+			visual.on_active_slam_direction_changed(direction),
 	)
 	core.chart_pth_loaded.connect(
 		func(chart_pth: String) -> void:
-			visual.on_chart_pth_loaded(chart_pth)
+			visual.on_chart_pth_loaded(chart_pth),
 	)
 
 	await get_tree().create_timer(2.0).timeout
