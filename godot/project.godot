@@ -15,7 +15,7 @@ config/version="0.0.0"
 run/main_scene="uid://bf3o1gyikxv21"
 config/features=PackedStringArray("4.8", "Mobile")
 run/max_fps=240
-config/icon="res://icon.svg"
+config/icon="uid://btt18iyj54w2x"
 
 [autoload]
 
