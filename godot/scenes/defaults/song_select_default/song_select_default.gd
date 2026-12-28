@@ -109,10 +109,9 @@ func reload_right_view() -> void:
 		push_warning("tree_node was empty")
 		return
 	if not current_look_pth_slice.is_empty():
-		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
-		to_parent.set_display_name(
-			"↖ " + current_look_pth_slice.get(current_look_pth_slice.size() - 1)
-		)
+		var dir_name := current_look_pth_slice.get(current_look_pth_slice.size() - 1)
+		var to_parent: Button = file_folder_button_template.instantiate().bootstrap(dir_name)
+		to_parent.set_display_name("↖ " + dir_name)
 		to_parent.pressed.connect(
 			func() -> void:
 				clear_cur_diff_view()
@@ -128,7 +127,7 @@ func reload_right_view() -> void:
 		)
 		dir_file_folder_list.add_child(to_parent)
 	else:
-		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
+		var to_parent: Button = file_folder_button_template.instantiate().bootstrap("root")
 		to_parent.set_display_name("※ Root Directory")
 		to_parent.mouse_entered.connect(
 			func() -> void:
@@ -148,14 +147,18 @@ func reload_right_view() -> void:
 				break
 			elif not first_entry_ekey:
 				first_entry_ekey = ekey
-		var node_button: Button = file_folder_button_template.instantiate().bootstrap()
+		var node_button: Button = file_folder_button_template.instantiate().bootstrap(key)
 		if value[&"data"][&"is_chart"]:
 			var asdf := current_look_pth_slice.duplicate()
 			asdf.append(key)
 			var pth_asdf := "/".join(asdf)
+			var child_star_diff: float = charts_data_dict[pth_asdf][&"star_difficulty"]
+			var child_sd_color := judgement_provider._get_star_difficulty_color(child_star_diff)
 			node_button.set_display_name(
 				get_display_difficulty_text(charts_data_dict[pth_asdf][&"difficulty_text"])
 			)
+			node_button.set_star_difficulty_text(child_star_diff)
+			node_button.set_star_difficulty_color(child_sd_color)
 			node_button.mouse_entered.connect(
 				func() -> void:
 					clear_cur_diff_view()
@@ -199,7 +202,7 @@ func reload_right_view() -> void:
 								return true
 							return false,
 					)
-					var cdv_main_buts: Array = get_cur_diff_view(diffs)
+					var cdv_main_buts: Array = get_cur_diff_view(diffs, node_button)
 					var cdv_main: MarginContainer = cdv_main_buts[0]
 					if not cdv_main.get_parent():
 						dir_file_folder_list.add_child(cdv_main)
@@ -274,10 +277,13 @@ func clear_cur_diff_view() -> void:
 		cur_diff_view = null
 
 
-func get_cur_diff_view(with_difficulties: Array[Dictionary]) -> Array:
+func get_cur_diff_view(with_difficulties: Array[Dictionary], from_node_button: Button) -> Array:
 	if not cur_diff_view:
 		cur_diff_view = diff_view_template.instantiate()
-	var buts: Array[Button] = cur_diff_view.reinit(with_difficulties)
+	var buts: Array[Button] = cur_diff_view.reinit(
+		with_difficulties,
+		last_focused_file_folder_button == from_node_button,
+	)
 	return [cur_diff_view, buts]
 
 
@@ -330,15 +336,26 @@ func then_boot() -> void:
 
 
 func _on_search_box_text_changed(changed_to: String) -> void:
-	var regex := RegEx.create_from_string(changed_to)
 	clear_cur_diff_view()
-	for child: Control in dir_file_folder_list.get_children():
-		if child.get_meta(&"searchable", false):
-			var searched := regex.search(child.get_meta(&"display_name", ""))
-			if searched:
-				child.visible = true
-			else:
-				child.visible = false
+	if changed_to.begins_with("lit:"):
+		var slice := changed_to.trim_prefix("lit:")
+		var regex := RegEx.create_from_string(slice)
+		for child: Control in dir_file_folder_list.get_children():
+			if child.get_meta(&"searchable", false):
+				var searched := regex.search(child.get_meta(&"lit_name", ""))
+				if searched:
+					child.visible = true
+				else:
+					child.visible = false
+	else:
+		var regex := RegEx.create_from_string(changed_to)
+		for child: Control in dir_file_folder_list.get_children():
+			if child.get_meta(&"searchable", false):
+				var searched := regex.search(child.get_meta(&"display_name", ""))
+				if searched:
+					child.visible = true
+				else:
+					child.visible = false
 
 
 func _ready() -> void:

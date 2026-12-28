@@ -6,13 +6,14 @@ var letter_grade: Label
 var anim_tween: Tween
 
 
-func bootstrap() -> Button:
+func bootstrap(lit_name: String) -> Button:
 	file_folder_name = $MainHolder/HBoxContainer/FileFolderName
 	star_diff = $MainHolder/HBoxContainer/StarDiff
 	letter_grade = $MainHolder/HBoxContainer/LetterGrade
 	file_folder_name.text = ""
 	star_diff.text = ""
 	letter_grade.text = ""
+	self.set_meta(&"lit_name", lit_name)
 	self.set_meta(&"display_name", "")
 	#self.mouse_entered.connect(pop_open)
 	#self.mouse_exited.connect(pop_close)
@@ -24,11 +25,15 @@ func set_display_name(strn: String) -> void:
 	self.set_meta(&"display_name", strn)
 
 
-func set_star_difficulty(sd: float) -> void:
+func set_star_difficulty_text(sd: float) -> void:
 	if sd < 0.0:
 		star_diff.text = ""
 	else:
-		star_diff.tex = "[b]%.2f[/b] [img=16]uid://dkiv6vagb02ls[/img]" % sd
+		star_diff.text = "[b]%.2f[/b] [img=16]uid://dkiv6vagb02ls[/img]" % sd
+
+
+func set_star_difficulty_color(col: Color) -> void:
+	star_diff.modulate = col
 
 
 func set_letter_grade(score_ratio: float) -> void:
