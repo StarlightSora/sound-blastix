@@ -141,7 +141,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 				next_hit.interacted_as = 2
 				next_hit.held_started = 1
 				note_judged.emit(lane, state, next_hit)
-				print(lane, ": ", str(round(diff_time_ms)), "dms (hold start)")
+				#print(lane, ": ", str(round(diff_time_ms)), "dms (hold start)")
 		else:
 			var diff_time_ms: float = calculate_hit_diff_time_ms_down(next_hit.note_data.beat)
 			if diff_time_ms < judgement_provider._get_timing_for_input_acceptance_ms():
@@ -150,7 +150,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 			next_hit.interacted_as = 2
 			hit_history_ptrs[lane] += 1
 			note_judged.emit(lane, state, next_hit)
-			print(lane, ": ", str(round(diff_time_ms)), "dms")
+			#print(lane, ": ", str(round(diff_time_ms)), "dms")
 	elif state == InputState.UP:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 1:
@@ -162,7 +162,7 @@ func try_judge(lane: StringName, state: InputState) -> void:
 				next_hit.held_started = 2
 				hit_history_ptrs[lane] += 1
 				note_judged.emit(lane, state, next_hit)
-				print(lane, ": ", str(round(diff_time_ms)), "dms (hold end)")
+				#print(lane, ": ", str(round(diff_time_ms)), "dms (hold end)")
 	else:
 		if next_hit.note_data.hold > 0.0:
 			if next_hit.held_started == 0:
@@ -170,20 +170,20 @@ func try_judge(lane: StringName, state: InputState) -> void:
 				next_hit.interacted_as = 1
 				next_hit.held_started = 1
 				note_judged.emit(lane, state, next_hit)
-				print(lane, ": Missed (hold start)")
+				#print(lane, ": Missed (hold start)")
 			else:
 				next_hit.was_let_go_offset_ms = JudgementProvider.get_invalid_timing_window()
 				next_hit.interacted_as = 1
 				next_hit.held_started = 2
 				hit_history_ptrs[lane] += 1
 				note_judged.emit(lane, state, next_hit)
-				print(lane, ": Missed (hold end)")
+				#print(lane, ": Missed (hold end)")
 		else:
 			next_hit.was_hit_offset_ms = JudgementProvider.get_invalid_timing_window()
 			next_hit.interacted_as = 1
 			hit_history_ptrs[lane] += 1
 			note_judged.emit(lane, state, next_hit)
-			print(lane, ": Missed")
+			#print(lane, ": Missed")
 
 
 var _ll_down: bool = false

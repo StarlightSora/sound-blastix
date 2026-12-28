@@ -109,4 +109,4 @@ func _calculate_score_data(notes_hit_history: Array[Dictionary]) -> Array[float]
 ## Stars format. This should be derived via an algorithm from the chart data itself
 ## instead when the time comes.
 static func get_star_difficulty_from_kson_difficulty(kson_difficulty: int) -> float:
-	return (kson_difficulty as float) * 0.3
+	return (kson_difficulty as float) * 0.35

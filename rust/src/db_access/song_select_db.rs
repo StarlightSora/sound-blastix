@@ -181,7 +181,7 @@ impl SsDbCacheData {
             star_difficulty: chart
                 .header
                 .difficulty_rating
-                .map_or(0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
+                .map_or(0.0, |a| (a as f64) * 0.35), // FIXME: Hardcoded for now
             min_bpm,
             max_bpm,
             last_updated: timestamp.cast_signed(),
