@@ -1,7 +1,7 @@
 extends SongSelect
 
 const SONGS_FOLDER = "songs"
-const TARGET_PROCESSING_TIME_USEC_PER_FRAME: int = 66666
+const TARGET_PROCESSING_TIME_USEC_PER_FRAME: int = 50000
 
 var current_look_pth_slice: PackedStringArray = PackedStringArray()
 var chart_data: GdChartData
@@ -15,13 +15,18 @@ var search_box: LineEdit
 var tree_view: Dictionary[StringName, Variant] = { }
 var charts_data_dict: Dictionary
 
+var dir_file_folder_scroll: ScrollContainer
 var dir_file_folder_list: VBoxContainer
 var file_folder_button_template: PackedScene = load("uid://doy6mio7uqwet")
+var diff_view_template: PackedScene = load("uid://qubyv50kbvg")
+
+var last_focused_file_folder_button: Button
+var cur_diff_view: MarginContainer
 
 
 func get_display_difficulty_text(display_difficulty_text: String) -> String:
 	if not display_difficulty_text:
-		return "No Difficulty"
+		return "Unknown"
 	return display_difficulty_text
 
 
@@ -31,7 +36,7 @@ func get_or_make_tree_node(slice: PackedStringArray, idx: int, focus: Dictionary
 		return focus
 	var next_ident: StringName = slice[idx]
 	if not focus[&"children"].has(next_ident):
-		var data_dict: Dictionary[StringName, Variant] = { &"is_chart": false } #&"is_dir": idx-1 < slice_size
+		var data_dict: Dictionary[StringName, Variant] = { &"is_chart": false }
 		focus[&"children"].set(next_ident, { &"data": data_dict, &"children": { } })
 	return get_or_make_tree_node(slice, idx + 1, focus[&"children"][next_ident])
 
@@ -91,10 +96,14 @@ func reload_right_view() -> void:
 	reload_right_view_job_id += 1
 	rrv_busy = true
 	await get_tree().process_frame
+	last_focused_file_folder_button = null
 	#var db_handle := SongSelectDbHandle.from_dir_pth(
 	#	GamePathHelper.get_abs_game_directory().path_join(SONGS_FOLDER)
 	#)
 	var rld_jid_cache := reload_right_view_job_id
+	if cur_diff_view:
+		cur_diff_view.queue_free()
+	cur_diff_view = null
 	for child in dir_file_folder_list.get_children():
 		child.queue_free()
 	var tree_node := get_tree_view_entry(current_look_pth_slice, 0, tree_view)
@@ -108,15 +117,32 @@ func reload_right_view() -> void:
 		)
 		to_parent.pressed.connect(
 			func() -> void:
+				if cur_diff_view:
+					cur_diff_view.queue_free()
+					cur_diff_view = null
 				if rrv_busy:
 					return
 				current_look_pth_slice = current_look_pth_slice.slice(0, -1)
 				reload_right_view(),
 		)
+		to_parent.mouse_entered.connect(
+			func() -> void:
+				if cur_diff_view:
+					cur_diff_view.queue_free()
+					cur_diff_view = null
+				pop_open_change(to_parent),
+		)
 		dir_file_folder_list.add_child(to_parent)
 	else:
 		var to_parent: Button = file_folder_button_template.instantiate().bootstrap()
 		to_parent.set_display_name("※ Root Directory")
+		to_parent.mouse_entered.connect(
+			func() -> void:
+				if cur_diff_view:
+					cur_diff_view.queue_free()
+					cur_diff_view = null
+				pop_open_change(to_parent),
+		)
 		dir_file_folder_list.add_child(to_parent)
 	var acu_time := 0
 	for key: String in tree_node[&"children"]:
@@ -140,6 +166,9 @@ func reload_right_view() -> void:
 			)
 			node_button.mouse_entered.connect(
 				func() -> void:
+					if cur_diff_view:
+						cur_diff_view.queue_free()
+						cur_diff_view = null
 					chart_data = GdChartData.from_cfg_path(value[&"data"][&"abs_pth"])
 					chart_pth = value[&"data"][&"abs_pth"]
 					chart_pth_rel = pth_asdf
@@ -148,20 +177,79 @@ func reload_right_view() -> void:
 		elif is_non_recursive and first_entry_ekey:
 			var asdf := current_look_pth_slice.duplicate()
 			asdf.append(key)
-			asdf.append(first_entry_ekey)
+			#asdf.append(first_entry_ekey)
 			var pth_asdf := "/".join(asdf)
-			node_button.set_display_name(charts_data_dict[pth_asdf][&"audio_title_original"])
+			node_button.set_display_name(
+				charts_data_dict[pth_asdf.path_join(first_entry_ekey)][&"audio_title_original"]
+			)
 			node_button.mouse_entered.connect(
 				func() -> void:
-					chart_data = GdChartData.from_cfg_path(
-						value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
+					var diffs: Array[Dictionary] = []
+					for child_key: String in value[&"children"]:
+						var child_pth := pth_asdf.path_join(child_key)
+						var child_display_diff := get_display_difficulty_text(
+							charts_data_dict[child_pth][&"difficulty_text"]
+						)
+						var child_star_diff: float = charts_data_dict[child_pth][&"star_difficulty"]
+						var child_sd_color := judgement_provider._get_star_difficulty_color(
+							child_star_diff
+						)
+						diffs.push_back(
+							{
+								&"text": "%s %.2f [img=14]uid://dkiv6vagb02ls[/img]"
+								% [child_display_diff, child_star_diff],
+								&"color": child_sd_color,
+								&"diff": child_star_diff,
+								&"file": child_key,
+							}
+						)
+					diffs.sort_custom(
+						func(a: Dictionary, b: Dictionary) -> bool:
+							if a[&"diff"] < b[&"diff"]:
+								return true
+							return false,
 					)
-					chart_pth = value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
-					chart_pth_rel = pth_asdf
-					display_chart_info(),
+					var cdv_main_buts: Array = get_cur_diff_view(diffs)
+					var cdv_main: MarginContainer = cdv_main_buts[0]
+					if not cdv_main.get_parent():
+						dir_file_folder_list.add_child(cdv_main)
+					var this_idx := node_button.get_index()
+					if cdv_main.get_index() > this_idx:
+						this_idx += 1
+					dir_file_folder_list.move_child(cdv_main, this_idx)
+					var cdv_buts: Array[Button] = cdv_main_buts[1]
+					for idx in range(diffs.size()):
+						var but := cdv_buts[idx]
+						but.mouse_entered.connect(
+							func() -> void:
+								chart_data = GdChartData.from_cfg_path(
+									value[&"children"][diffs[idx][&"file"]][&"data"][&"abs_pth"]
+								)
+								chart_pth = value[&"children"][diffs[idx][&"file"]][&"data"][
+									&"abs_pth"
+								]
+								chart_pth_rel = pth_asdf.path_join(diffs[idx][&"file"])
+								display_chart_info(),
+						)
+				#chart_data = GdChartData.from_cfg_path(
+				#	value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
+				#)
+				#chart_pth = value[&"children"][first_entry_ekey][&"data"][&"abs_pth"]
+				#chart_pth_rel = pth_asdf
+				#display_chart_info(),
 			)
 		else:
 			node_button.set_display_name("→ " + key)
+			node_button.mouse_entered.connect(
+				func() -> void:
+					if cur_diff_view:
+						cur_diff_view.queue_free()
+						cur_diff_view = null,
+			)
+		node_button.mouse_entered.connect(
+			func() -> void:
+				pop_open_change(node_button),
+		)
 		if not value[&"data"][&"is_chart"]:
 			node_button.pressed.connect(
 				func() -> void:
@@ -181,6 +269,24 @@ func reload_right_view() -> void:
 	rrv_busy = false
 
 
+func pop_open_change(to: Button) -> void:
+	if last_focused_file_folder_button:
+		last_focused_file_folder_button.pop_close()
+	to.pop_open()
+	#var this_idx := to.get_index()
+	#if this_idx > last_focused_file_folder_idx:
+	#	if cur_diff_view:
+	#		dir_file_folder_scroll.scroll_vertical -= cur_diff_view.size.y as int
+	last_focused_file_folder_button = to
+
+
+func get_cur_diff_view(with_difficulties: Array[Dictionary]) -> Array:
+	if not cur_diff_view:
+		cur_diff_view = diff_view_template.instantiate()
+	var buts: Array[Button] = cur_diff_view.reinit(with_difficulties)
+	return [cur_diff_view, buts]
+
+
 func display_chart_info() -> void:
 	var star_difficulty := JudgementProvider.get_star_difficulty_from_kson_difficulty(
 		chart_data.header.difficulty_rating
@@ -194,7 +300,10 @@ func display_chart_info() -> void:
 		if local_bpm > max_bpm:
 			max_bpm = local_bpm
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
-			= "[b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % star_difficulty
+			= "%s [b]%.2f[/b] [img=22]uid://dkiv6vagb02ls[/img]" % [
+		get_display_difficulty_text(chart_data.header.difficulty_text),
+		star_difficulty,
+	]
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.modulate \
 			= judgement_provider._get_star_difficulty_color(star_difficulty)
 	$UiMain/HBoxContainer/ChartInfoSide/MarginContainer/HBoxContainer/JacketPanel/SongNamePanel/SongNameText.text \
@@ -236,6 +345,7 @@ func _ready() -> void:
 	judgement_provider._write_toml_string(
 		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
 	)
+	dir_file_folder_scroll = $UiMain/HBoxContainer/ChartListSide/VBoxContainer/ScrollContainer
 	dir_file_folder_list = $UiMain/HBoxContainer/ChartListSide/VBoxContainer/ScrollContainer/DirFileFolderList
 	search_box = $UiMain/HBoxContainer/ChartListSide/VBoxContainer/SearchBar/VBoxContainer/HBoxContainer/Top/SearchMain
 	call_deferred(&"then_boot")

@@ -13,8 +13,8 @@ func bootstrap() -> Button:
 	file_folder_name.text = ""
 	star_diff.text = ""
 	letter_grade.text = ""
-	self.mouse_entered.connect(pop_open)
-	self.mouse_exited.connect(pop_close)
+	#self.mouse_entered.connect(pop_open)
+	#self.mouse_exited.connect(pop_close)
 	return self
 
 
