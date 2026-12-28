@@ -13,6 +13,7 @@ func bootstrap() -> Button:
 	file_folder_name.text = ""
 	star_diff.text = ""
 	letter_grade.text = ""
+	self.set_meta(&"display_name", "")
 	#self.mouse_entered.connect(pop_open)
 	#self.mouse_exited.connect(pop_close)
 	return self
@@ -20,6 +21,7 @@ func bootstrap() -> Button:
 
 func set_display_name(strn: String) -> void:
 	file_folder_name.text = strn
+	self.set_meta(&"display_name", strn)
 
 
 func set_star_difficulty(sd: float) -> void:

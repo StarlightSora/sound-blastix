@@ -32,6 +32,7 @@ offset_right = 479.0
 offset_bottom = 35.0
 flat = true
 script = ExtResource("1_5ac2l")
+metadata/searchable = true
 
 [node name="MainHolder" type="Control" parent="." unique_id=477077941]
 layout_mode = 1

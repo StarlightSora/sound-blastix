@@ -101,9 +101,7 @@ func reload_right_view() -> void:
 	#	GamePathHelper.get_abs_game_directory().path_join(SONGS_FOLDER)
 	#)
 	var rld_jid_cache := reload_right_view_job_id
-	if cur_diff_view:
-		cur_diff_view.queue_free()
-	cur_diff_view = null
+	clear_cur_diff_view()
 	for child in dir_file_folder_list.get_children():
 		child.queue_free()
 	var tree_node := get_tree_view_entry(current_look_pth_slice, 0, tree_view)
@@ -117,9 +115,7 @@ func reload_right_view() -> void:
 		)
 		to_parent.pressed.connect(
 			func() -> void:
-				if cur_diff_view:
-					cur_diff_view.queue_free()
-					cur_diff_view = null
+				clear_cur_diff_view()
 				if rrv_busy:
 					return
 				current_look_pth_slice = current_look_pth_slice.slice(0, -1)
@@ -127,9 +123,7 @@ func reload_right_view() -> void:
 		)
 		to_parent.mouse_entered.connect(
 			func() -> void:
-				if cur_diff_view:
-					cur_diff_view.queue_free()
-					cur_diff_view = null
+				clear_cur_diff_view()
 				pop_open_change(to_parent),
 		)
 		dir_file_folder_list.add_child(to_parent)
@@ -138,9 +132,7 @@ func reload_right_view() -> void:
 		to_parent.set_display_name("※ Root Directory")
 		to_parent.mouse_entered.connect(
 			func() -> void:
-				if cur_diff_view:
-					cur_diff_view.queue_free()
-					cur_diff_view = null
+				clear_cur_diff_view()
 				pop_open_change(to_parent),
 		)
 		dir_file_folder_list.add_child(to_parent)
@@ -166,9 +158,7 @@ func reload_right_view() -> void:
 			)
 			node_button.mouse_entered.connect(
 				func() -> void:
-					if cur_diff_view:
-						cur_diff_view.queue_free()
-						cur_diff_view = null
+					clear_cur_diff_view()
 					chart_data = GdChartData.from_cfg_path(value[&"data"][&"abs_pth"])
 					chart_pth = value[&"data"][&"abs_pth"]
 					chart_pth_rel = pth_asdf
@@ -242,9 +232,7 @@ func reload_right_view() -> void:
 			node_button.set_display_name("→ " + key)
 			node_button.mouse_entered.connect(
 				func() -> void:
-					if cur_diff_view:
-						cur_diff_view.queue_free()
-						cur_diff_view = null,
+					clear_cur_diff_view(),
 			)
 		node_button.mouse_entered.connect(
 			func() -> void:
@@ -278,6 +266,12 @@ func pop_open_change(to: Button) -> void:
 	#	if cur_diff_view:
 	#		dir_file_folder_scroll.scroll_vertical -= cur_diff_view.size.y as int
 	last_focused_file_folder_button = to
+
+
+func clear_cur_diff_view() -> void:
+	if cur_diff_view:
+		cur_diff_view.queue_free()
+		cur_diff_view = null
 
 
 func get_cur_diff_view(with_difficulties: Array[Dictionary]) -> Array:
@@ -335,9 +329,16 @@ func then_boot() -> void:
 	rescan()
 
 
-func _on_search_box_text_changed(_changed_to: String) -> void:
-	# TODO: This UI needs a refactor to be a shallow list or something instead
-	pass
+func _on_search_box_text_changed(changed_to: String) -> void:
+	var regex := RegEx.create_from_string(changed_to)
+	clear_cur_diff_view()
+	for child: Control in dir_file_folder_list.get_children():
+		if child.get_meta(&"searchable", false):
+			var searched := regex.search(child.get_meta(&"display_name", ""))
+			if searched:
+				child.visible = true
+			else:
+				child.visible = false
 
 
 func _ready() -> void:
