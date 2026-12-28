@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bhr4rq64etqhq"]
+
+[ext_resource type="Script" uid="uid://cddaqetsojjqf" path="res://scenes/defaults/song_select_default/difficulty_select_button.gd" id="1_bynjq"]
+
+[node name="DifficultySelectButton" type="Button" unique_id=490693569]
+custom_minimum_size = Vector2(0, 30)
+size_flags_horizontal = 3
+script = ExtResource("1_bynjq")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=2107751831]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Difficulty 4.20 [img=14]uid://dkiv6vagb02ls[/img]"
+horizontal_alignment = 1
+vertical_alignment = 1

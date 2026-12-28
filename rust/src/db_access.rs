@@ -96,4 +96,72 @@ impl DbAccessHelper {
             FileMetadataFailure::raw_filesize_to_fallible(FileAccess::get_size(abs_pth))?;
         Ok((timestamp, filesize))
     }
+    #[func]
+    /// This does a naive linear color interpolation.
+    /// Will give you a garbage color if `colors.is_empty()`.
+    ///
+    /// # Panics
+    ///
+    /// If `colors.len() > points.len()`.
+    pub fn interpolate_color(
+        colors: PackedColorArray,
+        points: PackedFloat32Array,
+        position: f32,
+    ) -> Color {
+        for idx in 0..points.len() {
+            let pt = points[idx];
+            if pt > position {
+                let col = colors
+                    .get(idx)
+                    .expect("should be Some as long as colors.len() <= points.len()");
+                if idx == 0 {
+                    return col;
+                }
+                let last_pt = points[idx - 1];
+                let last_col = colors
+                    .get(idx - 1)
+                    .expect("should be Some as long as colors.len() <= points.len()");
+                let dilated_pos = (position - last_pt) / (pt - last_pt);
+                return last_col.lerp(col, dilated_pos.into());
+            }
+        }
+        if colors.is_empty() {
+            Color::default()
+        } else {
+            colors[colors.len() - 1]
+        }
+    }
+    /// This does a naive linear color interpolation.
+    /// Will give you None if `colors.is_empty()`.
+    /// # Panics
+    ///
+    /// If `colors.len() > points.len()`.
+    pub fn interpolate_color_from_slices(
+        colors: &[Color],
+        points: &[f32],
+        position: f32,
+    ) -> Option<Color> {
+        for idx in 0..points.len() {
+            let pt = points[idx];
+            if pt > position {
+                let col = colors
+                    .get(idx)
+                    .expect("should be Some as long as colors.len() <= points.len()");
+                if idx == 0 {
+                    return Some(*col);
+                }
+                let last_pt = points[idx - 1];
+                let last_col = colors
+                    .get(idx - 1)
+                    .expect("should be Some as long as colors.len() <= points.len()");
+                let dilated_pos = (position - last_pt) / (pt - last_pt);
+                return Some(last_col.lerp(*col, dilated_pos.into()));
+            }
+        }
+        if colors.is_empty() {
+            None
+        } else {
+            Some(colors[colors.len() - 1])
+        }
+    }
 }

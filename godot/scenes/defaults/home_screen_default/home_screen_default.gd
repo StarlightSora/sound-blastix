@@ -4,8 +4,19 @@ var output_tooltip: Label
 var play_button: Button
 var popup: Control
 
+var judgement_provider: JudgementProvider
+
 
 func _ready() -> void:
+	# Two-phase initialization sucks, but is necessary due to gdext's limitations with virtual functions
+	# We cannot have a virtual factory function as it is static and we will crash
+	# *.toml files are included in the non-resource file filter for export presets, so this should work even when exported
+	judgement_provider = JudgementProvider.new()
+	# TODO: load from config instead
+	judgement_provider._write_toml_string(
+		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
+	)
+
 	output_tooltip = $UIMain/StatusMargin/StatusBar/OutputTooltip
 	output_tooltip.text = ""
 	popup = $UIMain/Popup
@@ -65,8 +76,10 @@ func _on_busy_status_changed(new_status: bool) -> void:
 
 func _on_play_button_pressed() -> void:
 	if not GameManagerAutoload.is_busy:
-		# TODO: Do we need to do some staging logic when we go to the song selector?
-		get_tree().change_scene_to_file("uid://ett45cprl75m")
+		var song_select_pck: PackedScene = load("uid://ett45cprl75m")
+		var song_select_node: SongSelect = song_select_pck.instantiate()
+		song_select_node.inject_data(judgement_provider)
+		get_tree().change_scene_to_node(song_select_node)
 
 
 func _on_task_output_message(

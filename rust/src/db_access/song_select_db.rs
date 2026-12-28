@@ -74,6 +74,7 @@ pub struct SsDbCacheData {
     pub max_bpm: f64,
     pub last_updated: i64,
     pub last_size: i64,
+    pub difficulty_text: Option<String>,
 }
 impl SsDbCacheData {
     #[expect(
@@ -95,6 +96,7 @@ impl SsDbCacheData {
         f64,
         i64,
         i64,
+        Option<String>,
     ) {
         (
             self.file_hash,
@@ -109,6 +111,7 @@ impl SsDbCacheData {
             self.max_bpm,
             self.last_updated,
             self.last_size,
+            self.difficulty_text,
         )
     }
     pub fn to_godot_dict(self) -> Dictionary<StringName, Variant> {
@@ -125,6 +128,7 @@ impl SsDbCacheData {
             "max_bpm" => self.max_bpm,
             "last_updated" => self.last_updated,
             "last_size" => self.last_size,
+            "difficulty_text" => self.difficulty_text.unwrap_or_default(),
         }
     }
     pub fn to_godot_vdict(self) -> VarDictionary {
@@ -141,6 +145,7 @@ impl SsDbCacheData {
             "max_bpm" => self.max_bpm,
             "last_updated" => self.last_updated,
             "last_size" => self.last_size,
+            "difficulty_text" => self.difficulty_text.unwrap_or_default(),
         }
     }
     #[expect(
@@ -176,11 +181,12 @@ impl SsDbCacheData {
             star_difficulty: chart
                 .header
                 .difficulty_rating
-                .map_or(0.0, |a| (a as f64) * 0.3), // FIXME: Hardcoded for now
+                .map_or(0.0, |a| (a as f64) * 0.35), // FIXME: Hardcoded for now
             min_bpm,
             max_bpm,
             last_updated: timestamp.cast_signed(),
             last_size: filesize.cast_signed(),
+            difficulty_text: chart.header.difficulty_text,
         };
         Ok(dbcache_form)
     }
@@ -276,11 +282,11 @@ impl SongSelectDbHandle {
                 "INSERT OR REPLACE INTO {SONG_SELECT_CACHE_TABLE_NAME} (
                     file_hash, rel_path, jacket_path, jacket_artist, audio_path,
                     audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
-                    last_updated, last_size
+                    last_updated, last_size, difficulty_text
                 ) VALUES (
                     ?1, ?2, ?3, ?4, ?5,
                     ?6, ?7, ?8, ?9, ?10,
-                    ?11, ?12
+                    ?11, ?12, ?13
                 )"
             ),
             dbcache_form.deconstruct(),
@@ -433,7 +439,7 @@ impl SongSelectDbHandle {
             "SELECT
                 file_hash, rel_path, jacket_path, jacket_artist, audio_path,
                 audio_title_original, audio_artist, star_difficulty, min_bpm, max_bpm,
-                last_updated, last_size
+                last_updated, last_size, difficulty_text
             FROM {SONG_SELECT_CACHE_TABLE_NAME}
             WHERE rel_path = ?1"
         ))?;
@@ -452,6 +458,7 @@ impl SongSelectDbHandle {
                     max_bpm: row.get(9)?,
                     last_updated: row.get(10)?,
                     last_size: row.get(11)?,
+                    difficulty_text: row.get(12)?,
                 })
             })
             .optional()?;
@@ -484,7 +491,7 @@ impl SongSelectDbHandle {
             "SELECT
                 rel_path, file_hash, rel_path, jacket_path, jacket_artist,
                 audio_path, audio_title_original, audio_artist, star_difficulty, min_bpm,
-                max_bpm, last_updated, last_size
+                max_bpm, last_updated, last_size, difficulty_text
             FROM {SONG_SELECT_CACHE_TABLE_NAME}"
         ))?;
         let result = stmt.query_map([], |row| {
@@ -503,6 +510,7 @@ impl SongSelectDbHandle {
                     max_bpm: row.get(10)?,
                     last_updated: row.get(11)?,
                     last_size: row.get(12)?,
+                    difficulty_text: row.get(13)?,
                 },
             ))
         })?;
@@ -559,7 +567,8 @@ impl SongSelectDbHandle {
                     max_bpm REAL NOT NULL,
                     
                     last_updated INTEGER NOT NULL,
-                    last_size INTEGER NOT NULL
+                    last_size INTEGER NOT NULL,
+                    difficulty_text TEXT
                 ) STRICT
                 "
             ),

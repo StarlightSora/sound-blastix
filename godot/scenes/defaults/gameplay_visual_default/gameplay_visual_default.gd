@@ -542,19 +542,12 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 			= core.current_chart.header.audio_title_original
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/SongArtistHolder/SongArtistText.text \
 			= core.current_chart.header.audio_artist
-	var min_bpm := INF
-	var max_bpm := 0.0
-	for entry in core.current_chart.footer.var_bpm:
-		var local_bpm := entry.bpm
-		if local_bpm < min_bpm:
-			min_bpm = local_bpm
-		if local_bpm > max_bpm:
-			max_bpm = local_bpm
+	var min_max_bpm := GdChartHelper.get_min_max_bpm(core.current_chart.footer.var_bpm)
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer/ExtraInfo/HBoxContainer/BPM/BPMText.text \
 			= (
-		str(min_bpm as int)
-		if min_bpm == max_bpm
-		else (str(min_bpm as int) + "~" + str(max_bpm as int))
+		str(min_max_bpm[0] as int)
+		if min_max_bpm[0] == min_max_bpm[1]
+		else (str(min_max_bpm[0] as int) + "~" + str(min_max_bpm[1] as int))
 	) + " BPM"
 	update_song_playback_progress()
 	current_star_difficulty = JudgementProvider.get_star_difficulty_from_kson_difficulty(
@@ -562,6 +555,8 @@ func on_chart_pth_loaded(chart_pth_: String) -> void:
 	)
 	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.text \
 			= "[b]%.2f[/b] [img=11]uid://dkiv6vagb02ls[/img]" % current_star_difficulty
+	$MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/JacketPanel/DifficultyPanel/DifficultyText.modulate \
+			= core.judgement_provider._get_star_difficulty_color(current_star_difficulty)
 	update_bforce(0.0)
 
 

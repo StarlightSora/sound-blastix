@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://doy6mio7uqwet"]
+
+[ext_resource type="Script" uid="uid://d36m62dpmi71l" path="res://scenes/defaults/song_select_default/file_folder_button_template.gd" id="1_5ac2l"]
+[ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="1_5iiyi"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pxxf2"]
+bg_color = Color(0.05, 0.05, 0.05, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_bottom_left = 10
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4htux"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 8
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_bottom_left = 10
+corner_detail = 4
+
+[sub_resource type="FontVariation" id="FontVariation_ro07y"]
+base_font = ExtResource("1_5iiyi")
+variation_embolden = 1.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_7iity"]
+font = SubResource("FontVariation_ro07y")
+font_size = 22
+
+[node name="FileFolderButtonTemplate" type="Button" unique_id=995738015]
+custom_minimum_size = Vector2(0, 35)
+offset_right = 479.0
+offset_bottom = 35.0
+flat = true
+script = ExtResource("1_5ac2l")
+metadata/searchable = true
+
+[node name="MainHolder" type="Control" parent="." unique_id=477077941]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(35, 0)
+mouse_filter = 2
+
+[node name="BgBack" type="Panel" parent="MainHolder" unique_id=1927306827]
+clip_children = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pxxf2")
+metadata/_edit_use_anchors_ = true
+
+[node name="JacketPreview" type="TextureRect" parent="MainHolder/BgBack" unique_id=877446685]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 5
+
+[node name="BgHighlight" type="Panel" parent="MainHolder" unique_id=1961691067]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4htux")
+metadata/_edit_use_anchors_ = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainHolder" unique_id=1464785081]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 5
+
+[node name="LeftPad" type="Control" parent="MainHolder/HBoxContainer" unique_id=1992160178]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+
+[node name="FileFolderName" type="Label" parent="MainHolder/HBoxContainer" unique_id=899392985]
+layout_mode = 2
+text = "The Folder Name Will Go Here I guess"
+
+[node name="StarDiff" type="RichTextLabel" parent="MainHolder/HBoxContainer" unique_id=1446869849]
+custom_minimum_size = Vector2(65, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = true
+text = "[b]4.20[/b] [img=16]uid://dkiv6vagb02ls[/img]"
+scroll_active = false
+autowrap_mode = 0
+vertical_alignment = 1
+
+[node name="LetterGrade" type="Label" parent="MainHolder/HBoxContainer" unique_id=79264459]
+layout_mode = 2
+text = "NP"
+label_settings = SubResource("LabelSettings_7iity")

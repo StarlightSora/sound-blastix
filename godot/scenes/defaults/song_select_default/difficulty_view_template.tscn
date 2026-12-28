@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://qubyv50kbvg"]
+
+[ext_resource type="Script" uid="uid://cwgtg4e240xdr" path="res://scenes/defaults/song_select_default/difficulty_view_template.gd" id="1_70vw1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yd6hf"]
+bg_color = Color(0.05, 0.05, 0.05, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_bottom_left = 20
+corner_detail = 4
+
+[node name="DifficultyViewTemplate" type="MarginContainer" unique_id=1163364961]
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+script = ExtResource("1_70vw1")
+
+[node name="MainHolder" type="PanelContainer" parent="." unique_id=609686384]
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(35, 0)
+offset_transform_visual_only = false
+mouse_filter = 2
+
+[node name="Bg" type="Panel" parent="MainHolder" unique_id=1818003788]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_yd6hf")
+
+[node name="Inner" type="MarginContainer" parent="MainHolder" unique_id=783013640]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="DifficultyGrid" type="GridContainer" parent="MainHolder/Inner" unique_id=655282866]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 4

@@ -22,8 +22,6 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Building From Source
 
-NOTE: The project is still too new to be reasonably playable as exported, but the procedure is provided anyway for reference.
-
 You will need [`rustup`](https://rustup.rs/) and [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) (.NET build not required).
 
 Go to the `rust` directory, then run `cargo build` (or `cargo build --release` if you intend to export as a release build; AKA with "Export With Debug" off).
