@@ -1,5 +1,6 @@
 use crate::file_io::{
     AsArrayWithBeats, Body, Chart as SbcChart, Footer, Header, Note, NotesPerLane, VarBpm, VarSv,
+    VarTimeSignature,
 };
 use godot::{classes::FileAccess, prelude::*};
 use kson::Chart as KsonChart;
@@ -160,6 +161,26 @@ impl KshKsonTranslator {
             }
         }
 
+        let mut var_bpm_arr = Vec::new();
+        let mut var_sv_arr = Vec::new();
+        let mut var_ts_arr = Vec::new();
+        for entry in input.beat.bpm.iter() {
+            var_bpm_arr.push(VarBpm::new(Self::ticks_to_beats(entry.0), entry.1));
+        }
+        var_bpm_arr.sort_asc();
+        for entry in input.beat.scroll_speed.iter() {
+            var_sv_arr.push(VarSv::new(Self::ticks_to_beats(entry.y), entry.v));
+        }
+        var_sv_arr.sort_asc();
+        for entry in input.beat.time_sig.iter() {
+            var_ts_arr.push(VarTimeSignature::new(
+                Self::ticks_to_beats(input.measure_to_tick(entry.0)),
+                entry.1.0.into(),
+                entry.1.1.into(),
+            ));
+        }
+        var_ts_arr.sort_asc();
+
         let header = Header::new(
             crate::file_io::HeaderMetaSection {
                 chart_version: crate::file_io::CURRENT_CHART_VERSION.to_string(),
@@ -193,19 +214,8 @@ impl KshKsonTranslator {
                 jacket_artist: Some(input.meta.jacket_author),
             },
         );
-        let mut var_bpm_arr = Vec::new();
-        let mut var_sv_arr = Vec::new();
-        for entry in input.beat.bpm.iter() {
-            // TODO: 3rd and 4th args are WIP, SBC doesn't really concern with the signature anyways so not critical
-            var_bpm_arr.push(VarBpm::new(Self::ticks_to_beats(entry.0), entry.1, 4, 4));
-        }
-        var_bpm_arr.sort_asc();
-        for entry in input.beat.scroll_speed.iter() {
-            var_sv_arr.push(VarSv::new(Self::ticks_to_beats(entry.y), entry.v));
-        }
-        var_sv_arr.sort_asc();
 
-        let mut footer = Footer::new(var_bpm_arr, var_sv_arr, Vec::new());
+        let mut footer = Footer::new(var_bpm_arr, var_sv_arr, var_ts_arr, Vec::new());
         let res = footer.ensure_valid();
         if res {
             godot_warn!("Footer was invalid, so it was automatically corrected");

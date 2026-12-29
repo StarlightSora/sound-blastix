@@ -271,46 +271,34 @@ pub struct GdChartFooter {
     #[export]
     pub var_sv: Array<Gd<GdChartVarSv>>,
     #[export]
+    pub var_ts: Array<Gd<GdChartVarTimeSignature>>,
+    #[export]
     pub vfx_ids: Array<Gd<GdChartVfxId>>,
 }
 impl From<Footer> for Gd<GdChartFooter> {
-    fn from(mut value: Footer) -> Self {
+    fn from(value: Footer) -> Self {
         Gd::from_init_fn(|base| {
-            // FIXME: This is bad because it will always end up reversing the resulting array
-            // We call sort_unstable_by as a temporary(?) measure but we need a better approach eventually
-            // to preserve order faithfully
             let mut vfx_ids = Array::new();
-            let len = value.vfx_ids.iter().len();
-            for _ in 0..len {
-                // forcibly consuming the vec so we are doing a index based for loop
-                let inner: Gd<GdChartVfxId> =
-                    value.vfx_ids.pop().expect("Should always exist").into();
-                vfx_ids.push(&inner);
+            for a in value.vfx_ids {
+                vfx_ids.push(&<Gd<GdChartVfxId> as From<_>>::from(a));
             }
             let mut var_sv = Array::new();
-            let len = value.var_sv.iter().len();
-            for _ in 0..len {
-                let inner: Gd<GdChartVarSv> =
-                    value.var_sv.pop().expect("Should always exist").into();
-                var_sv.push(&inner);
+            for a in value.var_sv {
+                var_sv.push(&<Gd<GdChartVarSv> as From<_>>::from(a));
             }
-            var_sv.sort_unstable_by(|a: &Gd<GdChartVarSv>, b: &Gd<GdChartVarSv>| {
-                a.bind().beat.total_cmp(&b.bind().beat)
-            });
             let mut var_bpm = Array::new();
-            let len = value.var_bpm.iter().len();
-            for _ in 0..len {
-                let inner: Gd<GdChartVarBpm> =
-                    value.var_bpm.pop().expect("Should always exist").into();
-                var_bpm.push(&inner);
+            for a in value.var_bpm {
+                var_bpm.push(&<Gd<GdChartVarBpm> as From<_>>::from(a));
             }
-            var_bpm.sort_unstable_by(|a: &Gd<GdChartVarBpm>, b: &Gd<GdChartVarBpm>| {
-                a.bind().beat.total_cmp(&b.bind().beat)
-            });
+            let mut var_ts = Array::new();
+            for a in value.var_ts {
+                var_ts.push(&<Gd<GdChartVarTimeSignature> as From<_>>::from(a));
+            }
             GdChartFooter {
                 base,
                 var_bpm,
                 var_sv,
+                var_ts,
                 vfx_ids,
             }
         })
@@ -325,10 +313,6 @@ pub struct GdChartVarBpm {
     pub beat: f64,
     #[export]
     pub bpm: f64,
-    #[export]
-    pub time_sig_up: i64,
-    #[export]
-    pub time_sig_low: i64,
 }
 impl From<VarBpm> for Gd<GdChartVarBpm> {
     fn from(value: VarBpm) -> Self {
@@ -336,8 +320,6 @@ impl From<VarBpm> for Gd<GdChartVarBpm> {
             base,
             beat: value.beat,
             bpm: value.bpm,
-            time_sig_up: value.time_sig_up,
-            time_sig_low: value.time_sig_low,
         })
     }
 }
@@ -357,6 +339,28 @@ impl From<VarSv> for Gd<GdChartVarSv> {
             base,
             beat: value.beat,
             mult: value.mult,
+        })
+    }
+}
+
+#[derive(Debug, GodotClass)]
+#[class(base=Resource, init)]
+pub struct GdChartVarTimeSignature {
+    base: Base<Resource>,
+    #[export]
+    pub beat: f64,
+    #[export]
+    pub upper: i64,
+    #[export]
+    pub lower: i64,
+}
+impl From<VarTimeSignature> for Gd<GdChartVarTimeSignature> {
+    fn from(value: VarTimeSignature) -> Self {
+        Gd::from_init_fn(|base| GdChartVarTimeSignature {
+            base,
+            beat: value.beat,
+            upper: value.upper,
+            lower: value.lower,
         })
     }
 }
@@ -725,12 +729,15 @@ pub struct Footer {
     pub var_bpm: Vec<VarBpm>,
     /// Must have at least one entry at beat 0.0
     pub var_sv: Vec<VarSv>,
+    /// Must have at least one entry at beat 0.0
+    pub var_ts: Vec<VarTimeSignature>,
     pub vfx_ids: Vec<VfxId>,
 }
 impl From<&GdChartFooter> for Footer {
     fn from(value: &GdChartFooter) -> Self {
         let mut var_bpm = Vec::new();
         let mut var_sv = Vec::new();
+        let mut var_ts = Vec::new();
         let mut vfx_ids = Vec::new();
         for v in value.var_bpm.iter_shared() {
             var_bpm.push(v.bind().deref().into());
@@ -738,36 +745,49 @@ impl From<&GdChartFooter> for Footer {
         for v in value.var_sv.iter_shared() {
             var_sv.push(v.bind().deref().into());
         }
+        for v in value.var_ts.iter_shared() {
+            var_ts.push(v.bind().deref().into());
+        }
         for v in value.vfx_ids.iter_shared() {
             vfx_ids.push(v.bind().deref().into());
         }
         Self {
             var_bpm,
             var_sv,
+            var_ts,
             vfx_ids,
         }
     }
 }
 impl Footer {
-    pub fn new(var_bpm: Vec<VarBpm>, var_sv: Vec<VarSv>, vfx_ids: Vec<VfxId>) -> Self {
+    pub fn new(
+        var_bpm: Vec<VarBpm>,
+        var_sv: Vec<VarSv>,
+        var_ts: Vec<VarTimeSignature>,
+        vfx_ids: Vec<VfxId>,
+    ) -> Self {
         Self {
             var_bpm,
             var_sv,
+            var_ts,
             vfx_ids,
         }
     }
     pub fn is_valid(&self) -> bool {
-        !self.var_bpm.is_empty() && !self.var_sv.is_empty()
+        !self.var_bpm.is_empty() && !self.var_sv.is_empty() && !self.var_bpm.is_empty()
     }
     /// Returns true if footer was mutated as it was invalid beforehand
     pub fn ensure_valid(&mut self) -> bool {
         #[expect(clippy::if_not_else, reason = "makes more sense semantically")]
         if !self.is_valid() {
             if self.var_bpm.is_empty() {
-                self.var_bpm.push(VarBpm::new(0.0, 120.0, 4, 4));
+                self.var_bpm.push(VarBpm::new(0.0, 120.0));
             }
             if self.var_sv.is_empty() {
                 self.var_sv.push(VarSv::new(0.0, 1.0));
+            }
+            if self.var_ts.is_empty() {
+                self.var_ts.push(VarTimeSignature::new(0.0, 4, 4));
             }
             true
         } else {
@@ -780,27 +800,18 @@ impl Footer {
 pub struct VarBpm {
     pub beat: f64,
     pub bpm: f64,
-    pub time_sig_up: i64,
-    pub time_sig_low: i64,
 }
 impl From<&GdChartVarBpm> for VarBpm {
     fn from(value: &GdChartVarBpm) -> Self {
         Self {
             beat: value.beat,
             bpm: value.bpm,
-            time_sig_up: value.time_sig_up,
-            time_sig_low: value.time_sig_low,
         }
     }
 }
 impl VarBpm {
-    pub fn new(beat: f64, bpm: f64, time_sig_up: i64, time_sig_low: i64) -> Self {
-        Self {
-            beat,
-            bpm,
-            time_sig_up,
-            time_sig_low,
-        }
+    pub fn new(beat: f64, bpm: f64) -> Self {
+        Self { beat, bpm }
     }
 }
 
@@ -820,6 +831,27 @@ impl From<&GdChartVarSv> for VarSv {
 impl VarSv {
     pub fn new(beat: f64, mult: f64) -> Self {
         Self { beat, mult }
+    }
+}
+
+#[derive(Deserialize, Serialize, Debug, Clone)]
+pub struct VarTimeSignature {
+    pub beat: f64,
+    pub upper: i64,
+    pub lower: i64,
+}
+impl From<&GdChartVarTimeSignature> for VarTimeSignature {
+    fn from(value: &GdChartVarTimeSignature) -> Self {
+        Self {
+            beat: value.beat,
+            upper: value.upper,
+            lower: value.lower,
+        }
+    }
+}
+impl VarTimeSignature {
+    pub fn new(beat: f64, upper: i64, lower: i64) -> Self {
+        Self { beat, upper, lower }
     }
 }
 
@@ -856,6 +888,11 @@ impl AsArrayWithBeats for Vec<VarSv> {
     }
 }
 impl AsArrayWithBeats for Vec<VarBpm> {
+    fn sort_asc(&mut self) {
+        self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
+    }
+}
+impl AsArrayWithBeats for Vec<VarTimeSignature> {
     fn sort_asc(&mut self) {
         self.sort_unstable_by(|a, b| a.beat.total_cmp(&b.beat));
     }

@@ -112,9 +112,12 @@ vfx_ids = []
 [[footer.var_bpm]]
 beat = 0.0
 bpm = 120.0
-time_sig_up = 4
-time_sig_low = 4
 
 [[footer.var_sv]]
 beat = 0.0
 mult = 1.0
+
+[[footer.var_ts]]
+beat = 0.0
+upper = 4
+lower = 4
