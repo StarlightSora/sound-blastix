@@ -112,7 +112,12 @@ func calculate_hit_diff_time_ms_down(hit_beat: float) -> float:
 		calculate_vis_diff_time_ms(hit_beat) \
 				+ timing_offset_inst.get_input_offset_ms_down(playback_speed),
 		playback_speed,
+	) * (
+		cfg_modifiers[&"judgement_strictness_cfg"][&"dilate_dt_by"]
+		if cfg_modifiers[&"judgement_strictness"]
+		else 1.0
 	)
+	# ^ hacky, but it works I guess
 
 
 func calculate_hit_diff_time_ms_up(hit_beat: float) -> float:
@@ -120,6 +125,10 @@ func calculate_hit_diff_time_ms_up(hit_beat: float) -> float:
 		calculate_vis_diff_time_ms(hit_beat) \
 				+ timing_offset_inst.get_input_offset_ms_up(playback_speed),
 		playback_speed,
+	) * (
+		cfg_modifiers[&"judgement_strictness_cfg"][&"dilate_dt_by"]
+		if cfg_modifiers[&"judgement_strictness"]
+		else 1.0
 	)
 
 
