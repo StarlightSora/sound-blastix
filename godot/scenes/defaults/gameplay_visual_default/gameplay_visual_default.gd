@@ -438,6 +438,11 @@ func do_hit_feedback(
 				feedback_obj
 			)
 		)
+		if alive_notes.has(hit_data.note_data):
+			if hit_data.held_started == 2 or hit_data.note_data.hold == 0.0:
+				for node: Node in alive_notes[hit_data.note_data]:
+					if node is Control:
+						node.modulate = node.modulate * Color(1.0, 1.0, 1.0, 0.5)
 		var hit_grade: StringName
 		var hit_diff_ms: float
 		if hit_data.held_started == 2:

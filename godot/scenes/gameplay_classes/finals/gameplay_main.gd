@@ -10,6 +10,8 @@ var cfg_modifiers: Dictionary[StringName, Variant] = {
 	&"static_playback_speed_cfg": { &"mutiplier": 0.7 },
 	&"approach_mode": false,
 	&"approach_mode_cfg": { &"behavior": &"quad" },
+	&"judgement_strictness": false,
+	&"judgement_strictness_cfg": { &"dilate_dt_by": 0.7 },
 }
 
 
