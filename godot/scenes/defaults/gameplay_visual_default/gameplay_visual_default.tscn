@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="6_poo45"]
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="7_hjpjx"]
 [ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="9_poo45"]
+[ext_resource type="AudioStream" uid="uid://b1veydqq6oup2" path="res://scenes/defaults/defaults_common/metronome_a3.wav" id="10_hjpjx"]
 
 [sub_resource type="Environment" id="Environment_je60w"]
 background_mode = 1
@@ -151,14 +152,7 @@ size = Vector2i(800, 6000)
 
 [node name="PlayField2D" parent="PlayFieldSubVP" index="0" unique_id=1268617697 instance=ExtResource("2_dqupi")]
 
-[node name="ChartMusic" type="AudioStreamPlayer" parent="." index="5" unique_id=42794181]
-
-[node name="SlamSfx" type="AudioStreamPlayer" parent="." index="6" unique_id=646433391]
-stream = ExtResource("5_je60w")
-volume_db = -10.0
-max_polyphony = 8
-
-[node name="DbgInfo" type="MarginContainer" parent="." index="7" unique_id=711118046]
+[node name="DbgInfo" type="MarginContainer" parent="." index="5" unique_id=711118046]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -188,7 +182,7 @@ horizontal_alignment = 2
 vertical_alignment = 2
 metadata/_edit_use_anchors_ = true
 
-[node name="MainPanel" type="Control" parent="." index="8" unique_id=720730713]
+[node name="MainPanel" type="Control" parent="." index="6" unique_id=720730713]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -831,3 +825,17 @@ grow_vertical = 2
 text = "1.234"
 label_settings = SubResource("LabelSettings_2rmf6")
 horizontal_alignment = 2
+
+[node name="ChartMusic" type="AudioStreamPlayer" parent="." index="7" unique_id=42794181]
+
+[node name="SlamSfx" type="AudioStreamPlayer" parent="." index="8" unique_id=646433391]
+stream = ExtResource("5_je60w")
+volume_db = -10.0
+max_polyphony = 8
+
+[node name="MetronomeLow" type="AudioStreamPlayer" parent="." index="9" unique_id=365535504]
+stream = ExtResource("10_hjpjx")
+
+[node name="MetronomeHigh" type="AudioStreamPlayer" parent="." index="10" unique_id=1701554148]
+stream = ExtResource("10_hjpjx")
+pitch_scale = 2.0

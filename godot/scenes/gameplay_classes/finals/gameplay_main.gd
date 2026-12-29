@@ -3,16 +3,28 @@ extends Node3D
 var core: GameplayCore
 var visual: GameplayVisual
 
+var cfg_modifiers: Dictionary[StringName, Variant] = {
+	&"metronome": false,
+	&"beat_visualizer": false,
+	&"static_playback_speed": false,
+	&"static_playback_speed_cfg": { &"mutiplier": 0.7 },
+	&"approach_mode": false,
+	&"approach_mode_cfg": { &"behavior": &"quad" },
+}
+
 
 func _ready() -> void:
 	core = $GameplayCore
+	core.cfg_modifiers = cfg_modifiers
 	# TODO: Make this be set by SongSelect instead
 	core.judgement_provider = JudgementProvider.new()
 	core.judgement_provider._write_toml_string(
 		FileAccess.get_file_as_string("res://helpers/defaults/judgement_provider_default.toml")
 	)
+	core.on_core_setup_finished()
 	visual = $GameplayVisual
 	visual.core = core
+	visual.cfg_modifiers = cfg_modifiers
 	visual.on_core_setup_finished()
 
 	core.key_press.connect(
@@ -41,4 +53,5 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	visual.update_render(delta)
+	core.on_process(delta)
+	visual.on_process(delta)

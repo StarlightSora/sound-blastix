@@ -2,6 +2,7 @@ class_name GameplayVisual
 extends Node
 
 var core: GameplayCore ## Must be set externally ASAP!
+var cfg_modifiers: Dictionary[StringName, Variant]
 
 
 func on_core_setup_finished() -> void:
@@ -47,6 +48,12 @@ func chart_playback_started() -> void:
 	pass
 
 
-## mut () -> void
+## () -> void
 func chart_playback_stopped() -> void:
+	pass
+
+
+@warning_ignore("unused_parameter")
+## (float) -> void
+func on_process(delta: float) -> void:
 	pass

@@ -33,6 +33,7 @@ var chain_num: int = 0
 var worst_hit_diff: float = 0.0
 var best_chain: int = 0
 var current_star_difficulty: float = 0.0
+var last_beat: float = 0.0
 
 var dbg_acu_dt := 0.0
 var dbg_acu_frm := 0
@@ -152,7 +153,7 @@ func try_exit() -> void:
 			get_tree().change_scene_to_node(result_screen_node)
 
 
-func update_render(delta: float) -> void:
+func on_process(delta: float) -> void:
 	dbg_acu_dt += delta
 	dbg_acu_frm += 1
 	if dbg_acu_dt >= 0.05:
@@ -171,6 +172,10 @@ func update_render(delta: float) -> void:
 			if ahead_time <= get_lookahead_sec():
 				assert(next_note)
 				var note_inst: Variant = make_note(next_note)
+				if cfg_modifiers[&"beat_visualizer"]:
+					for c: Node in note_inst:
+						if c is Control:
+							c.modulate *= get_beat_color(next_note.beat) * Color(1.15, 1.15, 1.15)
 				alive_notes[next_note] = note_inst
 				chart_lookahead_ptr += 1
 			else:
@@ -186,6 +191,14 @@ func update_render(delta: float) -> void:
 			remove_note(note_data, note_inst_arr)
 		else:
 			position_note(note_data, note_inst_arr)
+	if cfg_modifiers[&"metronome"]:
+		# FIXME: This assumes that every chart is in 4/4, which works with 95% of cases, but not all
+		if ceili(last_beat) != ceili(core.play_beat):
+			if ceili(core.play_beat) % 4 == 1:
+				$MetronomeHigh.play()
+			else:
+				$MetronomeLow.play()
+	last_beat = core.play_beat
 
 
 func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
@@ -294,6 +307,7 @@ func make_note(note_data: GdChartNote) -> Variant:
 						trail_inst = fx_note_trail.instantiate()
 					else:
 						trail_inst = note_trail.instantiate()
+					trail_inst.set_meta(&"is_trail", true)
 					note_inst.add_child(trail_inst)
 					var len_y: float = get_scroll_speed_px_per_sec() * note_length_sec_with_sv
 					trail_inst.set_deferred(&"size", Vector2(trail_inst.size.x, len_y))
@@ -319,6 +333,24 @@ func make_note(note_data: GdChartNote) -> Variant:
 		return null
 
 
+func dilate_note_pos_ratio(pos_ratio: float) -> float:
+	if not cfg_modifiers[&"approach_mode"]:
+		return pos_ratio
+	match cfg_modifiers[&"approach_mode_cfg"][&"behavior"]:
+		&"quad":
+			return pos_ratio * pos_ratio
+		&"cube":
+			return pos_ratio * pos_ratio * pos_ratio
+		&"quart":
+			return pos_ratio * pos_ratio * pos_ratio * pos_ratio
+		&"sine":
+			return 1.0 - sin(TAU / 4.0 * (1.0 - pos_ratio))
+		&"exp":
+			return (1.0 - exp(pos_ratio)) / (1.0 - exp(1.0))
+		_:
+			return pos_ratio
+
+
 ## (GdChartNote, Array<Control or Node3D>) -> void
 func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> void:
 	var delta_time := -GdChartHelper.ms_to_s(
@@ -326,11 +358,63 @@ func position_note(note_data: GdChartNote, note_inst_arr: Array[Variant]) -> voi
 	)
 	for note_inst: Node in note_inst_arr:
 		if note_inst is Control:
-			note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
+			if cfg_modifiers[&"approach_mode"]:
+				var pos_ratio := (judgement_px - delta_time * get_scroll_speed_px_per_sec()) / judgement_px
+				var dilated_pos_ratio := dilate_note_pos_ratio(pos_ratio)
+				note_inst.position.y = dilated_pos_ratio * judgement_px
+				if note_data.hold > 0.0:
+					var h_delta_time := -GdChartHelper.ms_to_s(
+						core.calculate_vis_diff_time_ms_with_sv(note_data.beat + note_data.hold)
+					)
+					pos_ratio = (judgement_px - h_delta_time * get_scroll_speed_px_per_sec()) / judgement_px
+					dilated_pos_ratio = dilate_note_pos_ratio(pos_ratio)
+					for child in note_inst.get_children():
+						if child.get_meta(&"is_trail", false):
+							child.size.y = note_inst.position.y - dilated_pos_ratio * judgement_px
+							child.position.y = -child.size.y
+			else:
+				note_inst.position.y = judgement_px - delta_time * get_scroll_speed_px_per_sec()
 		elif note_inst is Node3D:
 			pass
 		else:
 			push_error("Unsupported node type encountered: ", note_inst.get_class())
+
+
+func close_enough(a: float, b: float = 0.0) -> bool:
+	return absf(a - b) < 0.005
+
+
+func fmod_closer(a: float, b: float) -> float:
+	var f := fmod(a, b)
+	return minf(f, b - f)
+
+
+func get_beat_color(beat: float) -> Color:
+	var beat_deci := fmod(beat, 1.0)
+	var col := Color(1.0, 1.0, 1.0)
+	# kson crate defines 1 tick = 1/240 beats,
+	# where 240 = 2^4 * 3 * 5,
+	# so in practice we likely won't encounter 7-, 11-, .. plets,
+	# and 1/32, 1/64, .. th of a beat
+	# N-plets
+	if close_enough(fmod_closer(beat_deci, 1.0)):
+		pass
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 3.0)):
+		col *= Color(0.5, 1.0, 0.5)
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 5.0)):
+		col *= Color(0.5, 1.0, 1.0)
+	# 1/2^n beats
+	if close_enough(fmod_closer(beat_deci, 1.0)):
+		pass
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 2.0)):
+		col *= Color(1.0, 0.5, 0.5)
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 4.0)):
+		col *= Color(0.5, 0.5, 1.0)
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 8.0)):
+		col *= Color(1.0, 0.5, 1.0)
+	elif close_enough(fmod_closer(beat_deci, 1.0 / 16.0)):
+		col *= Color(1.0, 1.0, 0.5)
+	return col
 
 
 # TODO: Move these ad-hoc node reference bindings to be inherent of this class instead so we don't waste CPU cycles

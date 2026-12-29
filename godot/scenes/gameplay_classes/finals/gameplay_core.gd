@@ -50,6 +50,8 @@ var hit_history_ptrs: Dictionary[StringName, int] = {
 	&"fm": 0,
 }
 
+var cfg_modifiers: Dictionary[StringName, Variant]
+
 
 ## TODO
 func load_chart(chart_pth: String) -> void:
@@ -257,7 +259,7 @@ func inc_play_position_s(dt: float) -> void:
 	set_play_position_s(play_position + dt)
 
 
-func _ready() -> void:
+func on_core_setup_finished() -> void:
 	var current_level_path := GameManagerAutoload.get_level_path() as String
 
 	# FIXME: stop hardcoding this and move this to a config
@@ -267,13 +269,16 @@ func _ready() -> void:
 	timing_offset_inst.global_input_offset_ms_up = -16.0
 	key_press.connect(on_key_press)
 
+	if cfg_modifiers[&"static_playback_speed"]:
+		playback_speed = cfg_modifiers[&"static_playback_speed_cfg"][&"mutiplier"]
+
 	load_chart.call_deferred(current_level_path)
 
 
 var _last_dt: float = 0.0
 
 
-func _process(delta: float) -> void:
+func on_process(delta: float) -> void:
 	if is_playing:
 		inc_play_position_s(delta * playback_speed)
 		for lane in hit_history_data:
