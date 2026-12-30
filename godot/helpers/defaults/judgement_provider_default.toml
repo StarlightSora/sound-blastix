@@ -27,19 +27,19 @@ should_keep_chain = true
 [judgement_grade_id_data.B]
 frontend_ident = "HIT"
 frontend_color = [0xFF, 0xB2, 0xFF]
-accuracy_percent = 75.0
+accuracy_percent = 50.0
 should_keep_chain = true
 
 [judgement_grade_id_data.C]
 frontend_ident = "NEAR"
 frontend_color = [0xB2, 0xFF, 0xFF]
-accuracy_percent = 50.0
+accuracy_percent = 25.0
 should_keep_chain = true
 
 [judgement_grade_id_data.D]
 frontend_ident = "FAR"
 frontend_color = [0xFF, 0xCC, 0x99]
-accuracy_percent = 25.0
+accuracy_percent = 10.0
 should_keep_chain = true
 
 [judgement_grade_id_data.E]
