@@ -10,6 +10,7 @@
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="7_hjpjx"]
 [ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="9_poo45"]
 [ext_resource type="AudioStream" uid="uid://b1veydqq6oup2" path="res://scenes/defaults/defaults_common/metronome_a3.wav" id="10_hjpjx"]
+[ext_resource type="AudioStream" uid="uid://ciaqhh2r6gc23" path="res://scenes/defaults/defaults_common/kshootmania_App_se_tick_45ffbf6.wav" id="11_2rmf6"]
 
 [sub_resource type="Environment" id="Environment_je60w"]
 background_mode = 1
@@ -835,7 +836,15 @@ max_polyphony = 8
 
 [node name="MetronomeLow" type="AudioStreamPlayer" parent="." index="9" unique_id=365535504]
 stream = ExtResource("10_hjpjx")
+volume_db = -4.0
+max_polyphony = 4
 
 [node name="MetronomeHigh" type="AudioStreamPlayer" parent="." index="10" unique_id=1701554148]
 stream = ExtResource("10_hjpjx")
+volume_db = -4.0
 pitch_scale = 2.0
+max_polyphony = 4
+
+[node name="NoteHit" type="AudioStreamPlayer" parent="." index="11" unique_id=455732121]
+stream = ExtResource("11_2rmf6")
+volume_db = -7.5

@@ -4,6 +4,7 @@ var core: GameplayCore
 var visual: GameplayVisual
 
 var cfg_modifiers: Dictionary[StringName, Variant] = {
+	&"hi_speed_cfg": { &"multiplier": 5.0 },
 	&"metronome": true,
 	&"beat_visualizer": true,
 	&"static_playback_speed": false,
@@ -12,6 +13,7 @@ var cfg_modifiers: Dictionary[StringName, Variant] = {
 	&"approach_mode_cfg": { &"behavior": &"quad" },
 	&"judgement_strictness": false,
 	&"judgement_strictness_cfg": { &"dilate_dt_by": 1.5 },
+	&"note_hit_sound": true,
 }
 
 

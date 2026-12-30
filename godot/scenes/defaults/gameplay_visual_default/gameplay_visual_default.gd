@@ -26,7 +26,7 @@ var slam_sfx_player: AudioStreamPlayer
 
 const judgement_px: int = 5700
 const bottom_of_playfield_px: int = 6000
-const base_scroll_speed_px_per_sec: float = 4000.0 #1500.0
+const base_scroll_speed_px_per_sec: float = 750.0
 const three_d_grid_size_m: Vector2 = Vector2(0.8, 6.0)
 const three_d_px_per_m: Vector2 = Vector2(100.0, 100.0)
 
@@ -241,7 +241,9 @@ func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
 
 
 func get_scroll_speed_px_per_sec() -> float:
-	return base_scroll_speed_px_per_sec / core.playback_speed
+	return base_scroll_speed_px_per_sec / core.playback_speed * cfg_modifiers[&"hi_speed_cfg"][
+		&"multiplier"
+	]
 
 
 func get_lookahead_sec() -> float:
@@ -566,9 +568,24 @@ func do_hit_feedback(
 		var center_hit_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel
 		if abs(hit_diff_ms) < core.judgement_provider._get_timing_for_close_enough_to_center_ms():
 			center_hit_ind.visible = false
+			if cfg_modifiers[&"note_hit_sound"]:
+				$NoteHit.pitch_scale = 1.0
+				$NoteHit.play()
 		else:
 			var is_late := hit_diff_ms >= 0.0
 			center_hit_ind.visible = true
+			if cfg_modifiers[&"note_hit_sound"]:
+				if is_late:
+					if is_missed:
+						$NoteHit.pitch_scale = 0.5
+					else:
+						$NoteHit.pitch_scale = 0.707
+				else:
+					if is_missed:
+						$NoteHit.pitch_scale = 2.0
+					else:
+						$NoteHit.pitch_scale = 1.414
+				$NoteHit.play()
 			if is_missed:
 				center_hit_ind.text = "Late" if is_late else "Early"
 			else:
