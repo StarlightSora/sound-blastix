@@ -390,6 +390,63 @@ impl GdChartHelper {
     }
     #[func]
     #[must_use]
+    #[expect(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        reason = "we keep beats in floats, so this is necessary"
+    )]
+    /// # Panics
+    ///
+    /// if `measures_beats.len() < 2`.
+    pub fn transpose_measures_beat_to_global_beats(
+        measures_beats: Array<f64>,
+        var_ts: Array<Gd<GdChartVarTimeSignature>>,
+    ) -> f64 {
+        let mut peekable = var_ts.iter_shared().peekable();
+        let mut measures: i64 = measures_beats.at(0) as i64;
+        let local_beats: f64 = measures_beats.at(1);
+        let mut global_beats: f64 = 0.0;
+        if measures < 0 {
+            if let Some(first) = peekable.peek() {
+                let beats_in_ts = Self::beats_in_ts(first.bind().upper, first.bind().lower);
+                (measures as f64) * beats_in_ts + local_beats
+            } else {
+                0.0
+            }
+        } else {
+            loop {
+                if (measures <= 0 && local_beats <= 0.0) || measures < 0 {
+                    break;
+                }
+                if let Some(cur_elem) = peekable.next() {
+                    if let Some(next_elem) = peekable.peek() {
+                        let beats_in_ts =
+                            Self::beats_in_ts(cur_elem.bind().upper, cur_elem.bind().lower);
+                        let measures_in_segment = f64::floor(
+                            (next_elem.bind().beat - cur_elem.bind().beat) / beats_in_ts,
+                        ) as i64;
+                        if measures > measures_in_segment {
+                            measures -= measures_in_segment;
+                            global_beats += (measures_in_segment as f64) * beats_in_ts;
+                        } else {
+                            global_beats += (measures as f64) * beats_in_ts + local_beats;
+                            break;
+                        }
+                    } else {
+                        let beats_in_ts =
+                            Self::beats_in_ts(cur_elem.bind().upper, cur_elem.bind().lower);
+                        global_beats += (measures as f64) * beats_in_ts + local_beats;
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+            global_beats
+        }
+    }
+    #[func]
+    #[must_use]
     pub fn get_play_position_s_from_current_beat(
         mut current_beat: f64,
         var_bpm: Array<Gd<GdChartVarBpm>>,

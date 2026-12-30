@@ -3,6 +3,7 @@ extends GameplayVisual
 var playfield_2d: Node2D
 
 var chart_lookahead_ptr: int = 0 ## next note idx to render
+var measures_lookahead: int = 0
 var alive_notes: Dictionary[GdChartNote, Array] = { }
 var chart_pth: String = ""
 
@@ -14,6 +15,7 @@ var slam_note_l: PackedScene = load("uid://h3sttylkxtjd")
 var slam_note_r: PackedScene = load("uid://ce3akmgvql4y7")
 var slam_indi_l: PackedScene = load("uid://cka5lyusn6xqs")
 var slam_indi_r: PackedScene = load("uid://lwaoc1h0semo")
+var measure_ind: PackedScene = load("uid://y2a1lnnbuoyi")
 
 var lane_nodes: Dictionary[StringName, Control]
 var indi_nodes: Dictionary[StringName, Control]
@@ -190,6 +192,23 @@ func on_process(delta: float) -> void:
 				break
 		else:
 			break
+	while true:
+		var beats_lookahead := GdChartHelper.transpose_measures_beat_to_global_beats(
+			[measures_lookahead, 0.0],
+			core.current_chart.footer.var_ts,
+		)
+		var ahead_time := -GdChartHelper.ms_to_s(
+			core.calculate_vis_diff_time_ms_with_sv(beats_lookahead)
+		)
+		if ahead_time <= get_lookahead_sec():
+			var note_inst: Variant = make_visual(&"measure")
+			var dummy_note := GdChartNote.new()
+			dummy_note.lane = &"measure"
+			dummy_note.beat = beats_lookahead
+			alive_notes[dummy_note] = note_inst
+			measures_lookahead += 1
+		else:
+			break
 	for note_data: GdChartNote in alive_notes.keys():
 		var ahead_time := -GdChartHelper.ms_to_s(
 			core.calculate_vis_diff_time_ms_with_sv(note_data.beat + note_data.hold)
@@ -274,6 +293,21 @@ func remove_note(note_data: GdChartNote, note_arr: Array) -> void:
 		push_warning("remove_note tried to remove an entry in alive_notes that did not exist")
 	for node: Node in note_arr:
 		node.queue_free()
+
+
+## (StringName) -> Array<Control or Node3D>?
+func make_visual(idx: StringName) -> Variant:
+	var new_parent: Control = lane_nodes[idx] ## Nullable
+	if new_parent:
+		match idx:
+			&"measure":
+				var note_inst: Control = measure_ind.instantiate()
+				new_parent.add_child(note_inst)
+				return [note_inst]
+			_:
+				return null
+	else:
+		return null
 
 
 ## (GdChartNote) -> Array<Control or Node3D>?
@@ -677,6 +711,7 @@ func on_core_setup_finished() -> void:
 		&"fm": $PlayFieldSubVP/PlayField2D/Control/FX_M,
 		&"ll": $PlayFieldSubVP/PlayField2D/Control/SL_L,
 		&"lr": $PlayFieldSubVP/PlayField2D/Control/SL_R,
+		&"measure": $PlayFieldSubVP/PlayField2D/Control/MeasureDrop,
 	}
 	indi_nodes = {
 		&"ll": $PlayFieldSubVP/PlayField2D/Control/Lanes/SL_L,
