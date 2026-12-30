@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" uid="uid://bvo1oaefs2cac" path="res://fonts/poppins/Poppins-ExtraBold.ttf" id="6_h3o5i"]
 [ext_resource type="FontFile" uid="uid://byyx0p06glfpm" path="res://fonts/poppins/Poppins-Bold.ttf" id="6_poo45"]
 [ext_resource type="FontFile" uid="uid://2nep20v1h1ys" path="res://fonts/poppins/Poppins-Medium.ttf" id="7_hjpjx"]
+[ext_resource type="FontFile" uid="uid://3li6a3sks7im" path="res://fonts/poppins/Poppins-SemiBold.ttf" id="9_81foc"]
 [ext_resource type="FontFile" uid="uid://dwngf5b62jt74" path="res://fonts/anta/Anta-Regular.ttf" id="9_poo45"]
 [ext_resource type="AudioStream" uid="uid://b1veydqq6oup2" path="res://scenes/defaults/defaults_common/metronome_a3.wav" id="10_hjpjx"]
 [ext_resource type="AudioStream" uid="uid://ciaqhh2r6gc23" path="res://scenes/defaults/defaults_common/kshootmania_App_se_tick_45ffbf6.wav" id="11_2rmf6"]
@@ -127,6 +128,41 @@ variation_embolden = 0.5
 [sub_resource type="LabelSettings" id="LabelSettings_2rmf6"]
 font = ExtResource("5_nj2yq")
 
+[sub_resource type="LabelSettings" id="LabelSettings_u1o27"]
+font = ExtResource("9_81foc")
+
+[sub_resource type="LabelSettings" id="LabelSettings_dhxsm"]
+font_color = Color(1, 0.6862745, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_81foc"]
+font = ExtResource("6_poo45")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_81foc"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+corner_detail = 4
+
+[sub_resource type="Gradient" id="Gradient_2rmf6"]
+colors = PackedColorArray(0.3019608, 0.3019608, 0.3019608, 0.49803922, 0.3019608, 0.3019608, 0.3019608, 0.49803922)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_n17uc"]
+gradient = SubResource("Gradient_2rmf6")
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+metadata/_snap_enabled = true
+
+[sub_resource type="Gradient" id="Gradient_81foc"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.6666667, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2rmf6"]
+gradient = SubResource("Gradient_81foc")
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+metadata/_snap_enabled = true
+
 [node name="GameplayVisual" unique_id=516183327 instance=ExtResource("1_fkkgj")]
 script = ExtResource("2_0wuof")
 
@@ -172,6 +208,7 @@ vertical_alignment = 2
 metadata/_edit_use_anchors_ = true
 
 [node name="LastHit" type="Label" parent="DbgInfo" index="1" unique_id=1120017669]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -628,7 +665,8 @@ size_flags_horizontal = 3
 text = "123 BPM"
 vertical_alignment = 1
 
-[node name="ProgressHolder" type="Control" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="3" unique_id=1239643127]
+[node name="ProgressHolder" type="Panel" parent="MainPanel/TopLeftPanel/VBoxContainer/ChartInfo/HBoxContainer/ChartInfoSub/VBoxContainer" index="3" unique_id=382307814]
+clip_children = 1
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -826,6 +864,109 @@ grow_vertical = 2
 text = "1.234"
 label_settings = SubResource("LabelSettings_2rmf6")
 horizontal_alignment = 2
+
+[node name="CenterRightPanel" type="Control" parent="MainPanel" index="4" unique_id=1842333229]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -125.0
+offset_bottom = 125.0
+grow_horizontal = 0
+grow_vertical = 2
+pivot_offset_ratio = Vector2(1, 0.5)
+offset_transform_enabled = true
+offset_transform_position = Vector2(-10, 20)
+offset_transform_visual_only = false
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainPanel/CenterRightPanel" index="0" unique_id=986154910]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="LeftSide" type="Control" parent="MainPanel/CenterRightPanel/HBoxContainer" index="0" unique_id=92911280]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
+
+[node name="LabelMargin" type="MarginContainer" parent="MainPanel/CenterRightPanel/HBoxContainer/LeftSide" index="0" unique_id=1175691193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 0
+
+[node name="LabelContainer" type="Control" parent="MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin" index="0" unique_id=712392218]
+layout_mode = 2
+
+[node name="GaugeName" type="Label" parent="MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer" index="0" unique_id=1716643764]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -86.0
+offset_bottom = 23.0
+grow_horizontal = 0
+text = "Permissive"
+label_settings = SubResource("LabelSettings_u1o27")
+horizontal_alignment = 2
+
+[node name="PercentLabel" type="Label" parent="MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer" index="1" unique_id=1470384239]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -66.0
+offset_bottom = 23.0
+grow_horizontal = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 24)
+text = "67%"
+label_settings = SubResource("LabelSettings_dhxsm")
+horizontal_alignment = 2
+
+[node name="Label" type="Label" parent="MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer" index="2" unique_id=609711222]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -66.0
+offset_top = -23.0
+grow_horizontal = 0
+grow_vertical = 0
+offset_transform_position = Vector2(0, 24)
+text = "Clear Rate"
+label_settings = SubResource("LabelSettings_81foc")
+horizontal_alignment = 2
+
+[node name="RightSide" type="PanelContainer" parent="MainPanel/CenterRightPanel/HBoxContainer" index="1" unique_id=2033801264]
+clip_children = 1
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_81foc")
+
+[node name="ClearGauge" type="TextureProgressBar" parent="MainPanel/CenterRightPanel/HBoxContainer/RightSide" index="0" unique_id=781465445]
+layout_mode = 2
+step = 0.1
+value = 50.0
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = SubResource("GradientTexture2D_n17uc")
+texture_progress = SubResource("GradientTexture2D_2rmf6")
 
 [node name="ChartMusic" type="AudioStreamPlayer" parent="." index="7" unique_id=42794181]
 

@@ -1,0 +1,89 @@
+[[gauges]]
+display_name = "NoFail"
+attribute_hints = ["nofail", "monotonic", "constant"]
+gain_rate = 0.0
+gain_rate_absolute = false
+drain_rate = 0.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 100.0
+pass_threshold_percent = 0.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, 0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = false
+
+[[gauges]]
+display_name = "Permissive"
+attribute_hints = ["easy", "monotonic", "ascending"]
+gain_rate = 1.5
+gain_rate_absolute = false
+drain_rate = 0.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 0.0
+pass_threshold_percent = 70.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, 0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = false
+
+[[gauges]]
+display_name = "Ascensive"
+attribute_hints = ["normal", "dynamic", "ascending"]
+gain_rate = 2.5
+gain_rate_absolute = false
+drain_rate = 15.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 0.0
+pass_threshold_percent = 70.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, 0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = false
+
+[[gauges]]
+display_name = "Descensive"
+attribute_hints = ["hard", "dynamic", "descending"]
+gain_rate = 5.0
+gain_rate_absolute = false
+drain_rate = 100.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 100.0
+pass_threshold_percent = 0.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, 0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = true
+
+[[gauges]]
+display_name = "Allocative"
+attribute_hints = ["veryhard", "monotonic", "descending"]
+gain_rate = 0.0
+gain_rate_absolute = false
+drain_rate = 40.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 100.0
+pass_threshold_percent = 0.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, 0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = true
+
+[[gauges]]
+display_name = "Blastive"
+attribute_hints = ["insane", "monotonic", "descending"]
+gain_rate = 0.0
+gain_rate_absolute = false
+drain_rate = 100.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 100.0
+pass_threshold_percent = 0.0
+hit_accuracy_scaling = [[100.0, 1.0], [0.01, -0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = true

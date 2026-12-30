@@ -48,6 +48,25 @@ func update_dbg_info() -> void:
 			+ "\nFPS: %.0f" % (dbg_acu_frm as float / dbg_acu_dt)
 
 
+func update_gauge() -> void:
+	if core.using_backup_gauge:
+		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge.value = core.backup_clear_gauge_progress
+		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/PercentLabel.text = (
+			"%.f"
+		) % core.backup_clear_gauge_progress + "%"
+		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/GaugeName.text = cfg_modifiers[
+			&"backup_gauge_cfg"
+		][&"display_name"] + " (Backup)"
+	else:
+		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge.value = core.primary_clear_gauge_progress
+		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/PercentLabel.text = (
+			"%.f"
+		) % core.primary_clear_gauge_progress + "%"
+		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/GaugeName.text = cfg_modifiers[
+			&"clear_gauge_cfg"
+		][&"display_name"]
+
+
 func update_song_playback_progress() -> void:
 	var cur_m_s := float_sec_to_min_and_sec(core.play_position)
 	var tgt_m_s := float_sec_to_min_and_sec(core.current_chart.header.duration_s)
@@ -162,6 +181,7 @@ func on_process(delta: float) -> void:
 		try_exit()
 		update_dbg_info()
 		update_song_playback_progress()
+		update_gauge()
 		dbg_acu_dt = 0.0
 		dbg_acu_frm = 0
 	while true:

@@ -4,7 +4,40 @@ var core: GameplayCore
 var visual: GameplayVisual
 
 var cfg_modifiers: Dictionary[StringName, Variant] = {
-	&"hi_speed_cfg": { &"multiplier": 5.0 },
+	&"hi_speed_cfg": { &"multiplier": 5.0, &"scale_by_bpm": false, &"reference_bpm": 120.0 },
+	&"clear_gauge_cfg": {
+		&"display_name": "Ascensive",
+		# nofail, easy, normal, hard, veryhard, insane / monotonic, dynamic / constant, ascending, descending
+		&"attribute_hints": [&"normal", &"dynamic", &"ascending"],
+		&"gain_rate": 2.5,
+		&"gain_rate_absolute": false,
+		&"drain_rate": 20.0,
+		&"drain_rate_absolute": false,
+		&"idle_rate": 0.0,
+		&"idle_rate_absolute": false,
+		&"start_percent": 1.0,
+		&"pass_threshold_percent": 70.0,
+		# [ [minimum_accuracy, scale], ... ]
+		&"hit_accuracy_scaling": [[100.0, 1.0], [0.01, 0.25], [-INF, -1.0]],
+		&"idle_delta_active_threshold_percent": 10.0,
+		&"instant_fail_on_empty": true,
+	},
+	&"backup_gauge": true,
+	&"backup_gauge_cfg": {
+		&"display_name": "NoFail",
+		&"attribute_hints": [&"nofail", &"monotonic", &"constant"],
+		&"gain_rate": 0.0,
+		&"gain_rate_absolute": false,
+		&"drain_rate": 0.0,
+		&"drain_rate_absolute": false,
+		&"idle_rate": 0.0,
+		&"idle_rate_absolute": false,
+		&"start_percent": 100.0,
+		&"pass_threshold_percent": 0.0,
+		&"hit_accuracy_scaling": [[-INF, 1.0]],
+		&"idle_delta_active_threshold_percent": 100.0,
+		&"instant_fail_on_empty": false,
+	},
 	&"metronome": true,
 	&"beat_visualizer": true,
 	&"static_playback_speed": false,
@@ -30,6 +63,13 @@ func _ready() -> void:
 	visual.core = core
 	visual.cfg_modifiers = cfg_modifiers
 	visual.on_core_setup_finished()
+
+	# TODO: Stop hardcoding this?
+	var stock_gauges: Array = AnyTomlConverter.arbitrary_toml_to_dict(
+		FileAccess.get_file_as_string("res://helpers/defaults/stock_gauges.toml")
+	)[&"gauges"]
+	cfg_modifiers[&"clear_gauge_cfg"] = (stock_gauges[3])
+	cfg_modifiers[&"backup_gauge_cfg"] = (stock_gauges[2])
 
 	core.key_press.connect(
 		func(lane: StringName, state: GameplayCore.InputState) -> void:
