@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use crate::file_io::{GdChartVarBpm, GdChartVarSv};
+use crate::file_io::{GdChartVarBpm, GdChartVarSv, GdChartVarTimeSignature};
 use godot::prelude::*;
 
 #[derive(GodotClass, Debug)]
@@ -311,6 +311,81 @@ impl GdChartHelper {
             }
 
             accum_beat
+        }
+    }
+    #[func]
+    #[must_use]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "we keep beats in floats, so this is necessary"
+    )]
+    pub fn beats_in_ts(upper: i64, lower: i64) -> f64 {
+        (upper as f64) / (lower as f64) * 4.0
+    }
+    #[func]
+    #[must_use]
+    #[expect(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        reason = "we keep beats in floats, so this is necessary"
+    )]
+    // globally, one 1/4 note is equal to 1 beat
+    pub fn transpose_global_beat_to_measures_beats(
+        mut current_beat: f64,
+        var_ts: Array<Gd<GdChartVarTimeSignature>>,
+    ) -> Array<f64> {
+        let mut peekable = var_ts.iter_shared().peekable();
+        let mut measures: i64 = 0;
+        let mut local_beats: f64 = 0.0;
+        if current_beat < 0.0 {
+            if let Some(first) = peekable.peek() {
+                let beats_in_ts = Self::beats_in_ts(first.bind().upper, first.bind().lower);
+                measures = f64::floor(current_beat / beats_in_ts) as i64;
+                local_beats = current_beat.rem_euclid(beats_in_ts);
+                array![measures as f64, local_beats]
+            } else {
+                array![0.0, 0.0]
+            }
+        } else {
+            loop {
+                if current_beat <= 0.0 {
+                    break;
+                }
+                if let Some(cur_elem) = peekable.next() {
+                    if let Some(next_elem) = peekable.peek() {
+                        let (delta_beats, delta_measures, remainder_beats) = {
+                            let beats_in_ts =
+                                Self::beats_in_ts(cur_elem.bind().upper, cur_elem.bind().lower);
+                            let delta_beats_base = next_elem.bind().beat - cur_elem.bind().beat;
+                            if current_beat >= delta_beats_base {
+                                (
+                                    delta_beats_base,
+                                    f64::floor(delta_beats_base / beats_in_ts) as i64,
+                                    delta_beats_base.rem_euclid(beats_in_ts),
+                                )
+                            } else {
+                                (
+                                    current_beat,
+                                    f64::floor(current_beat / beats_in_ts) as i64,
+                                    current_beat.rem_euclid(beats_in_ts),
+                                )
+                            }
+                        };
+                        current_beat -= delta_beats;
+                        measures += delta_measures;
+                        local_beats = remainder_beats;
+                    } else {
+                        let beats_in_ts =
+                            Self::beats_in_ts(cur_elem.bind().upper, cur_elem.bind().lower);
+                        measures += f64::floor(current_beat / beats_in_ts) as i64;
+                        local_beats = current_beat.rem_euclid(beats_in_ts);
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+            array![measures as f64, local_beats]
         }
     }
     #[func]

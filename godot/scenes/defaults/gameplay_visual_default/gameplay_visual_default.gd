@@ -33,7 +33,7 @@ var chain_num: int = 0
 var worst_hit_diff: float = 0.0
 var best_chain: int = 0
 var current_star_difficulty: float = 0.0
-var last_beat: float = 0.0
+var last_measure_beat: Array[float] = [-1.0, 0.0]
 
 var dbg_acu_dt := 0.0
 var dbg_acu_frm := 0
@@ -173,9 +173,17 @@ func on_process(delta: float) -> void:
 				assert(next_note)
 				var note_inst: Variant = make_note(next_note)
 				if cfg_modifiers[&"beat_visualizer"]:
+					var local_measure_beat := GdChartHelper.transpose_global_beat_to_measures_beats(
+						next_note.beat,
+						core.current_chart.footer.var_ts,
+					)
 					for c: Node in note_inst:
 						if c is Control:
-							c.modulate *= get_beat_color(next_note.beat) * Color(1.15, 1.15, 1.15)
+							c.modulate *= get_beat_color(local_measure_beat[1]) * Color(
+								1.15,
+								1.15,
+								1.15,
+							)
 				alive_notes[next_note] = note_inst
 				chart_lookahead_ptr += 1
 			else:
@@ -191,14 +199,22 @@ func on_process(delta: float) -> void:
 			remove_note(note_data, note_inst_arr)
 		else:
 			position_note(note_data, note_inst_arr)
-	if cfg_modifiers[&"metronome"]:
-		# FIXME: This assumes that every chart is in 4/4, which works with 95% of cases, but not all
-		if ceili(last_beat) != ceili(core.play_beat):
-			if ceili(core.play_beat) % 4 == 1:
-				$MetronomeHigh.play()
-			else:
-				$MetronomeLow.play()
-	last_beat = core.play_beat
+	var this_measure_beat := GdChartHelper.transpose_global_beat_to_measures_beats(
+		core.play_beat,
+		core.current_chart.footer.var_ts,
+	)
+	if core.is_playing:
+		if cfg_modifiers[&"metronome"]:
+			if (
+				ceili(last_measure_beat[0]) != ceili(this_measure_beat[0])
+				or ceili(last_measure_beat[1]) != ceili(this_measure_beat[1])
+			):
+				if ceili(last_measure_beat[0]) != ceili(this_measure_beat[0]):
+					$MetronomeHigh.play()
+				else:
+					$MetronomeLow.play()
+		last_measure_beat[0] = this_measure_beat[0]
+		last_measure_beat[1] = this_measure_beat[1]
 
 
 func handle_input(_lane: StringName, _state: GameplayCore.InputState) -> void:
