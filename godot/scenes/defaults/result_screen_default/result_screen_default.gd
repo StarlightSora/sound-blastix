@@ -154,10 +154,31 @@ func populate_hit_breakdown() -> void:
 ## Run after populate_hit_breakdown
 func populate_end_stats() -> void:
 	var score_data := judgement_provider._calculate_score_data(notes_hit_history)
+	var clear_message: String = "WIP"
+	if gauge_info[&"is_force_quitting"]:
+		clear_message = "Fail"
+	else:
+		if not gauge_info[&"using_backup_gauge"]:
+			if gauge_info[&"primary_clear_gauge_progress"] >= cfg_modifiers[&"clear_gauge_cfg"][
+				&"pass_threshold_percent"
+			]:
+				clear_message = "Clear"
+			else:
+				clear_message = "Fail"
+		else:
+			if gauge_info[&"backup_clear_gauge_progress"] >= cfg_modifiers[&"backup_gauge_cfg"][
+				&"pass_threshold_percent"
+			]:
+				clear_message = "Clear"
+			else:
+				clear_message = "Fail"
+	if not gauge_info[&"using_backup_gauge"]:
+		clear_message += " (" + cfg_modifiers[&"clear_gauge_cfg"][&"display_name"] + ")"
+	else:
+		clear_message += " (" + cfg_modifiers[&"backup_gauge_cfg"][&"display_name"] + ")"
 	# WIP
 	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/PlayerName/Value/VText.text = "Anonymous"
-	# WIP
-	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Value/VText.text = "NoFail"
+	$MainUi/MarginContainer/InnerControl/HBoxContainer/ScoreInfoPanel/VBoxContainer/EndStats/GridContainer/ClearStatus/Value/VText.text = clear_message
 	var worst_grade_data_col: Color = judgement_provider \
 			._get_data_of_hit_grade(judgement_provider._diff_ms_to_hit_grade(worst_hit_diff)) \
 			.frontend_color

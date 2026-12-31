@@ -44,12 +44,17 @@ func on_chart_pth_loaded(chart_pth: String) -> void:
 
 
 ## () -> void
-func chart_playback_started() -> void:
+func on_chart_playback_resumed() -> void:
 	pass
 
 
 ## () -> void
-func chart_playback_stopped() -> void:
+func on_chart_playback_paused() -> void:
+	pass
+
+
+## () -> void:
+func on_force_quit_request() -> void:
 	pass
 
 

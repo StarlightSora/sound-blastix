@@ -49,14 +49,18 @@ func update_dbg_info() -> void:
 
 
 func update_gauge() -> void:
+	var clear_gauge: TextureProgressBar = $MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge
 	if core.using_backup_gauge:
-		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge.value = core.backup_clear_gauge_progress
+		clear_gauge.value = core.backup_clear_gauge_progress
 		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/PercentLabel.text = (
 			"%.f"
 		) % core.backup_clear_gauge_progress + "%"
 		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/GaugeName.text = cfg_modifiers[
 			&"backup_gauge_cfg"
 		][&"display_name"] + " (Backup)"
+		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge/ClearGoal.position.y = (
+			100.0 - cfg_modifiers[&"backup_gauge_cfg"][&"pass_threshold_percent"]
+		) / 100.0 * clear_gauge.size.y
 	else:
 		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge.value = core.primary_clear_gauge_progress
 		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/PercentLabel.text = (
@@ -65,6 +69,9 @@ func update_gauge() -> void:
 		$MainPanel/CenterRightPanel/HBoxContainer/LeftSide/LabelMargin/LabelContainer/GaugeName.text = cfg_modifiers[
 			&"clear_gauge_cfg"
 		][&"display_name"]
+		$MainPanel/CenterRightPanel/HBoxContainer/RightSide/ClearGauge/ClearGoal.position.y = (
+			100.0 - cfg_modifiers[&"clear_gauge_cfg"][&"pass_threshold_percent"]
+		) / 100.0 * clear_gauge.size.y
 
 
 func update_song_playback_progress() -> void:
@@ -163,15 +170,42 @@ func push_hit_history_ball(grade_data: Dictionary) -> void:
 func try_exit() -> void:
 	if core.current_chart:
 		if core.play_position > core.current_chart.header.duration_s:
-			var result_screen_pck: PackedScene = load("uid://d0opu4tky3jfe")
-			var result_screen_node: ResultScreen = result_screen_pck.instantiate()
-			result_screen_node.inject_data(
-				core.judgement_provider,
-				core.current_chart,
-				notes_hit_history,
-				chart_pth,
-			)
-			get_tree().change_scene_to_node(result_screen_node)
+			go_to_results()
+
+
+func go_to_results() -> void:
+	var result_screen_pck: PackedScene = load("uid://d0opu4tky3jfe")
+	var result_screen_node: ResultScreen = result_screen_pck.instantiate()
+	result_screen_node.inject_data(
+		core.judgement_provider,
+		core.current_chart,
+		notes_hit_history,
+		chart_pth,
+		cfg_modifiers,
+		{
+			&"total_note_count": core.total_note_count,
+			&"primary_clear_gauge_progress": core.primary_clear_gauge_progress,
+			&"backup_clear_gauge_progress": core.backup_clear_gauge_progress,
+			&"using_backup_gauge": core.using_backup_gauge,
+			&"is_force_quitting": core.is_force_quitting,
+		},
+	)
+	get_tree().change_scene_to_node(result_screen_node)
+
+
+func on_force_quit_request() -> void:
+	var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
+	update_chain_display()
+	update_score_display()
+	update_bforce(score_data[0])
+	if core.current_chart:
+		go_to_results()
+	else:
+		# kick to song select
+		var song_select_pck: PackedScene = load("uid://ett45cprl75m")
+		var song_select_node: SongSelect = song_select_pck.instantiate()
+		song_select_node.inject_data(core.judgement_provider)
+		get_tree().change_scene_to_node(song_select_node)
 
 
 func on_process(delta: float) -> void:
@@ -503,18 +537,19 @@ func do_hit_feedback(
 			feedback_obj.modulate = Color(1.000, 1.000, 1.000, 0.000)
 			feedback_arr[2].visible = false
 			return
-		if feedback_arr[1]:
-			feedback_arr[1].kill()
-		feedback_arr[1] = (
-			create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN_OUT).bind_node(
-				feedback_obj
+		if not core.is_force_quitting:
+			if feedback_arr[1]:
+				feedback_arr[1].kill()
+			feedback_arr[1] = (
+				create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN_OUT).bind_node(
+					feedback_obj
+				)
 			)
-		)
-		if alive_notes.has(hit_data.note_data):
-			if hit_data.held_started == 2 or hit_data.note_data.hold == 0.0:
-				for node: Node in alive_notes[hit_data.note_data]:
-					if node is Control:
-						node.modulate = node.modulate * Color(1.0, 1.0, 1.0, 0.5)
+			if alive_notes.has(hit_data.note_data):
+				if hit_data.held_started == 2 or hit_data.note_data.hold == 0.0:
+					for node: Node in alive_notes[hit_data.note_data]:
+						if node is Control:
+							node.modulate = node.modulate * Color(1.0, 1.0, 1.0, 0.5)
 		var hit_grade: StringName
 		var hit_diff_ms: float
 		if hit_data.held_started == 2:
@@ -534,110 +569,115 @@ func do_hit_feedback(
 				&"hit_data": hit_data,
 			}
 		)
-		var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
-		var grade_data: Dictionary[String, Variant] = core \
-				.judgement_provider \
-				._get_data_of_hit_grade(hit_grade)
-		if grade_data:
-			if grade_data.has("gradient_cpy"): # WIP
-				feedback_arr[2].visible = true
-				pass # TODO
-			else:
-				feedback_arr[2].visible = false
-			feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
-			feedback_arr[1].tween_property(
-				feedback_obj,
-				^"modulate",
-				Color(grade_data.frontend_color, 0.0),
-				0.25,
-			)
-			match lane:
-				&"ll", &"lr":
-					if grade_data.should_keep_chain:
-						slam_sfx_player.play()
-				_:
-					pass
-		else:
-			push_error("Unknown hit_grade ", str(hit_grade))
-			return
-		if abs(hit_diff_ms) > worst_hit_diff:
-			worst_hit_diff = abs(hit_diff_ms)
-		# TODO: Relocate this to a function
-		var auto_miss_threshold := core.judgement_provider._get_timing_for_auto_miss_ms()
-		var bars_hit: Control = $MainPanel/ErrorBar/BarsHit
-		var new_bar: Panel = $MainPanel/ErrorBar/HitTemplate.duplicate()
-		var hit_pos_ratio := 0.5 + hit_diff_ms / auto_miss_threshold / 2.0
-		new_bar.visible = true
-		bars_hit.add_child(new_bar)
-		new_bar.set_anchors_and_offsets_preset(Control.PRESET_VCENTER_WIDE)
-		new_bar.set_deferred(&"size", Vector2(2.0, new_bar.size.y))
-		new_bar.position.x = bars_hit.size.x * clampf(hit_pos_ratio, 0.0, 1.0)
-		var is_missed := hit_pos_ratio < 0.0 or hit_pos_ratio > 1.0
-		if is_missed:
-			new_bar.modulate = Color(1.0, 0.5, 0.5)
-		var tw := (create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).bind_node(
-				new_bar
-			))
-		tw.tween_property(
-			new_bar,
-			^"modulate",
-			Color(new_bar.modulate.r, new_bar.modulate.g, new_bar.modulate.b, 0.0),
-			1.0,
-		)
-		tw.tween_callback(new_bar.queue_free)
-		var center_hit_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel
-		if abs(hit_diff_ms) < core.judgement_provider._get_timing_for_close_enough_to_center_ms():
-			center_hit_ind.visible = false
-			if cfg_modifiers[&"note_hit_sound"]:
-				$NoteHit.pitch_scale = 1.0
-				$NoteHit.play()
-		else:
-			var is_late := hit_diff_ms >= 0.0
-			center_hit_ind.visible = true
-			if cfg_modifiers[&"note_hit_sound"]:
-				if is_late:
-					if is_missed:
-						$NoteHit.pitch_scale = 0.5
-					else:
-						$NoteHit.pitch_scale = 0.707
+		if not core.is_force_quitting:
+			var score_data := core.judgement_provider._calculate_score_data(notes_hit_history)
+			var grade_data: Dictionary[String, Variant] = core \
+					.judgement_provider \
+					._get_data_of_hit_grade(hit_grade)
+			if grade_data:
+				if grade_data.has("gradient_cpy"): # WIP
+					feedback_arr[2].visible = true
+					pass # TODO
 				else:
-					if is_missed:
-						$NoteHit.pitch_scale = 2.0
+					feedback_arr[2].visible = false
+				feedback_obj.modulate = Color(grade_data.frontend_color, 0.667)
+				feedback_arr[1].tween_property(
+					feedback_obj,
+					^"modulate",
+					Color(grade_data.frontend_color, 0.0),
+					0.25,
+				)
+				match lane:
+					&"ll", &"lr":
+						if grade_data.should_keep_chain:
+							slam_sfx_player.play()
+					_:
+						pass
+			else:
+				push_error("Unknown hit_grade ", str(hit_grade))
+				return
+			if abs(hit_diff_ms) > worst_hit_diff:
+				worst_hit_diff = abs(hit_diff_ms)
+			# TODO: Relocate this to a function
+			var auto_miss_threshold := core.judgement_provider._get_timing_for_auto_miss_ms()
+			var bars_hit: Control = $MainPanel/ErrorBar/BarsHit
+			var new_bar: Panel = $MainPanel/ErrorBar/HitTemplate.duplicate()
+			var hit_pos_ratio := 0.5 + hit_diff_ms / auto_miss_threshold / 2.0
+			new_bar.visible = true
+			bars_hit.add_child(new_bar)
+			new_bar.set_anchors_and_offsets_preset(Control.PRESET_VCENTER_WIDE)
+			new_bar.set_deferred(&"size", Vector2(2.0, new_bar.size.y))
+			new_bar.position.x = bars_hit.size.x * clampf(hit_pos_ratio, 0.0, 1.0)
+			var is_missed := hit_pos_ratio < 0.0 or hit_pos_ratio > 1.0
+			if is_missed:
+				new_bar.modulate = Color(1.0, 0.5, 0.5)
+			var tw := (
+				create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).bind_node(
+					new_bar
+				)
+			)
+			tw.tween_property(
+				new_bar,
+				^"modulate",
+				Color(new_bar.modulate.r, new_bar.modulate.g, new_bar.modulate.b, 0.0),
+				1.0,
+			)
+			tw.tween_callback(new_bar.queue_free)
+			var center_hit_ind: Label = $MainPanel/HitCenterStat/VBoxContainer/HitInd/HitLabel
+			if abs(hit_diff_ms) < core \
+					.judgement_provider \
+					._get_timing_for_close_enough_to_center_ms():
+				center_hit_ind.visible = false
+				if cfg_modifiers[&"note_hit_sound"] and not core.is_force_quitting:
+					$NoteHit.pitch_scale = 1.0
+					$NoteHit.play()
+			else:
+				var is_late := hit_diff_ms >= 0.0
+				center_hit_ind.visible = true
+				if cfg_modifiers[&"note_hit_sound"] and not core.is_force_quitting:
+					if is_late:
+						if is_missed:
+							$NoteHit.pitch_scale = 0.5
+						else:
+							$NoteHit.pitch_scale = 0.707
 					else:
-						$NoteHit.pitch_scale = 1.414
-				$NoteHit.play()
-			if is_missed:
-				center_hit_ind.text = "Late" if is_late else "Early"
+						if is_missed:
+							$NoteHit.pitch_scale = 2.0
+						else:
+							$NoteHit.pitch_scale = 1.414
+					$NoteHit.play()
+				if is_missed:
+					center_hit_ind.text = "Late" if is_late else "Early"
+				else:
+					center_hit_ind.text = ("+" if is_late else "-") \
+							+ str(roundf(abs(hit_diff_ms)) as int) + "ms"
+				if is_missed:
+					center_hit_ind.modulate = Color(1.0, 0.5, 0.5)
+				elif is_late:
+					center_hit_ind.modulate = Color(1.0, 0.75, 1.0)
+				else:
+					center_hit_ind.modulate = Color(0.75, 1.0, 1.0)
+
+			push_hit_history_ball(grade_data)
+
+			if grade_data.should_keep_chain:
+				chain_num += 1
 			else:
-				center_hit_ind.text = ("+" if is_late else "-") \
-						+ str(roundf(abs(hit_diff_ms)) as int) + "ms"
-			if is_missed:
-				center_hit_ind.modulate = Color(1.0, 0.5, 0.5)
-			elif is_late:
-				center_hit_ind.modulate = Color(1.0, 0.75, 1.0)
-			else:
-				center_hit_ind.modulate = Color(0.75, 1.0, 1.0)
+				chain_num = 0
+			if chain_num > best_chain:
+				best_chain = chain_num
+			update_chain_display()
+			update_score_display()
+			update_bforce(score_data[0])
 
-		push_hit_history_ball(grade_data)
-
-		if grade_data.should_keep_chain:
-			chain_num += 1
-		else:
-			chain_num = 0
-		if chain_num > best_chain:
-			best_chain = chain_num
-		update_chain_display()
-		update_score_display()
-		update_bforce(score_data[0])
-
-		# Debug crap
-		$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
-			score_data[0] * 100.0,
-			chain_num,
-			'+' if score_data[1] >= 0.0 else '-',
-			absf(round(score_data[1])),
-			absf(round(score_data[2])),
-		]
+			# Debug crap
+			$DbgInfo/LastHit.text = "%.2f%%\n%d Chain\nAvg %c%dms\n Stdev %dms" % [
+				score_data[0] * 100.0,
+				chain_num,
+				'+' if score_data[1] >= 0.0 else '-',
+				absf(round(score_data[1])),
+				absf(round(score_data[2])),
+			]
 	else:
 		push_error("No lane id exists: ", lane)
 
@@ -677,12 +717,12 @@ func on_active_slam_direction_changed(direction: GameplayCore.SlamDirection) -> 
 			)
 
 
-func chart_playback_started() -> void:
+func on_chart_playback_resumed() -> void:
 	$ChartMusic.pitch_scale = core.playback_speed
-	$ChartMusic.play() # TODO: How the heck are we going to load songs in a relative path to the config file?
+	$ChartMusic.play()
 
 
-func chart_playback_stopped() -> void:
+func on_chart_playback_paused() -> void:
 	$ChartMusic.stop()
 
 

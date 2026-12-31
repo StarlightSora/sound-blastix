@@ -68,8 +68,8 @@ func _ready() -> void:
 	var stock_gauges: Array = AnyTomlConverter.arbitrary_toml_to_dict(
 		FileAccess.get_file_as_string("res://helpers/defaults/stock_gauges.toml")
 	)[&"gauges"]
-	cfg_modifiers[&"clear_gauge_cfg"] = (stock_gauges[3])
-	cfg_modifiers[&"backup_gauge_cfg"] = (stock_gauges[2])
+	cfg_modifiers[&"clear_gauge_cfg"] = stock_gauges[3]
+	cfg_modifiers[&"backup_gauge_cfg"] = stock_gauges[2]
 
 	core.key_press.connect(
 		func(lane: StringName, state: GameplayCore.InputState) -> void:
@@ -87,13 +87,21 @@ func _ready() -> void:
 		func(chart_pth: String) -> void:
 			visual.on_chart_pth_loaded(chart_pth),
 	)
+	core.force_quit_request.connect(
+		func() -> void:
+			visual.on_force_quit_request(),
+	)
+	core.chart_playback_resumed.connect(
+		func() -> void:
+			visual.on_chart_playback_resumed(),
+	)
+	core.chart_playback_paused.connect(
+		func() -> void:
+			visual.on_chart_playback_paused(),
+	)
 
 	await get_tree().create_timer(2.0).timeout
-	# TODO: Move this to a damn method
-	core.is_playing = true
-	core.timing_offset_inst.hardware_offset_ms = AudioServer.get_output_latency() * 1000.0
-	core.timing_offset_inst.mix_offset_ms = AudioServer.get_time_to_next_mix() * 1000.0
-	visual.chart_playback_started()
+	core.playback_resume()
 
 
 func _process(delta: float) -> void:

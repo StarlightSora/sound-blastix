@@ -5,6 +5,9 @@ signal key_press(lane: StringName, state: InputState)
 signal note_judged(lane: StringName, state: InputState, hit_data: NoteHitData)
 signal active_slam_direction_changed(direction: SlamDirection)
 signal chart_pth_loaded(chart_pth: String)
+signal force_quit_request()
+signal chart_playback_resumed()
+signal chart_playback_paused()
 
 enum InputState {
 	DOWN,
@@ -53,8 +56,9 @@ var hit_history_ptrs: Dictionary[StringName, int] = {
 var cfg_modifiers: Dictionary[StringName, Variant]
 var total_note_count: int = 0
 var primary_clear_gauge_progress: float = 0.0
-var backup_clear_gauge_progress: float = 0.0 ## TODO
-var using_backup_gauge: bool = false ## TODO
+var backup_clear_gauge_progress: float = 0.0
+var using_backup_gauge: bool = false
+var is_force_quitting: bool = false
 
 
 ## TODO
@@ -350,12 +354,12 @@ func on_core_setup_finished() -> void:
 var _last_dt: float = 0.0
 
 
-func on_process(delta: float) -> void:
-	if is_playing:
-		inc_play_position_s(delta * playback_speed)
-		for lane in hit_history_data:
-			if hit_history_ptrs[lane] >= hit_history_data[lane].size():
-				continue
+func scan_lanes_for_auto_hit() -> void:
+	for lane in hit_history_data:
+		if hit_history_ptrs[lane] >= hit_history_data[lane].size():
+			continue
+		var last_ptr := hit_history_ptrs[lane]
+		while true:
 			var next_hit: NoteHitData = hit_history_data[lane][hit_history_ptrs[lane]]
 			if next_hit.note_data.hold > 0.0:
 				if next_hit.held_started == 0:
@@ -389,7 +393,17 @@ func on_process(delta: float) -> void:
 						)
 						if diff_time_ms > judgement_provider._get_timing_for_auto_miss_ms():
 							try_judge(lane, InputState.NONE)
+			if hit_history_ptrs[lane] >= hit_history_data[lane].size():
+				break
+			if last_ptr == hit_history_ptrs[lane]:
+				break
+			last_ptr = hit_history_ptrs[lane]
+
+
+func on_process(delta: float) -> void:
 	if is_playing:
+		inc_play_position_s(delta * playback_speed)
+		scan_lanes_for_auto_hit()
 		if not using_backup_gauge:
 			if (
 				primary_clear_gauge_progress <= 0.0
@@ -399,21 +413,29 @@ func on_process(delta: float) -> void:
 					print("Switching to backup gauge")
 					using_backup_gauge = true
 				else:
-					print("FAILED (todo)")
-					is_playing = false
+					print("Chart failed, force quitting")
 					_last_dt = delta
+					do_force_quit()
 					return
 		else:
 			if (
 				backup_clear_gauge_progress <= 0.0
 				and cfg_modifiers[&"backup_gauge_cfg"][&"instant_fail_on_empty"]
 			):
-				print("FAILED (todo)")
-				is_playing = false
+				print("Chart failed, force quitting")
 				_last_dt = delta
+				do_force_quit()
 				return
 		modify_gauge_by_idle(delta)
 	_last_dt = delta
+
+
+func do_force_quit() -> void:
+	is_force_quitting = true
+	set_play_position_s(current_chart.header.duration_s)
+	scan_lanes_for_auto_hit()
+	playback_pause()
+	force_quit_request.emit()
 
 
 func modify_gauge_by_idle(delta: float) -> void:
@@ -453,6 +475,18 @@ func modify_gauge_by_idle(delta: float) -> void:
 		reps += 1
 	primary_clear_gauge_progress = gauges_value[0]
 	backup_clear_gauge_progress = gauges_value[1]
+
+
+func playback_resume() -> void:
+	is_playing = true
+	timing_offset_inst.hardware_offset_ms = AudioServer.get_output_latency() * 1000.0
+	timing_offset_inst.mix_offset_ms = AudioServer.get_time_to_next_mix() * 1000.0
+	chart_playback_resumed.emit()
+
+
+func playback_pause() -> void:
+	is_playing = false
+	chart_playback_paused.emit()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
