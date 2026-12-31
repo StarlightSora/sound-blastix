@@ -78,12 +78,28 @@ display_name = "Blastive"
 attribute_hints = ["insane", "monotonic", "descending"]
 gain_rate = 0.0
 gain_rate_absolute = false
-drain_rate = 100.0
+drain_rate = 80.0
 drain_rate_absolute = false
 idle_rate = 0.0
 idle_rate_absolute = false
 start_percent = 100.0
 pass_threshold_percent = 0.0
 hit_accuracy_scaling = [[100.0, 1.0], [0.01, -0.25], [-inf, -1.0]]
+idle_delta_active_threshold_percent = 10.0
+instant_fail_on_empty = true
+
+# Designed for stock judgement provider
+[[gauges]]
+display_name = "MAX or Quit"
+attribute_hints = ["insane", "monotonic", "descending"]
+gain_rate = 0.0
+gain_rate_absolute = false
+drain_rate = 1.0
+drain_rate_absolute = false
+idle_rate = 0.0
+idle_rate_absolute = false
+start_percent = 100.0
+pass_threshold_percent = 0.0
+hit_accuracy_scaling = [[101.0, 1.0], [100.0, -20.0], [50.0, -1001.0], [25.0, -2001.0], [-inf, -100000.0]]
 idle_delta_active_threshold_percent = 10.0
 instant_fail_on_empty = true

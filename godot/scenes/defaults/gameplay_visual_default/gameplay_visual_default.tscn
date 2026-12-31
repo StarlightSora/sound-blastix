@@ -965,6 +965,7 @@ horizontal_alignment = 2
 clip_children = 1
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
 theme_override_styles/panel = SubResource("StyleBoxFlat_81foc")
 
 [node name="ClearGauge" type="TextureProgressBar" parent="MainPanel/CenterRightPanel/HBoxContainer/RightSide" index="0" unique_id=781465445]

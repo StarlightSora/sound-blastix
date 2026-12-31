@@ -304,7 +304,8 @@ offset_top = -23.0
 grow_horizontal = 0
 grow_vertical = 0
 pivot_offset_ratio = Vector2(1, 1)
-text = "[ENTER] Play
+text = "[SPACE] Modifiers
+[ENTER] Play
 [ESC] Home Screen"
 label_settings = ExtResource("4_yd6hf")
 horizontal_alignment = 2

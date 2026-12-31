@@ -341,8 +341,8 @@ func on_core_setup_finished() -> void:
 	# Also move max FPS to a config
 	timing_offset_inst = TimingOffsets.blank()
 	timing_offset_inst.global_timing_offset_ms = 20.0
-	timing_offset_inst.global_input_offset_ms_down = 16.0 #16.0
-	timing_offset_inst.global_input_offset_ms_up = -16.0 #-16.0
+	timing_offset_inst.global_input_offset_ms_down = 0.0 #16.0
+	timing_offset_inst.global_input_offset_ms_up = -24.0 #-16.0
 	key_press.connect(on_key_press)
 
 	if cfg_modifiers[&"static_playback_speed"]:
@@ -525,3 +525,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			key_press.emit(&"fm", InputState.DOWN)
 		elif event.is_action_released(&"fx_m"):
 			key_press.emit(&"fm", InputState.UP)
+
+		elif event.is_action_pressed(&"menu_back"):
+			do_force_quit()
